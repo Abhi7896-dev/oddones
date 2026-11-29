@@ -3,14 +3,14 @@ import BrandLogo from './BrandLogo';
 
 export default function Footer({ onOpenCard, onOpenVault }) {
   return (
-    <footer className="border-t border-white/[0.05] bg-[#070605] pt-24 pb-16 px-8 sm:px-14 text-white/40 font-mono-luxury text-xs">
+    <footer className="border-t border-white/[0.05] bg-[#050504] pt-24 pb-16 px-8 sm:px-14 text-white/40 font-mono-luxury text-xs">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-end justify-between gap-12">
         {/* Left: Brand & Tagline */}
         <div className="space-y-4 max-w-sm">
           <BrandLogo size="lg" subtitle="For the Odd Ones" textColor="text-[#f5f2eb]" />
           <p className="font-serif-luxury text-sm text-[#bab0a0] leading-relaxed">
             Priced not for the silhouette, but for the sensory weight and touch of the fabric.
-            Three hooded sculptures per cycle. Never rewoven.
+            One single masterwork at a time. Never rewoven.
           </p>
         </div>
 
@@ -33,7 +33,7 @@ export default function Footer({ onOpenCard, onOpenVault }) {
 
           <div className="text-[10px] tracking-widest text-white/30 uppercase space-y-1">
             <p>ODD ONE © MMXXVI • STRICT ALLOCATION COUTURE</p>
-            <p className="text-[#c99a45]/60">FOR THE ODD ONES • UNREPRODUCED ARCHIVE</p>
+            <p className="text-[#c99a45]/60">FOR THE ODD ONES • THE SOLITARY ARCHIVE</p>
           </div>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Volume2, VolumeX, CreditCard, ShoppingBag, Lock, Sparkles } from 'lucide-react';
+import { Volume2, VolumeX, CreditCard, Shield, Lock, Sparkles } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
 import BrandLogo from './BrandLogo';
 
@@ -7,9 +7,9 @@ export default function Header({
   isVaultUnlocked,
   setIsVaultModalOpen,
   setIsCardModalOpen,
-  setIsWardrobeOpen,
-  wardrobeCount,
-  patronName,
+  onOpenConcierge,
+  hasAllocationHold,
+  onOpenHold,
 }) {
   const [isAudioActive, setIsAudioActive] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -32,7 +32,7 @@ export default function Header({
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-700 ${
         isScrolled
-          ? 'bg-[#090807]/90 backdrop-blur-xl border-b border-white/[0.04] py-5'
+          ? 'bg-[#080706]/92 backdrop-blur-2xl border-b border-white/[0.04] py-5 shadow-[0_15px_40px_rgba(0,0,0,0.8)]'
           : 'bg-transparent py-8'
       }`}
     >
@@ -51,19 +51,28 @@ export default function Header({
           />
         </a>
 
-        {/* Minimal Actions */}
-        <div className="flex items-center gap-5 sm:gap-7">
-          {/* Subtle Atmosphere Audio */}
+        {/* Minimal Luxury Navigation */}
+        <div className="flex items-center gap-6 sm:gap-9 text-xs font-mono-luxury tracking-[0.22em] uppercase">
+          {/* Atmosphere Audio */}
           <button
             onClick={handleAudioToggle}
-            className={`p-2 rounded-full transition-all duration-300 ${
-              isAudioActive
-                ? 'text-[#c99a45] bg-[#c99a45]/10'
-                : 'text-white/30 hover:text-white/70'
+            className={`flex items-center gap-2 p-1.5 rounded-full transition-colors ${
+              isAudioActive ? 'text-[#c99a45]' : 'text-white/30 hover:text-white/70'
             }`}
-            title="Toggle Atmosphere Sound"
+            title="Toggle Tactile Atmosphere"
           >
             {isAudioActive ? <Volume2 size={15} /> : <VolumeX size={15} />}
+          </button>
+
+          {/* Private Concierge */}
+          <button
+            onClick={() => {
+              tactileAudio.playClick();
+              onOpenConcierge();
+            }}
+            className="text-white/50 hover:text-[#f5f2eb] transition-colors hidden md:inline-block"
+          >
+            Private Concierge
           </button>
 
           {/* Patron Pass */}
@@ -72,10 +81,10 @@ export default function Header({
               tactileAudio.playCardFlip();
               setIsCardModalOpen(true);
             }}
-            className="flex items-center gap-2 text-xs font-mono-luxury tracking-[0.2em] uppercase text-white/60 hover:text-white transition-colors"
+            className="flex items-center gap-2 text-white/60 hover:text-[#c99a45] transition-colors"
           >
             <CreditCard size={13} className="text-[#c99a45]" />
-            <span className="hidden sm:inline">Pass</span>
+            <span className="hidden sm:inline">Patron Pass</span>
           </button>
 
           {/* The Vault */}
@@ -84,7 +93,7 @@ export default function Header({
               tactileAudio.playClick();
               setIsVaultModalOpen(true);
             }}
-            className={`flex items-center gap-2 text-xs font-mono-luxury tracking-[0.2em] uppercase transition-colors ${
+            className={`flex items-center gap-2 transition-colors ${
               isVaultUnlocked
                 ? 'text-emerald-400'
                 : 'text-white/60 hover:text-[#c99a45]'
@@ -103,22 +112,19 @@ export default function Header({
             )}
           </button>
 
-          {/* Wardrobe */}
-          <button
-            onClick={() => {
-              tactileAudio.playClick();
-              setIsWardrobeOpen(true);
-            }}
-            className="relative text-white/70 hover:text-white transition-colors p-1"
-            title="Curated Wardrobe"
-          >
-            <ShoppingBag size={16} />
-            {wardrobeCount > 0 && (
-              <span className="absolute -top-1 -right-2 w-3.5 h-3.5 rounded-full bg-[#c99a45] text-black font-mono-luxury text-[8px] font-bold flex items-center justify-center">
-                {wardrobeCount}
-              </span>
-            )}
-          </button>
+          {/* Active Hold Status */}
+          {hasAllocationHold && (
+            <button
+              onClick={() => {
+                tactileAudio.playClick();
+                onOpenHold();
+              }}
+              className="px-3 py-1 rounded-full bg-[#c99a45]/15 border border-[#c99a45]/50 text-[#e8c77e] text-[10px] tracking-widest flex items-center gap-1.5"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Reserved</span>
+            </button>
+          )}
         </div>
       </div>
     </header>

@@ -1,81 +1,48 @@
-export const GARMENTS = [
-  {
-    id: "oo-01",
-    ref: "01 / 03",
-    name: "The Monolith",
-    category: "Hooded Sculpture",
-    valuation: "$3,800",
-    allocationTotal: 14,
-    allocationClaimed: 12,
-    allocationRemaining: 2,
-    essence: "Double-faced cashmere fleece. Drapes strictly vertical without pooling at the waist. A deep self-supporting cowl hood cut from a continuous archival bolt.",
-    touch: "Priced for the profound physical descent of heavy fleece against the spine.",
-    images: {
-      main: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=1400&q=90",
-      detail: "https://images.unsplash.com/photo-1509967419530-da38b4704bc6?auto=format&fit=crop&w=1400&q=90",
+// ODD ON≡ — THE SINGULAR COMMISSION
+// The brand lists only one single elite piece at a time. Never multiple items.
+
+export const SINGULAR_PIECE = {
+  id: "oo-monolith",
+  edition: "EDITION 01",
+  cycle: "CYCLE IV",
+  name: "The Monolith",
+  descriptor: "Architectural Heavyweight Hooded Structure",
+  valuation: "$4,200",
+  totalAllocation: 11,
+  allocatedCount: 9,
+  remainingCount: 2,
+  narrative: "Cut from a single continuous bolt of double-faced Biella cashmere and raw unwashed silk fleece. Engineered with an upright, self-supporting cowl hood and a concealed weighted hem that guarantees a strictly perpendicular gravitational descent.",
+  touchPhilosophy: "Priced not for the silhouette, but for the profound sensory weight against the collarbones and the dead acoustic stillness of the fleece.",
+  provenance: "Woven in Biella, Italy. 54 hours of single-artisan hand construction. When the 11th piece is assigned, the loom pattern is destroyed.",
+  views: [
+    {
+      id: "silhouette",
+      label: "Full Silhouette",
+      image: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=1600&q=95",
+      caption: "Gravitational descent • Zero waist pooling",
     },
-    colors: ["Smoked Basalt"],
-    sizes: ["Taille I (40-42)", "Taille II (44-46)", "Taille III (48-50)"],
-    isVaultOnly: false,
-  },
-  {
-    id: "oo-02",
-    ref: "02 / 03",
-    name: "The Raw Silk Cowl",
-    category: "Hooded Sculpture",
-    valuation: "$2,950",
-    allocationTotal: 12,
-    allocationClaimed: 10,
-    allocationRemaining: 2,
-    essence: "Raw Habotai silk woven with combed baby fleece. An extended funnel hood that rests organically around the neck. Chilled on naked skin before equalizing to body warmth.",
-    touch: "Priced for the cold glide of unwashed raw silk melting into combed fleece.",
-    images: {
-      main: "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1400&q=90",
-      detail: "https://images.unsplash.com/photo-1578587018452-892bacefd3f2?auto=format&fit=crop&w=1400&q=90",
+    {
+      id: "cowl",
+      label: "The Cowl Hood",
+      image: "https://images.unsplash.com/photo-1509967419530-da38b4704bc6?auto=format&fit=crop&w=1600&q=95",
+      caption: "Self-supporting cowl hood • Double-walled architecture",
     },
-    colors: ["Deep Sumi"],
-    sizes: ["Taille I (40-42)", "Taille II (44-46)", "Taille III (48-50)"],
-    isVaultOnly: false,
-  },
-  {
-    id: "oo-03",
-    ref: "03 / 03",
-    name: "The Asymmetric Monolith",
-    category: "Outer Hooded Monolith",
-    valuation: "$4,600",
-    allocationTotal: 9,
-    allocationClaimed: 8,
-    allocationRemaining: 1,
-    essence: "Bonded virgin wool with heavy loopback. Concealed offset titanium closure. Drapes with strict architectural discipline.",
-    touch: "Priced for the armored density and sound-absorbing silence of bonded fleece.",
-    images: {
-      main: "https://images.unsplash.com/photo-1520975954732-35dd22299614?auto=format&fit=crop&w=1400&q=90",
-      detail: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1400&q=90",
+    {
+      id: "texture",
+      label: "Archival Texture",
+      image: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=1600&q=95",
+      caption: "Teasel-brushed cashmere nap • Micro-touch detail",
     },
-    colors: ["Basalt Graphite"],
-    sizes: ["Taille I (40-42)", "Taille II (44-46)", "Taille III (48-50)"],
-    isVaultOnly: false,
-  },
-  {
-    id: "oo-vault-01",
-    ref: "VAULT № 00",
-    name: "The Imperial Alabaster Shroud",
-    category: "Classified Commission",
-    valuation: "$11,800",
-    allocationTotal: 3,
-    allocationClaimed: 2,
-    allocationRemaining: 1,
-    essence: "Decennial sheared white fleece. Flexible lead-bead weighted hem that anchors the drape dead straight. Accessible only by Sovereign authentication.",
-    touch: "Priced for the rarest virgin white harvest on earth. 96 hours of single-hand assembly.",
-    images: {
-      main: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1400&q=90",
-      detail: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=1400&q=90",
+    {
+      id: "detail",
+      label: "Concealed Seam",
+      image: "https://images.unsplash.com/photo-1520975954732-35dd22299614?auto=format&fit=crop&w=1600&q=95",
+      caption: "Zero exterior hardware • Hand-split split-faced hems",
     },
-    colors: ["Raw Alabaster"],
-    sizes: ["Atelier Calibration"],
-    isVaultOnly: true,
-  }
-];
+  ],
+  sizes: ["Taille I (Chest 40-42)", "Taille II (Chest 44-46)", "Taille III (Chest 48-50)", "Bespoke Concierge Calibration"],
+  presentationBox: "Spanish Cedar Keepsake Chest with serialized sterling silver plaque",
+};
 
 export const PATRON_TIERS = {
   PRIVE: {
@@ -84,22 +51,22 @@ export const PATRON_TIERS = {
     cardMaterial: "Brushed Obsidian Titanium",
     access: "Private Vault Unlocked & Allocation Priority",
     privileges: [
-      "Advance Allocation Window",
+      "Advance Allocation Window for Singular Drops",
+      "Private Concierge Escort & White Glove Fitting",
+      "Handcrafted Spanish Cedar Keepsake Chest",
       "Guaranteed 1-of-1 Fit Calibration",
-      "Spanish Cedar Keepsake Chest Delivery",
-      "Vault Access: The Imperial Alabaster Shroud"
     ],
   },
   SOVEREIGN: {
     name: "Sovereign Circle",
     code: "TIER-II",
     cardMaterial: "Forged Carbon & 24K Gold Foil",
-    access: "Permanent Archival Acquisition Rights",
+    access: "Permanent 1-of-1 Commission Rights",
     privileges: [
       "Immediate Guaranteed Allocation Hold",
-      "Direct Atelier Master Liaison",
-      "Custom Archival Blend Rights",
-      "White Glove Courier Delivery"
+      "Direct Atelier Master Access",
+      "Personal Loom Formulation Rights",
+      "Private Courier Flight Escort",
     ],
   },
 };
