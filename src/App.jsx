@@ -1,17 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
-import ProductionLedger from './components/ProductionLedger';
 import GarmentShowcase from './components/GarmentShowcase';
-import TactileLab from './components/TactileLab';
 import Philosophy from './components/Philosophy';
 import Footer from './components/Footer';
 import BlackCardModal from './components/BlackCardModal';
 import PatronVault from './components/PatronVault';
 import AllocationModal from './components/AllocationModal';
 import WardrobeDrawer from './components/WardrobeDrawer';
-import TouchSpecModal from './components/TouchSpecModal';
-import SwatchOrderModal from './components/SwatchOrderModal';
 import { GARMENTS } from './data/garments';
 
 export default function App() {
@@ -19,10 +15,12 @@ export default function App() {
   const [isVaultUnlocked, setIsVaultUnlocked] = useState(false);
   const [patronName, setPatronName] = useState('Alexander V. Vane');
   const [activeTier, setActiveTier] = useState('PRIVE');
+  const [mousePos, setMousePos] = useState({ x: 600, y: 300 });
+
   const [wardrobeItems, setWardrobeItems] = useState([
     {
       ...GARMENTS[0],
-      chosenSize: 'Taille II (Chest 44-46)',
+      chosenSize: 'Taille II (44-46)',
       packaging: 'cedar',
       serial: 'ODD-IV/01-8842',
     },
@@ -34,18 +32,18 @@ export default function App() {
   const [isWardrobeOpen, setIsWardrobeOpen] = useState(false);
   const [isAllocationModalOpen, setIsAllocationModalOpen] = useState(false);
   const [selectedGarmentForAllocation, setSelectedGarmentForAllocation] = useState(null);
-  const [isTouchSpecModalOpen, setIsTouchSpecModalOpen] = useState(false);
-  const [selectedGarmentForSpec, setSelectedGarmentForSpec] = useState(null);
-  const [isSwatchModalOpen, setIsSwatchModalOpen] = useState(false);
+
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      setMousePos({ x: e.clientX, y: e.clientY });
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
 
   const handleSelectAllocation = (garment) => {
     setSelectedGarmentForAllocation(garment);
     setIsAllocationModalOpen(true);
-  };
-
-  const handleInspectTouch = (garment) => {
-    setSelectedGarmentForSpec(garment);
-    setIsTouchSpecModalOpen(true);
   };
 
   const handleConfirmAllocation = (allocatedItem) => {
@@ -79,51 +77,45 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#0b0a09] text-[#ede7dc] overflow-x-hidden selection:bg-[#c99a45] selection:text-black">
-      {/* Architectural Multi-point Ambient Warm Light Halos */}
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[550px] bg-gradient-to-b from-[#c99a45]/[0.08] via-[#8c6729]/[0.02] to-transparent pointer-events-none blur-[140px] z-0"></div>
-      <div className="fixed top-[40vh] -left-64 w-[700px] h-[700px] bg-gradient-to-tr from-[#382d20]/[0.2] to-transparent pointer-events-none blur-[160px] z-0"></div>
-      <div className="fixed top-[70vh] -right-64 w-[800px] h-[800px] bg-gradient-to-tl from-[#2d2419]/[0.25] to-transparent pointer-events-none blur-[180px] z-0"></div>
+    <div className="relative min-h-screen bg-[#080706] text-[#ede7dc] luxury-noise overflow-x-hidden selection:bg-[#c99a45] selection:text-black">
+      {/* Interactive Museum Gallery Spotlight following the cursor */}
+      <div
+        className="fixed inset-0 pointer-events-none z-0 transition-opacity duration-1000"
+        style={{
+          background: `radial-gradient(750px circle at ${mousePos.x}px ${mousePos.y}px, rgba(201, 154, 69, 0.065), transparent 70%)`,
+        }}
+      ></div>
 
-      {/* Floating Header with Smoked Glass */}
+      {/* Atmospheric ambient glows */}
+      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-gradient-to-b from-[#c99a45]/[0.05] via-[#8c6729]/[0.015] to-transparent pointer-events-none blur-[140px] z-0"></div>
+
+      {/* Floating Header */}
       <Header
         isVaultUnlocked={isVaultUnlocked}
         setIsVaultModalOpen={setIsVaultModalOpen}
         setIsCardModalOpen={setIsCardModalOpen}
         setIsWardrobeOpen={setIsWardrobeOpen}
         wardrobeCount={wardrobeItems.length}
-        activeTier={activeTier}
         patronName={patronName}
       />
 
       {/* Main Content */}
       <main className="relative z-10">
-        <Hero
-          onExploreClick={() => scrollToSection('garments-archive')}
-          onLabClick={() => scrollToSection('tactile-lab')}
-          isVaultUnlocked={isVaultUnlocked}
-        />
+        <Hero onExploreClick={() => scrollToSection('garments-archive')} />
 
-        {/* Global Production & Yield Ledger (Audit & Limited Production Proof) */}
-        <ProductionLedger onExploreArchetypes={() => scrollToSection('garments-archive')} />
-
-        {/* The Cycle IV Masterworks (Single-digit Hooded Architectural Archetypes) */}
+        {/* The 3 Hooded Masterworks */}
         <GarmentShowcase
           garments={garments}
           onSelectAllocation={handleSelectAllocation}
-          onInspectTouch={handleInspectTouch}
           isVaultUnlocked={isVaultUnlocked}
           setIsVaultModalOpen={setIsVaultModalOpen}
         />
 
-        {/* The Sensory & Tactile Laboratory (GSM, Weave, Micron, Acoustic Friction) */}
-        <TactileLab onSwatchOrderClick={() => setIsSwatchModalOpen(true)} />
-
-        {/* The Anti-Catalogue Manifesto & Scarcity Tenets */}
+        {/* The Anti-Catalogue Manifesto */}
         <Philosophy />
       </main>
 
-      {/* Monastic Footer */}
+      {/* Minimal Monastic Footer */}
       <Footer
         onOpenCard={() => setIsCardModalOpen(true)}
         onOpenVault={() => setIsVaultModalOpen(true)}
@@ -169,21 +161,6 @@ export default function App() {
         onRemoveItem={handleRemoveWardrobeItem}
         patronName={patronName}
         activeTier={activeTier}
-      />
-
-      <TouchSpecModal
-        isOpen={isTouchSpecModalOpen}
-        onClose={() => {
-          setIsTouchSpecModalOpen(false);
-          setSelectedGarmentForSpec(null);
-        }}
-        garment={selectedGarmentForSpec}
-      />
-
-      <SwatchOrderModal
-        isOpen={isSwatchModalOpen}
-        onClose={() => setIsSwatchModalOpen(false)}
-        patronName={patronName}
       />
     </div>
   );

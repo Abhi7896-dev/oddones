@@ -67,7 +67,7 @@ export default function AllocationModal({
                 {garment.name}
               </h3>
               <p className="font-serif-luxury text-sm text-[#bab0a0] mt-1">
-                {garment.ref} • {garment.valuation} • {garment.tactileSpecs.gsm} GSM Archival Weave
+                {garment.ref} • {garment.valuation} • Archival Commission
               </p>
             </div>
 

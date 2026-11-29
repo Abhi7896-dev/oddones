@@ -165,7 +165,7 @@ export default function PatronVault({
                 Unlocked Confidential Commission
               </span>
               <h5 className="font-display-luxury text-xl text-[#f5f2eb] uppercase mb-2">
-                The Imperial Alabaster Shroud Hood (950 GSM)
+                The Imperial Alabaster Shroud
               </h5>
               <p className="font-serif-luxury text-sm text-[#cac0af] mb-4 leading-relaxed">
                 1 of 3 allocations remaining worldwide. Hand-assembled over 96 hours with decennial sheared white cashmere and concealed weighted lead-bead hem.
@@ -194,7 +194,7 @@ export default function PatronVault({
                 </span>
               </div>
               <p className="font-serif-luxury text-sm text-[#bab0a0] leading-relaxed">
-                As a verified patron, schedule a private one-on-one draping consultation in our Milan, Zurich, or Tokyo salons.
+                As a verified patron, schedule a private one-on-one consultation with our master atelier liaison.
               </p>
 
               {salonBooked ? (
