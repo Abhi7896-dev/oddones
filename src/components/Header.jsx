@@ -62,7 +62,7 @@ export default function Header({
           >
             <BrandLogo
               size="md"
-              subtitle="Édition Limitée"
+              subtitle="For the Odd Ones"
               isAcoustic={isAudioActive}
               textColor="text-[#f5f2eb] group-hover:text-[#c99a45] transition-colors duration-500"
             />

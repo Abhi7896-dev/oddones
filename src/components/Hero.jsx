@@ -1,5 +1,5 @@
 import React from 'react';
-import { Fingerprint } from 'lucide-react';
+import { Fingerprint, ShieldAlert, Award } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
 
 export default function Hero({ onExploreClick, onLabClick, isVaultUnlocked }) {
@@ -10,22 +10,22 @@ export default function Hero({ onExploreClick, onLabClick, isVaultUnlocked }) {
         <p className="font-mono-luxury text-[10px] tracking-[0.35em] text-[#6d6355]/40 uppercase">
           Biella • Milan • Kyoto • Zurich
         </p>
-        <p className="font-mono-luxury text-[9px] tracking-[0.28em] text-[#c99a45]/40 mt-1">
-          Loom Cycle IV / Restricted Quota
+        <p className="font-mono-luxury text-[9px] tracking-[0.28em] text-[#c99a45]/60 mt-1 font-semibold">
+          FOR THE ODD ONES • 46 UNITS ONLY
         </p>
       </div>
 
-      {/* Top Scarcity Whisper */}
+      {/* Top Scarcity Whisper & Tagline */}
       <div className="max-w-xl">
-        <div className="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full border border-[#383126] bg-[#1a1714]/60 mb-8 backdrop-blur-sm shadow-sm">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          <span className="font-mono-luxury text-[10px] tracking-[0.25em] text-[#cfc7b9] uppercase">
-            Strict Allocation: Max 1 Per Patron
+        <div className="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full border border-[#383126] bg-[#1a1714]/60 mb-6 backdrop-blur-sm shadow-sm">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#c99a45] animate-pulse"></span>
+          <span className="font-mono-luxury text-[10px] tracking-[0.3em] uppercase text-[#e8c77e] font-semibold">
+            For the Odd Ones
           </span>
         </div>
 
         <h2 className="font-serif-luxury text-sm sm:text-base tracking-[0.3em] uppercase text-[#9e9382] mb-3">
-          The Architecture of Touch
+          The Architecture of Touch & Scarcity
         </h2>
       </div>
 
@@ -47,22 +47,25 @@ export default function Hero({ onExploreClick, onLabClick, isVaultUnlocked }) {
           <span className="italic font-serif-luxury text-[#9e9484] font-normal">Is Never</span> Multiplied.
         </h1>
 
-        <p className="font-serif-luxury text-xl sm:text-2xl md:text-3xl text-[#d4cbba] font-light leading-relaxed max-w-2xl mb-10">
+        <p className="font-serif-luxury text-xl sm:text-2xl md:text-3xl text-[#d4cbba] font-light leading-relaxed max-w-2xl mb-6">
           Priced not for the silhouette, but for the sensory weight of the touch.
-          Single-digit hooded sculptures cut from archival yarn. We do not list hundreds of items.
-          We release single archetypes.
+          We refuse to list hundreds of items. We release four singular hooded sculptures per cycle.
+        </p>
+
+        <p className="font-mono-luxury text-xs text-[#c99a45] tracking-[0.25em] uppercase mb-10 font-semibold">
+          — For the Odd Ones
         </p>
 
         {/* Minimalist Action Controls */}
-        <div className="flex flex-wrap items-center gap-5 pt-4">
+        <div className="flex flex-wrap items-center gap-5 pt-2">
           <button
             onClick={() => {
               tactileAudio.playClick();
               onExploreClick();
             }}
-            className="group px-8 py-4 bg-[#ede7dc] text-[#12100e] text-xs font-mono-luxury tracking-[0.25em] uppercase hover:bg-[#c99a45] hover:text-black transition-all duration-500 shadow-[0_10px_30px_rgba(0,0,0,0.5)] flex items-center gap-3 font-medium"
+            className="group px-8 py-4 bg-[#ede7dc] text-[#12100e] text-xs font-mono-luxury tracking-[0.25em] uppercase hover:bg-[#c99a45] hover:text-black transition-all duration-500 shadow-[0_10px_30px_rgba(0,0,0,0.5)] flex items-center gap-3 font-semibold"
           >
-            <span>Inspect Cycle IV</span>
+            <span>Inspect 4 Archetypes</span>
             <span className="group-hover:translate-y-0.5 transition-transform">↓</span>
           </button>
 
@@ -83,25 +86,25 @@ export default function Hero({ onExploreClick, onLabClick, isVaultUnlocked }) {
       <div className="pt-16 border-t border-[#29241d] grid grid-cols-2 md:grid-cols-4 gap-8">
         <div>
           <span className="block font-mono-luxury text-[9px] uppercase tracking-[0.3em] text-[#786e60]">
-            01 / Cycle Quota
+            01 / Curated Breadth
           </span>
           <span className="font-serif-luxury text-lg sm:text-xl text-[#f2ece2] tracking-wide mt-1 block">
-            46 Units Globally
+            4 Designs Only
           </span>
-          <span className="font-mono-luxury text-[10px] text-[#e6b865] tracking-widest mt-0.5 block">
-            39 Claimed • 7 Remain
+          <span className="font-mono-luxury text-[10px] text-[#e8c77e] tracking-widest mt-0.5 block font-semibold">
+            Zero Mass Catalog
           </span>
         </div>
 
         <div>
           <span className="block font-mono-luxury text-[9px] uppercase tracking-[0.3em] text-[#786e60]">
-            02 / Touch Metric
+            02 / Worldwide Quota
           </span>
           <span className="font-serif-luxury text-lg sm:text-xl text-[#f2ece2] tracking-wide mt-1 block">
-            Up to 950 GSM
+            46 Units Globally
           </span>
-          <span className="font-mono-luxury text-[10px] text-[#9a8f7e] tracking-widest mt-0.5 block">
-            Italian Cashmere & Andean Vicuña
+          <span className="font-mono-luxury text-[10px] text-[#e8c77e] tracking-widest mt-0.5 block font-semibold">
+            39 Claimed • 7 Remain
           </span>
         </div>
 
@@ -124,7 +127,7 @@ export default function Hero({ onExploreClick, onLabClick, isVaultUnlocked }) {
           <span className="font-serif-luxury text-lg sm:text-xl text-[#f2ece2] tracking-wide mt-1 block">
             Irreversible Allotment
           </span>
-          <span className="font-mono-luxury text-[10px] text-[#c99a45] tracking-widest mt-0.5 block">
+          <span className="font-mono-luxury text-[10px] text-[#c99a45] tracking-widest mt-0.5 block font-semibold">
             Numbered Certificate
           </span>
         </div>

@@ -10,14 +10,14 @@ export default function Footer({ onOpenCard, onOpenVault }) {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
           {/* Brand Col */}
           <div className="md:col-span-5 space-y-4">
-            <BrandLogo size="lg" textColor="text-[#f5f2eb]" />
+            <BrandLogo size="lg" subtitle="For the Odd Ones" textColor="text-[#f5f2eb]" />
             <p className="font-serif-luxury text-sm text-[#bab0a0] max-w-sm leading-relaxed">
               Priced not for the silhouette, but for the sensory weight and touch of the fabric.
-              Strict single-digit hooded allocations for the singular patron.
+              Strict single-digit hooded allocations. We do not list hundreds of items.
             </p>
             <div className="pt-2">
               <span className="text-[10px] tracking-[0.3em] uppercase text-[#c99a45] block font-medium">
-                Cryptographic Loom Record • Cycle IV
+                Cryptographic Loom Record • Cycle IV • For the Odd Ones
               </span>
             </div>
           </div>

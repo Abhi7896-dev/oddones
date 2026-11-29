@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
+import ProductionLedger from './components/ProductionLedger';
 import GarmentShowcase from './components/GarmentShowcase';
 import TactileLab from './components/TactileLab';
 import Philosophy from './components/Philosophy';
@@ -19,7 +20,6 @@ export default function App() {
   const [patronName, setPatronName] = useState('Alexander V. Vane');
   const [activeTier, setActiveTier] = useState('PRIVE');
   const [wardrobeItems, setWardrobeItems] = useState([
-    // Starter allocation to give the patron an immediate elite wardrobe experience
     {
       ...GARMENTS[0],
       chosenSize: 'Taille II (Chest 44-46)',
@@ -104,7 +104,10 @@ export default function App() {
           isVaultUnlocked={isVaultUnlocked}
         />
 
-        {/* The Cycle IV Masterworks (Hooded Architectural Archetypes) */}
+        {/* Global Production & Yield Ledger (Audit & Limited Production Proof) */}
+        <ProductionLedger onExploreArchetypes={() => scrollToSection('garments-archive')} />
+
+        {/* The Cycle IV Masterworks (Single-digit Hooded Architectural Archetypes) */}
         <GarmentShowcase
           garments={garments}
           onSelectAllocation={handleSelectAllocation}

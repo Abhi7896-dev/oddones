@@ -5,8 +5,8 @@ export default function Philosophy() {
     <section className="py-36 px-6 sm:px-12 max-w-7xl mx-auto border-t border-[#29231c]">
       {/* Monumental Whitespace & Manifesto Header */}
       <div className="max-w-4xl mx-auto text-center mb-28">
-        <span className="font-mono-luxury text-[10px] tracking-[0.4em] uppercase text-[#c99a45] block mb-4">
-          The Anti-Catalogue Manifesto
+        <span className="font-mono-luxury text-[10px] tracking-[0.4em] uppercase text-[#c99a45] block mb-2 font-semibold">
+          The Anti-Catalogue Manifesto • For the Odd Ones
         </span>
         <h2 className="font-display-luxury text-3xl sm:text-5xl md:text-6xl uppercase tracking-[0.16em] text-[#f5f2eb] font-light leading-tight mb-8">
           Why Odd One <br />

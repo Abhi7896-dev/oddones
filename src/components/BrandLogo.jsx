@@ -4,16 +4,16 @@ import React from 'react';
  * Custom BrandLogo for ODD ONE.
  * The letter 'E' is rendered without a connecting vertical stem —
  * styled as three floating acoustic / seeping lines with precision optical cap-height.
+ * Tagline: "For the Odd Ones"
  */
 export default function BrandLogo({
   size = 'md',
   className = '',
-  textColor = 'text-[#f4f2ed]',
-  accentColor = 'text-[#d4af37]',
+  textColor = 'text-[#f5f2eb]',
+  accentColor = 'text-[#c99a45]',
   isAcoustic = false,
-  subtitle = null,
+  subtitle = "For the Odd Ones",
 }) {
-  // Dimension presets for optical harmony
   const sizeConfigs = {
     sm: {
       textClass: 'text-sm tracking-[0.3em]',
@@ -58,7 +58,7 @@ export default function BrandLogo({
         {/* Acoustic 'E' without connecting vertical stem — 3 floating seeping lines */}
         <span
           className="inline-flex items-center ml-1 sm:ml-1.5 align-middle self-center relative group"
-          title="ODD ONE — Acoustic Glyph"
+          title="ODD ONE — For the Odd Ones"
         >
           <svg
             width={config.svgWidth}
@@ -106,7 +106,7 @@ export default function BrandLogo({
       </div>
 
       {subtitle && (
-        <span className="text-[9px] font-mono-luxury tracking-[0.4em] text-white/40 uppercase mt-1">
+        <span className="text-[9px] font-mono-luxury tracking-[0.4em] text-[#c99a45] uppercase mt-1 font-medium">
           {subtitle}
         </span>
       )}

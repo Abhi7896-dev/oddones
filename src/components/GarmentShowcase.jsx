@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, Shield, Lock, Layers, ArrowUpRight, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Eye, Shield, Lock, Layers, ArrowUpRight, CheckCircle2, AlertCircle, Check } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
 
 export default function GarmentShowcase({
@@ -18,11 +18,11 @@ export default function GarmentShowcase({
 
   return (
     <section id="garments-archive" className="py-24 px-6 sm:px-12 max-w-7xl mx-auto">
-      {/* Section Header with generous empty space */}
+      {/* Section Header with generous empty space & Tagline */}
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-28 border-b border-[#2b251d] pb-12 gap-8">
         <div>
-          <span className="font-mono-luxury text-[10px] tracking-[0.35em] uppercase text-[#c99a45] block mb-3">
-            Cycle IV • Hooded Architectural Archetypes
+          <span className="font-mono-luxury text-[10px] tracking-[0.35em] uppercase text-[#c99a45] block mb-3 font-semibold">
+            Cycle IV • Hooded Architectural Archetypes • For the Odd Ones
           </span>
           <h2 className="font-display-luxury text-3xl sm:text-5xl md:text-6xl uppercase tracking-[0.15em] text-[#f4efe6] font-light">
             The Current <br />
@@ -58,8 +58,8 @@ export default function GarmentShowcase({
                   <div className="w-16 h-16 rounded-full border border-[#c99a45]/50 bg-[#c99a45]/10 flex items-center justify-center text-[#c99a45] mb-6 shadow-[0_0_30px_rgba(201,154,69,0.2)]">
                     <Lock size={24} />
                   </div>
-                  <span className="font-mono-luxury text-xs tracking-[0.3em] uppercase text-[#c99a45] mb-2">
-                    Classified Archetype • Sovereign Circle
+                  <span className="font-mono-luxury text-xs tracking-[0.3em] uppercase text-[#c99a45] mb-2 font-medium">
+                    Classified Archetype • Sovereign Circle • For the Odd Ones
                   </span>
                   <h3 className="font-display-luxury text-2xl sm:text-3xl uppercase tracking-wider text-[#f5f2eb] mb-4">
                     The Imperial Alabaster Shroud Hood (950 GSM)
@@ -81,6 +81,12 @@ export default function GarmentShowcase({
               </div>
             );
           }
+
+          // Generate unit tokens for visual limited production proof
+          const units = Array.from({ length: garment.allocationTotal }, (_, i) => ({
+            unitNumber: i + 1,
+            isAllocated: i < garment.allocationClaimed,
+          }));
 
           return (
             <article
@@ -114,7 +120,7 @@ export default function GarmentShowcase({
                         Allocation Exhausted
                       </span>
                     ) : (
-                      <span className="font-mono-luxury text-[10px] tracking-[0.25em] uppercase px-3.5 py-1.5 rounded-full bg-[#14110e]/90 backdrop-blur-md border border-[#c99a45]/50 text-[#e8c77e] shadow-md">
+                      <span className="font-mono-luxury text-[10px] tracking-[0.25em] uppercase px-3.5 py-1.5 rounded-full bg-[#14110e]/90 backdrop-blur-md border border-[#c99a45]/50 text-[#e8c77e] shadow-md font-semibold">
                         {garment.allocationRemaining} of {garment.allocationTotal} Remaining
                       </span>
                     )}
@@ -158,19 +164,19 @@ export default function GarmentShowcase({
                 {/* Micro Caption */}
                 <div className="flex items-center justify-between text-[11px] font-mono-luxury text-[#786e60] px-2">
                   <span>LOOM CODE: {garment.tactileSpecs.origin}</span>
-                  <span className="text-[#c99a45]">{garment.tactileSpecs.gsm} GSM ARCHIVAL WEAVE</span>
+                  <span className="text-[#c99a45] font-semibold">{garment.tactileSpecs.gsm} GSM ARCHIVAL WEAVE</span>
                 </div>
               </div>
 
               {/* Information & Scarcity Column */}
               <div
-                className={`lg:col-span-5 flex flex-col justify-center space-y-8 ${
+                className={`lg:col-span-5 flex flex-col justify-center space-y-7 ${
                   isEven ? 'lg:order-2' : 'lg:order-1'
                 }`}
               >
                 <div>
                   <div className="flex items-center gap-3 mb-2">
-                    <span className="font-mono-luxury text-xs uppercase tracking-[0.25em] text-[#c99a45]">
+                    <span className="font-mono-luxury text-xs uppercase tracking-[0.25em] text-[#c99a45] font-medium">
                       {garment.category}
                     </span>
                     <span className="text-[#3b3328]">•</span>
@@ -188,7 +194,7 @@ export default function GarmentShowcase({
 
                 {/* Touch Philosophy Quotation */}
                 <div className="border-l-2 border-[#c99a45]/80 pl-5 py-1">
-                  <span className="font-mono-luxury text-[9px] uppercase tracking-[0.3em] text-[#c99a45] block mb-1">
+                  <span className="font-mono-luxury text-[9px] uppercase tracking-[0.3em] text-[#c99a45] block mb-1 font-medium">
                     The Touch & Hand-Feel Rationale
                   </span>
                   <p className="font-serif-luxury text-base text-[#f0e9dd] italic leading-relaxed">
@@ -220,36 +226,46 @@ export default function GarmentShowcase({
                   </div>
                 </div>
 
-                {/* Scarcity Allocation Bar & Mechanics */}
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center text-[11px] font-mono-luxury">
+                {/* VISUAL SERIALIZED UNIT INGOT GRID (Proof of limited production) */}
+                <div className="p-4 rounded-xl bg-[#14120f]/90 border border-[#2d261e] space-y-2.5">
+                  <div className="flex justify-between items-center text-[10px] font-mono-luxury">
                     <span className="text-[#877c6c] uppercase tracking-widest">
-                      Global Allocation Ledger
+                      Serialized Unit Roster ({garment.allocationTotal} Total Milled)
                     </span>
-                    <span className="text-[#ede7dc] font-medium">
-                      {garment.allocationClaimed} / {garment.allocationTotal} Units Assigned
+                    <span className="text-[#c99a45] font-semibold">
+                      {garment.allocationRemaining} Available
                     </span>
                   </div>
 
-                  {/* Progress bar */}
-                  <div className="w-full h-1.5 bg-[#211d17] rounded-full overflow-hidden">
-                    <div
-                      className={`h-full transition-all duration-1000 ${
-                        isExhausted ? 'bg-red-500' : 'bg-gradient-to-r from-[#c99a45] via-[#e6b865] to-amber-200'
-                      }`}
-                      style={{
-                        width: `${(garment.allocationClaimed / garment.allocationTotal) * 100}%`,
-                      }}
-                    ></div>
+                  {/* Grid of serialized units */}
+                  <div className="flex flex-wrap gap-1.5">
+                    {units.map((u) => (
+                      <div
+                        key={u.unitNumber}
+                        className={`px-2 py-1 rounded text-[9px] font-mono-luxury tracking-wider border flex items-center gap-1 ${
+                          u.isAllocated
+                            ? 'bg-[#1b1712] border-[#292219] text-[#6d6355]'
+                            : 'bg-[#c99a45]/20 border-[#c99a45]/60 text-[#f5f2eb] shadow-[0_0_10px_rgba(201,154,69,0.3)] animate-pulse'
+                        }`}
+                        title={u.isAllocated ? `Unit #${u.unitNumber} Allocated to Patron` : `Unit #${u.unitNumber} Available for Allotment`}
+                      >
+                        <span>№{u.unitNumber < 10 ? `0${u.unitNumber}` : u.unitNumber}</span>
+                        {u.isAllocated ? (
+                          <span className="text-[7px] text-[#52493e]">LOCKED</span>
+                        ) : (
+                          <span className="text-[7px] text-[#e8c77e] font-bold">OPEN</span>
+                        )}
+                      </div>
+                    ))}
                   </div>
 
-                  <p className="font-serif-luxury text-xs text-[#706657] italic">
+                  <p className="font-serif-luxury text-[11px] text-[#706657] italic">
                     {garment.scarcityNotice}
                   </p>
                 </div>
 
                 {/* Allocation Action */}
-                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+                <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
                   {isExhausted ? (
                     <button
                       disabled
@@ -263,7 +279,7 @@ export default function GarmentShowcase({
                         tactileAudio.playClick();
                         onSelectAllocation(garment);
                       }}
-                      className="w-full sm:w-auto px-8 py-4 bg-[#ede7dc] text-[#12100e] hover:bg-[#c99a45] hover:text-black font-mono-luxury text-xs uppercase tracking-[0.25em] transition-all duration-300 shadow-xl text-center group flex items-center justify-center gap-3 font-medium"
+                      className="w-full sm:w-auto px-8 py-4 bg-[#ede7dc] text-[#12100e] hover:bg-[#c99a45] hover:text-black font-mono-luxury text-xs uppercase tracking-[0.25em] transition-all duration-300 shadow-xl text-center group flex items-center justify-center gap-3 font-semibold"
                     >
                       <span>Request Allocation</span>
                       <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />

@@ -105,7 +105,7 @@ export default function BlackCardModal({
               {/* Card Top: Microchip & Brand with Acoustic 3-line E */}
               <div className="flex items-start justify-between">
                 <div>
-                  <BrandLogo size="card" textColor="text-[#f5f2eb]" />
+                  <BrandLogo size="card" subtitle="For the Odd Ones" textColor="text-[#f5f2eb]" />
                   <span className="font-mono-luxury text-[8px] uppercase tracking-[0.4em] text-[#e8c77e] block mt-0.5">
                     {currentTierData.name}
                   </span>
