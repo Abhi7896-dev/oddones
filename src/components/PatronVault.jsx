@@ -200,7 +200,7 @@ export default function PatronVault({
               {salonBooked ? (
                 <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-lg flex items-center gap-2 text-emerald-400 font-mono-luxury text-xs">
                   <CheckCircle size={14} />
-                  <span>Your concierge has confirmed your Milan Salon session for Friday.</span>
+                  <span>Your traveling concierge has reserved your Private Residence Escort fitting for Friday.</span>
                 </div>
               ) : (
                 <button

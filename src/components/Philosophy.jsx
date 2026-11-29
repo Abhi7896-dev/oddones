@@ -1,33 +1,76 @@
 import React from 'react';
 
 export default function Philosophy() {
+  const standards = [
+    {
+      code: '01',
+      title: 'Zero Synthetic Fiber',
+      spec: '100% Natural Origin',
+      detail: 'Biella cashmere, Como raw silk, and Giza cotton. Zero polyester or elastane.',
+    },
+    {
+      code: '02',
+      title: 'Gravitational Drape',
+      spec: 'Unstructured Weight',
+      detail: 'Dense natural weaves engineered to hang cleanly without chemical stiffening.',
+    },
+    {
+      code: '03',
+      title: 'Single-Digit Runs',
+      spec: 'Traceable Looms',
+      detail: 'Woven on slow vintage shuttle looms in Biella and Wakayama.',
+    },
+    {
+      code: '04',
+      title: 'Cedar Presentation',
+      spec: '48h Private Escort',
+      detail: 'Encased in archival muslin inside an engraved Spanish Cedar chest.',
+    },
+  ];
+
   return (
-    <section className="py-36 px-8 sm:px-14 max-w-4xl mx-auto text-center border-t border-white/[0.05]">
-      <span className="font-mono-luxury text-[10px] tracking-[0.4em] uppercase text-[#c99a45] block mb-6 font-semibold">
-        The Anti-Catalogue Manifesto • For the Odd Ones
-      </span>
+    <section className="py-20 px-5 sm:px-10 max-w-7xl mx-auto border-t border-white/[0.08]">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-white/[0.08]">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#c99a45]" />
+            <span className="font-mono-luxury text-[10px] tracking-[0.32em] uppercase text-[#c99a45]">
+              House Authenticity
+            </span>
+          </div>
+          <h2 className="font-display-luxury text-3xl sm:text-4xl font-light text-[#fbf8f2] tracking-tight">
+            The Standard of Oddness
+          </h2>
+        </div>
 
-      <h2 className="font-display-luxury text-3xl sm:text-5xl md:text-6xl uppercase tracking-[0.15em] text-[#f5f2eb] font-light leading-tight mb-10">
-        Why Odd One <br />
-        <span className="italic font-serif-luxury text-white/30">Refuses</span> The Hundred.
-      </h2>
-
-      <div className="space-y-8 max-w-2xl mx-auto font-serif-luxury text-xl sm:text-2xl text-[#d4cbba] font-light leading-relaxed">
-        <p>
-          Mass luxury manufactures thousands of identical units and dilutes desire across catalog pages.
-        </p>
-        <p>
-          We refuse to list dozens of options. We commission a single solitary hooded masterwork at a time, zero exterior logos, and direct the entire valuation into the physical weight and sensory glide of the fiber.
-        </p>
-        <p className="text-[#f5f2eb] italic pt-4">
-          "True elegance is quiet. True luxury is heavy. The rest is noise."
+        <p className="font-serif-luxury text-sm italic text-[#9e9587]">
+          "True luxury is quiet. The rest is noise."
         </p>
       </div>
 
-      <div className="pt-16">
-        <span className="font-mono-luxury text-xs text-[#c99a45] tracking-[0.35em] uppercase font-semibold">
-          — FOR THE ODD ONES
-        </span>
+      <div className="pt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        {standards.map((item) => (
+          <div
+            key={item.code}
+            className="group relative p-6 sm:p-7 space-y-4 bg-gradient-to-b from-white/[0.06] via-white/[0.03] to-[#0b0a08]/60 backdrop-blur-2xl border border-white/[0.14] shadow-[0_16px_45px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.14)] hover:border-[#c99a45]/55 hover:from-[#c99a45]/[0.10] hover:via-white/[0.05] hover:shadow-[0_22px_55px_rgba(0,0,0,0.7),0_0_30px_rgba(201,154,69,0.12),inset_0_1px_0_rgba(232,199,126,0.3)] hover:-translate-y-1 transition-all duration-500"
+          >
+            {/* Subtle Top Specular Edge */}
+            <div className="absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-transparent via-[#c99a45]/45 to-transparent opacity-60 group-hover:opacity-100 transition-opacity" />
+
+            <div className="flex items-center justify-between font-mono-luxury text-[9.5px] tracking-[0.24em] uppercase">
+              <span className="text-[#c99a45] font-semibold">{item.code}</span>
+              <span className="text-[#a89e90]">{item.spec}</span>
+            </div>
+
+            <h3 className="font-display-luxury text-lg font-light text-[#fbf8f2] group-hover:text-[#e8c77e] transition-colors">
+              {item.title}
+            </h3>
+
+            <p className="font-serif-luxury text-xs sm:text-[13px] text-[#bfb5a5] leading-relaxed">
+              {item.detail}
+            </p>
+          </div>
+        ))}
       </div>
     </section>
   );
