@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { X, RotateCw, Shield, Sparkles, Check, Key, Lock, ArrowRight, UserCheck } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
 import { PATRON_TIERS } from '../data/garments';
+import BrandLogo from './BrandLogo';
 
 export default function BlackCardModal({
   isOpen,
@@ -105,10 +106,8 @@ export default function BlackCardModal({
               {/* Card Top: Microchip & Brand */}
               <div className="flex items-start justify-between">
                 <div>
-                  <span className="font-display-luxury text-xl sm:text-2xl tracking-[0.3em] uppercase text-[#f7f5f0] font-bold block">
-                    ODD ONE
-                  </span>
-                  <span className="font-mono-luxury text-[8px] uppercase tracking-[0.4em] text-[#d4af37]">
+                  <BrandLogo size="card" textColor="text-[#f7f5f0]" />
+                  <span className="font-mono-luxury text-[8px] uppercase tracking-[0.4em] text-[#d4af37] block mt-0.5">
                     {currentTierData.name}
                   </span>
                 </div>

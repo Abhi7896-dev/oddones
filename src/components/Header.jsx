@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Volume2, VolumeX, Shield, CreditCard, ShoppingBag, Lock, Sparkles, ChevronDown } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
+import BrandLogo from './BrandLogo';
 
 export default function Header({
   isVaultUnlocked,
@@ -57,14 +58,14 @@ export default function Header({
           <a
             href="#"
             onClick={() => tactileAudio.playClick()}
-            className="group flex flex-col items-start cursor-pointer"
+            className="group flex flex-col items-start cursor-pointer hover:text-[#d4af37] transition-colors duration-500"
           >
-            <span className="font-display-luxury text-xl sm:text-2xl tracking-[0.35em] text-[#f4f2ed] group-hover:text-[#d4af37] transition-colors duration-500 font-semibold">
-              ODD ONE
-            </span>
-            <span className="text-[9px] font-mono-luxury tracking-[0.4em] text-white/40 uppercase -mt-0.5 group-hover:text-white/70 transition-colors">
-              Édition Limitée
-            </span>
+            <BrandLogo
+              size="md"
+              subtitle="Édition Limitée"
+              isAcoustic={isAudioActive}
+              textColor="text-[#f4f2ed] group-hover:text-[#d4af37] transition-colors duration-500"
+            />
           </a>
 
           {/* Allocation Cycle Pill */}

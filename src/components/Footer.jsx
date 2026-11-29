@@ -1,5 +1,6 @@
 import React from 'react';
 import { tactileAudio } from '../utils/audio';
+import BrandLogo from './BrandLogo';
 
 export default function Footer({ onOpenCard, onOpenVault }) {
   return (
@@ -9,9 +10,7 @@ export default function Footer({ onOpenCard, onOpenVault }) {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
           {/* Brand Col */}
           <div className="md:col-span-5 space-y-4">
-            <span className="font-display-luxury text-2xl tracking-[0.35em] text-white block font-semibold">
-              ODD ONE
-            </span>
+            <BrandLogo size="lg" textColor="text-white" />
             <p className="font-serif-luxury text-sm text-white/60 max-w-sm leading-relaxed">
               Priced not for the silhouette, but for the sensory weight and touch of the fabric.
               Strict single-digit allocations for the singular patron.

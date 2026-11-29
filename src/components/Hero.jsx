@@ -32,7 +32,18 @@ export default function Hero({ onExploreClick, onLabClick, isVaultUnlocked }) {
       {/* Hero Core - Monumental Negative Space & Provocative Copy */}
       <div className="my-auto py-12 sm:py-20 max-w-4xl">
         <h1 className="font-display-luxury text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-[0.18em] uppercase text-[#f7f5f0] font-light leading-[1.08] mb-8">
-          The Odd One <br />
+          The Odd On<span className="inline-flex items-center ml-1 sm:ml-3 align-baseline self-center">
+            <svg
+              className="w-6 h-7 sm:w-10 sm:h-11 md:w-12 md:h-13 lg:w-14 lg:h-15 -mb-1 sm:-mb-2 overflow-visible"
+              viewBox="0 0 20 24"
+              fill="none"
+              stroke="currentColor"
+            >
+              <line x1="1" y1="3" x2="19" y2="3" strokeWidth="2.4" strokeLinecap="round" />
+              <line x1="1" y1="12" x2="15" y2="12" strokeWidth="2.4" strokeLinecap="round" />
+              <line x1="1" y1="21" x2="19" y2="21" strokeWidth="2.4" strokeLinecap="round" />
+            </svg>
+          </span> <br />
           <span className="italic font-serif-luxury text-white/40 font-normal">Is Never</span> Multiplied.
         </h1>
 
