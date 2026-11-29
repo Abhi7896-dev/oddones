@@ -48,36 +48,36 @@ export default function Header({
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-700 ${
         isScrolled
-          ? 'bg-[#070707]/90 backdrop-blur-md border-b border-white/[0.06] py-4'
+          ? 'bg-[#12100e]/90 backdrop-blur-xl border-b border-[#2d2720]/80 shadow-[0_10px_30px_rgba(0,0,0,0.5)] py-4'
           : 'bg-transparent py-7'
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 sm:px-10 flex items-center justify-between">
-        {/* Brand Mark */}
+        {/* Brand Mark with Acoustic 3-Line 'E' */}
         <div className="flex items-center gap-6">
           <a
             href="#"
             onClick={() => tactileAudio.playClick()}
-            className="group flex flex-col items-start cursor-pointer hover:text-[#d4af37] transition-colors duration-500"
+            className="group flex flex-col items-start cursor-pointer hover:text-[#c99a45] transition-colors duration-500"
           >
             <BrandLogo
               size="md"
               subtitle="Édition Limitée"
               isAcoustic={isAudioActive}
-              textColor="text-[#f4f2ed] group-hover:text-[#d4af37] transition-colors duration-500"
+              textColor="text-[#f5f2eb] group-hover:text-[#c99a45] transition-colors duration-500"
             />
           </a>
 
           {/* Allocation Cycle Pill */}
-          <div className="hidden lg:flex items-center gap-2 pl-6 border-l border-white/10 text-[10px] font-mono-luxury text-white/50">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#d4af37] animate-pulse"></span>
+          <div className="hidden lg:flex items-center gap-2 pl-6 border-l border-[#2e2820] text-[10px] font-mono-luxury text-[#9e9484]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#c99a45] animate-pulse"></span>
             <span className="tracking-widest uppercase">Cycle IV Closing In:</span>
-            <span className="text-[#d4af37] font-semibold">{formatTime(secondsRemaining)}</span>
+            <span className="text-[#c99a45] font-semibold">{formatTime(secondsRemaining)}</span>
           </div>
         </div>
 
         {/* Center / Scarcity notice for mobile/tablet */}
-        <div className="hidden md:flex lg:hidden items-center gap-2 text-[10px] font-mono-luxury text-white/40">
+        <div className="hidden md:flex lg:hidden items-center gap-2 text-[10px] font-mono-luxury text-[#8a8174]">
           <span>CYCLE IV • ALLOCATION ONLY</span>
         </div>
 
@@ -88,14 +88,14 @@ export default function Header({
             onClick={handleAudioToggle}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-mono-luxury transition-all duration-300 border ${
               isAudioActive
-                ? 'border-[#d4af37]/60 text-[#d4af37] bg-[#d4af37]/10'
-                : 'border-white/10 text-white/50 hover:text-white hover:border-white/30'
+                ? 'border-[#c99a45]/80 text-[#c99a45] bg-[#c99a45]/10 shadow-[0_0_15px_rgba(201,154,69,0.2)]'
+                : 'border-[#2e2821] bg-[#171411]/60 text-[#a39a8c] hover:text-white hover:border-[#4d4437]'
             }`}
             title="Toggle Tactile Ambient Atmosphere"
           >
             {isAudioActive ? (
               <>
-                <Volume2 size={13} className="text-[#d4af37]" />
+                <Volume2 size={13} className="text-[#c99a45]" />
                 <span className="hidden sm:inline">Tactile Audio [On]</span>
               </>
             ) : (
@@ -112,9 +112,9 @@ export default function Header({
               tactileAudio.playCardFlip();
               setIsCardModalOpen(true);
             }}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/15 bg-white/[0.03] hover:border-[#d4af37]/70 hover:bg-[#d4af37]/10 text-white/80 hover:text-white text-[11px] font-mono-luxury transition-all duration-300 group"
+            className="flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#383127] bg-[#1a1714]/80 hover:border-[#c99a45]/80 hover:bg-[#c99a45]/10 text-[#dcd5c9] hover:text-white text-[11px] font-mono-luxury transition-all duration-300 group shadow-sm"
           >
-            <CreditCard size={13} className="text-[#d4af37] group-hover:rotate-12 transition-transform" />
+            <CreditCard size={13} className="text-[#c99a45] group-hover:rotate-12 transition-transform" />
             <span className="tracking-wider hidden sm:inline">Patron Card</span>
           </button>
 
@@ -126,8 +126,8 @@ export default function Header({
             }}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-[11px] font-mono-luxury transition-all duration-300 ${
               isVaultUnlocked
-                ? 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10'
-                : 'border-white/20 text-white/90 bg-white/5 hover:border-[#d4af37] hover:text-[#d4af37]'
+                ? 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10 shadow-[0_0_15px_rgba(16,185,129,0.15)]'
+                : 'border-[#3a3227] text-[#ece5d8] bg-[#1b1814]/80 hover:border-[#c99a45] hover:text-[#c99a45]'
             }`}
           >
             {isVaultUnlocked ? (
@@ -137,7 +137,7 @@ export default function Header({
               </>
             ) : (
               <>
-                <Lock size={12} className="text-white/60" />
+                <Lock size={12} className="text-[#998f80]" />
                 <span className="hidden sm:inline">The Vault</span>
               </>
             )}
@@ -149,12 +149,12 @@ export default function Header({
               tactileAudio.playClick();
               setIsWardrobeOpen(true);
             }}
-            className="relative flex items-center justify-center p-2 rounded-full border border-white/15 bg-white/[0.04] text-white hover:border-[#d4af37] transition-colors"
+            className="relative flex items-center justify-center p-2 rounded-full border border-[#383127] bg-[#1a1714]/80 text-[#ece5d8] hover:border-[#c99a45] transition-colors"
             title="Your Curated Wardrobe Allocations"
           >
             <ShoppingBag size={15} />
             {wardrobeCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#d4af37] text-black font-mono-luxury text-[9px] font-bold flex items-center justify-center shadow-lg">
+              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#c99a45] text-black font-mono-luxury text-[9px] font-bold flex items-center justify-center shadow-lg">
                 {wardrobeCount}
               </span>
             )}

@@ -22,7 +22,7 @@ export default function App() {
     // Starter allocation to give the patron an immediate elite wardrobe experience
     {
       ...GARMENTS[0],
-      chosenSize: 'Taille II (42-44)',
+      chosenSize: 'Taille II (Chest 44-46)',
       packaging: 'cedar',
       serial: 'ODD-IV/01-8842',
     },
@@ -49,10 +49,8 @@ export default function App() {
   };
 
   const handleConfirmAllocation = (allocatedItem) => {
-    // Add to wardrobe
     setWardrobeItems((prev) => [allocatedItem, ...prev]);
 
-    // Update remaining count for that garment
     setGarments((prev) =>
       prev.map((g) => {
         if (g.id === allocatedItem.id) {
@@ -81,11 +79,13 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#070707] text-[#eae7e1] luxury-noise overflow-x-hidden selection:bg-[#d4af37] selection:text-black">
-      {/* Discreet Atmospheric Glows */}
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[900px] h-[350px] bg-gradient-to-b from-[#d4af37]/[0.035] via-transparent to-transparent pointer-events-none blur-3xl z-0"></div>
+    <div className="relative min-h-screen bg-[#0b0a09] text-[#ede7dc] overflow-x-hidden selection:bg-[#c99a45] selection:text-black">
+      {/* Architectural Multi-point Ambient Warm Light Halos */}
+      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[550px] bg-gradient-to-b from-[#c99a45]/[0.08] via-[#8c6729]/[0.02] to-transparent pointer-events-none blur-[140px] z-0"></div>
+      <div className="fixed top-[40vh] -left-64 w-[700px] h-[700px] bg-gradient-to-tr from-[#382d20]/[0.2] to-transparent pointer-events-none blur-[160px] z-0"></div>
+      <div className="fixed top-[70vh] -right-64 w-[800px] h-[800px] bg-gradient-to-tl from-[#2d2419]/[0.25] to-transparent pointer-events-none blur-[180px] z-0"></div>
 
-      {/* Floating Header */}
+      {/* Floating Header with Smoked Glass */}
       <Header
         isVaultUnlocked={isVaultUnlocked}
         setIsVaultModalOpen={setIsVaultModalOpen}
@@ -104,7 +104,7 @@ export default function App() {
           isVaultUnlocked={isVaultUnlocked}
         />
 
-        {/* The Cycle IV Masterworks (Single-digit Allocations) */}
+        {/* The Cycle IV Masterworks (Hooded Architectural Archetypes) */}
         <GarmentShowcase
           garments={garments}
           onSelectAllocation={handleSelectAllocation}
@@ -116,7 +116,7 @@ export default function App() {
         {/* The Sensory & Tactile Laboratory (GSM, Weave, Micron, Acoustic Friction) */}
         <TactileLab onSwatchOrderClick={() => setIsSwatchModalOpen(true)} />
 
-        {/* The Anti-Catalogue Manifesto & Psychological Scarcity Tenets */}
+        {/* The Anti-Catalogue Manifesto & Scarcity Tenets */}
         <Philosophy />
       </main>
 

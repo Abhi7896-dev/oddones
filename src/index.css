@@ -7,12 +7,24 @@
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'Space Mono', monospace;
     --font-accent: 'Syne', sans-serif;
+
+    /* Architectural Smoked Basalt & Warm Bronze Palette */
+    --color-obsidian: #0d0c0a;
+    --color-basalt: #13110f;
+    --color-smoked: #1a1714;
+    --color-graphite: #24201c;
+    --color-stone: #2e2924;
+    --color-sand: #3b352e;
+    --color-bone: #f5f2eb;
+    --color-ecru: #d6cfc2;
+    --color-gold: #c99a45;
+    --color-gold-light: #e8c77e;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #070707;
-    color: #edeae3;
+    background-color: #0c0b0a;
+    color: #ede7dc;
   }
 }
 
@@ -32,9 +44,17 @@
   font-family: var(--font-mono);
 }
 
-/* Luxury Grain Texture Overlay */
-.luxury-noise {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+/* Atmospheric Layered Backgrounds */
+.bg-architectural-dark {
+  background: radial-gradient(circle at 50% 0%, #1c1813 0%, #0f0d0b 50%, #080706 100%);
+}
+
+.bg-warm-surface {
+  background: linear-gradient(145deg, #181512 0%, #110f0d 100%);
+}
+
+.bg-card-titanium {
+  background: linear-gradient(135deg, #221e1a 0%, #151310 50%, #0d0b09 100%);
 }
 
 /* Subtle Shimmer for Titanium Card & Gold Details */
@@ -58,12 +78,21 @@
   background: linear-gradient(
     60deg,
     rgba(255, 255, 255, 0) 30%,
-    rgba(212, 175, 55, 0.12) 50%,
+    rgba(224, 184, 88, 0.15) 50%,
     rgba(255, 255, 255, 0) 70%
   );
   transform: rotate(25deg);
-  animation: cardSheen 7s infinite cubic-bezier(0.4, 0, 0.2, 1);
+  animation: cardSheen 8s infinite cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: none;
+}
+
+/* Ambient Radial Glow */
+.glow-warm {
+  box-shadow: 0 0 50px -10px rgba(201, 154, 69, 0.18);
+}
+
+.glow-card {
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 30px rgba(201, 154, 69, 0.08);
 }
 
 /* Custom Scrollbar for stealth luxury feel */
@@ -71,14 +100,14 @@
   width: 4px;
 }
 ::-webkit-scrollbar-track {
-  background: #080808;
+  background: #0d0c0a;
 }
 ::-webkit-scrollbar-thumb {
-  background: #222222;
+  background: #332d26;
   border-radius: 2px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #d4af37;
+  background: #c99a45;
 }
 
 /* Micro smooth transitions */

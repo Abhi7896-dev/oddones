@@ -24,7 +24,6 @@ export default function PatronVault({
     setErrorMsg('');
 
     setTimeout(() => {
-      // Any passkey or the default ODD-PRIVE unlocks
       if (passkeyInput.trim().toUpperCase() === 'ODD-PRIVE' || passkeyInput.trim().length >= 3) {
         tactileAudio.playVaultUnlock();
         setIsVaultUnlocked(true);
@@ -63,14 +62,14 @@ export default function PatronVault({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl transition-all duration-500 overflow-y-auto">
-      <div className="relative w-full max-w-xl bg-[#0a0a0a] border border-[#d4af37]/30 rounded-3xl p-6 sm:p-10 shadow-[0_0_60px_rgba(212,175,55,0.12)] my-8">
+      <div className="relative w-full max-w-xl bg-gradient-to-b from-[#1c1813] via-[#14110e] to-[#0a0907] border border-[#c99a45]/40 rounded-3xl p-6 sm:p-10 shadow-[0_0_80px_rgba(201,154,69,0.18)] my-8">
         {/* Close */}
         <button
           onClick={() => {
             tactileAudio.playClick();
             onClose();
           }}
-          className="absolute top-6 right-6 p-2 rounded-full border border-white/10 text-white/40 hover:text-white transition-colors"
+          className="absolute top-6 right-6 p-2 rounded-full border border-[#3b3226] text-[#8e8474] hover:text-white transition-colors"
         >
           <X size={18} />
         </button>
@@ -78,19 +77,19 @@ export default function PatronVault({
         {!isVaultUnlocked ? (
           /* Gated Login Form */
           <div className="text-center">
-            <div className="w-16 h-16 rounded-full border border-[#d4af37]/40 bg-[#d4af37]/10 flex items-center justify-center text-[#d4af37] mx-auto mb-6">
+            <div className="w-16 h-16 rounded-full border border-[#c99a45]/50 bg-[#c99a45]/10 flex items-center justify-center text-[#c99a45] mx-auto mb-6 shadow-[0_0_30px_rgba(201,154,69,0.2)]">
               <Lock size={26} />
             </div>
 
-            <span className="font-mono-luxury text-[10px] tracking-[0.35em] uppercase text-[#d4af37] block mb-2">
+            <span className="font-mono-luxury text-[10px] tracking-[0.35em] uppercase text-[#c99a45] block mb-2">
               Encrypted Private Salon Gate
             </span>
-            <h3 className="font-display-luxury text-2xl sm:text-3xl uppercase tracking-wider text-white mb-4">
+            <h3 className="font-display-luxury text-2xl sm:text-3xl uppercase tracking-wider text-[#f5f2eb] mb-4">
               The Patron Vault
             </h3>
-            <p className="font-serif-luxury text-base text-white/60 mb-8 max-w-md mx-auto leading-relaxed">
+            <p className="font-serif-luxury text-base text-[#bcb1a0] mb-8 max-w-md mx-auto leading-relaxed">
               Entry is reserved strictly for Odd One Privé and Sovereign Circle cardholders.
-              Unlocks the unlisted Decennial Archetype and priority concierge allocations.
+              Unlocks the unlisted Decennial Hooded Archetype and priority concierge allocations.
             </p>
 
             <form onSubmit={handleUnlock} className="space-y-4 max-w-sm mx-auto">
@@ -100,7 +99,7 @@ export default function PatronVault({
                   value={passkeyInput}
                   onChange={(e) => setPasskeyInput(e.target.value)}
                   placeholder="ENTER PATRON CIPHER OR TOKEN"
-                  className="w-full bg-white/[0.04] border border-white/20 rounded-xl px-4 py-3.5 text-center font-mono-luxury text-xs tracking-[0.25em] text-white placeholder-white/30 focus:outline-none focus:border-[#d4af37] uppercase"
+                  className="w-full bg-[#14120f] border border-[#3d3428] rounded-xl px-4 py-3.5 text-center font-mono-luxury text-xs tracking-[0.25em] text-[#f5f2eb] placeholder-[#7d7364] focus:outline-none focus:border-[#c99a45] uppercase"
                 />
               </div>
 
@@ -111,20 +110,20 @@ export default function PatronVault({
               <button
                 type="submit"
                 disabled={isVerifying}
-                className="w-full py-4 bg-white text-black hover:bg-[#d4af37] font-mono-luxury text-xs uppercase tracking-[0.25em] transition-all duration-300 rounded-xl font-medium"
+                className="w-full py-4 bg-[#ede7dc] text-[#12100e] hover:bg-[#c99a45] hover:text-black font-mono-luxury text-xs uppercase tracking-[0.25em] transition-all duration-300 rounded-xl font-medium shadow-xl"
               >
                 {isVerifying ? 'Decrypting Ledger...' : 'Authenticate & Enter'}
               </button>
             </form>
 
             {/* Quick Demo Access for evaluation */}
-            <div className="mt-8 pt-6 border-t border-white/10">
-              <span className="font-mono-luxury text-[10px] uppercase tracking-widest text-white/40 block mb-2">
+            <div className="mt-8 pt-6 border-t border-[#2b251d]">
+              <span className="font-mono-luxury text-[10px] uppercase tracking-widest text-[#7d7364] block mb-2">
                 Demonstration Verification:
               </span>
               <button
                 onClick={handleInstantDemoUnlock}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#d4af37]/40 bg-[#d4af37]/5 text-[#d4af37] hover:bg-[#d4af37]/15 font-mono-luxury text-xs tracking-wider transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#c99a45]/50 bg-[#c99a45]/10 text-[#e8c77e] hover:bg-[#c99a45]/20 font-mono-luxury text-xs tracking-wider transition-colors shadow-sm"
               >
                 <Key size={13} />
                 <span>Instant Unlock with Passkey (ODD-PRIVE)</span>
@@ -134,7 +133,7 @@ export default function PatronVault({
         ) : (
           /* Unlocked Chamber Content */
           <div className="space-y-6">
-            <div className="flex items-center justify-between pb-6 border-b border-white/10">
+            <div className="flex items-center justify-between pb-6 border-b border-[#2e271f]">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
                   <ShieldCheck size={20} />
@@ -143,7 +142,7 @@ export default function PatronVault({
                   <span className="font-mono-luxury text-[9px] uppercase tracking-widest text-emerald-400 block">
                     PATRON AUTHENTICATED • PRIVÉ LEVEL I
                   </span>
-                  <h4 className="font-display-luxury text-lg text-white font-medium">
+                  <h4 className="font-display-luxury text-lg text-[#f5f2eb] font-medium">
                     {patronName || 'Alexander Vane'}
                   </h4>
                 </div>
@@ -154,32 +153,32 @@ export default function PatronVault({
                   tactileAudio.playClick();
                   setIsVaultUnlocked(false);
                 }}
-                className="text-[10px] font-mono-luxury text-white/40 hover:text-white uppercase tracking-wider underline"
+                className="text-[10px] font-mono-luxury text-[#8a8070] hover:text-white uppercase tracking-wider underline"
               >
                 Seal Vault
               </button>
             </div>
 
             {/* Secret Drop Banner */}
-            <div className="p-6 rounded-2xl bg-gradient-to-br from-[#1c1810] to-[#0d0d0d] border border-[#d4af37]/40 relative overflow-hidden">
-              <span className="font-mono-luxury text-[9px] uppercase tracking-[0.3em] text-[#d4af37] block mb-1">
+            <div className="p-6 rounded-2xl bg-gradient-to-br from-[#241e16] via-[#1a1611] to-[#100e0a] border border-[#c99a45]/50 relative overflow-hidden shadow-xl">
+              <span className="font-mono-luxury text-[9px] uppercase tracking-[0.3em] text-[#e8c77e] block mb-1">
                 Unlocked Confidential Commission
               </span>
-              <h5 className="font-display-luxury text-xl text-white uppercase mb-2">
-                The Imperial Alabaster Shroud (900 GSM)
+              <h5 className="font-display-luxury text-xl text-[#f5f2eb] uppercase mb-2">
+                The Imperial Alabaster Shroud Hood (950 GSM)
               </h5>
-              <p className="font-serif-luxury text-sm text-white/70 mb-4 leading-relaxed">
-                1 of 3 allocations remaining worldwide. Hand-assembled over 92 hours with decennial sheared white cashmere.
+              <p className="font-serif-luxury text-sm text-[#cac0af] mb-4 leading-relaxed">
+                1 of 3 allocations remaining worldwide. Hand-assembled over 96 hours with decennial sheared white cashmere and concealed weighted lead-bead hem.
               </p>
               <div className="flex items-center justify-between pt-2">
-                <span className="font-mono-luxury text-sm text-[#d4af37] font-semibold">$11,200</span>
+                <span className="font-mono-luxury text-sm text-[#e8c77e] font-semibold">$11,800</span>
                 <button
                   onClick={() => {
                     tactileAudio.playClick();
                     onClose();
                     onViewVaultPiece();
                   }}
-                  className="px-4 py-2 bg-[#d4af37] text-black font-mono-luxury text-xs uppercase tracking-widest rounded-lg hover:bg-white transition-colors"
+                  className="px-4 py-2 bg-[#c99a45] text-black font-mono-luxury text-xs uppercase tracking-widest rounded-lg hover:bg-white transition-colors shadow-md"
                 >
                   View Archival Piece
                 </button>
@@ -187,15 +186,15 @@ export default function PatronVault({
             </div>
 
             {/* Private Salon Booking */}
-            <div className="p-5 rounded-xl bg-white/[0.02] border border-white/[0.08] space-y-4">
+            <div className="p-5 rounded-xl bg-[#14120f]/80 border border-[#2b251e] space-y-4">
               <div className="flex items-center gap-2">
-                <MapPin size={15} className="text-[#d4af37]" />
-                <span className="font-mono-luxury text-xs uppercase tracking-widest text-white/80">
+                <MapPin size={15} className="text-[#c99a45]" />
+                <span className="font-mono-luxury text-xs uppercase tracking-widest text-[#dfd7ca]">
                   Private Atelier Appointment
                 </span>
               </div>
-              <p className="font-serif-luxury text-sm text-white/60 leading-relaxed">
-                As a verified patron, schedule a private one-on-one draping consultation in our Milan, Zurich, or Tokyo ateliers.
+              <p className="font-serif-luxury text-sm text-[#bab0a0] leading-relaxed">
+                As a verified patron, schedule a private one-on-one draping consultation in our Milan, Zurich, or Tokyo salons.
               </p>
 
               {salonBooked ? (
@@ -206,7 +205,7 @@ export default function PatronVault({
               ) : (
                 <button
                   onClick={handleBookSalon}
-                  className="w-full py-3 border border-white/20 text-white/80 hover:text-white hover:border-[#d4af37] font-mono-luxury text-xs uppercase tracking-widest rounded-lg transition-colors"
+                  className="w-full py-3 border border-[#3b3227] text-[#dfd7ca] hover:text-white hover:border-[#c99a45] bg-[#1a1713]/60 font-mono-luxury text-xs uppercase tracking-widest rounded-lg transition-colors"
                 >
                   Request Salon Concierge Session
                 </button>
