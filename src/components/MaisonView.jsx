@@ -29,7 +29,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
         { label: 'Packaging', val: 'Spanish Cedar Keepsake Chest' },
       ],
       filterCategory: 'specials',
-      accentColor: '#c99a45',
+      accentColor: '#ddd6cb',
       badge: 'Single-Digit Allocations',
       image:
         'https://images.unsplash.com/photo-1570570134010-818fa41ebfeb?auto=format&fit=crop&w=1200&q=95',
@@ -46,7 +46,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
         { label: 'Drape Quality', val: 'Gravitational Fall, Zero Cling' },
       ],
       filterCategory: 'originals',
-      accentColor: '#d4af37',
+      accentColor: '#ddd6cb',
       badge: 'Permanent Core Matrix',
       image:
         'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=1200&q=95',
@@ -89,14 +89,14 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
     <div className="pt-32 pb-24 px-6 sm:px-12 max-w-6xl mx-auto space-y-24 animate-fadeIn">
       {/* Editorial Title Canvas - Minimal, Airy, Monastic */}
       <div className="text-center max-w-3xl mx-auto space-y-5">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#c99a45]/30 bg-[#c99a45]/10 text-[#c99a45] text-[11px] font-mono-luxury tracking-[0.3em] uppercase">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#ddd6cb]/30 bg-[#ddd6cb]/10 text-[#ddd6cb] text-[11px] font-mono-luxury tracking-[0.3em] uppercase">
           <Sparkles size={12} />
           <span>Maison ODD ON≡</span>
         </div>
 
-        <h1 className="font-display-luxury text-4xl sm:text-6xl text-[#fbf8f2] font-light tracking-wide leading-tight uppercase">
+        <h1 className="font-display-luxury text-4xl sm:text-6xl text-[#f2ede4] font-light tracking-wide leading-tight uppercase">
           Quiet Luxury, <br />
-          <span className="italic font-serif-luxury font-normal text-[#c99a45]">
+          <span className="italic font-serif-luxury font-normal text-[#ddd6cb]">
             Gravitational Weight
           </span>
           .
@@ -107,7 +107,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
           double-faced cashmere, raw silk, and vintage shuttle fleece.
         </p>
 
-        <p className="font-mono-luxury text-xs text-[#c99a45] tracking-[0.35em] uppercase">
+        <p className="font-mono-luxury text-xs text-[#ddd6cb] tracking-[0.35em] uppercase">
           — For the Odd Ones
         </p>
       </div>
@@ -122,7 +122,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
             }}
             className={`px-6 py-3 rounded-xl text-xs font-mono-luxury tracking-[0.2em] uppercase transition-all duration-300 flex items-center gap-2.5 ${
               activePillar === 'specials'
-                ? 'bg-[#c99a45] text-black font-bold shadow-[0_4px_25px_rgba(201,154,69,0.35)] scale-105'
+                ? 'bg-[#ddd6cb] text-[#060607] font-bold shadow-[0_4px_25px_rgba(221,214,203,0.35)] scale-105'
                 : 'bg-white/[0.03] text-white/60 hover:text-white border border-white/10'
             }`}
           >
@@ -137,7 +137,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
             }}
             className={`px-6 py-3 rounded-xl text-xs font-mono-luxury tracking-[0.2em] uppercase transition-all duration-300 flex items-center gap-2.5 ${
               activePillar === 'originals'
-                ? 'bg-[#c99a45] text-black font-bold shadow-[0_4px_25px_rgba(201,154,69,0.35)] scale-105'
+                ? 'bg-[#ddd6cb] text-[#060607] font-bold shadow-[0_4px_25px_rgba(221,214,203,0.35)] scale-105'
                 : 'bg-white/[0.03] text-white/60 hover:text-white border border-white/10'
             }`}
           >
@@ -147,7 +147,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
         </div>
 
         {/* Dynamic Pillar Card */}
-        <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-b from-[#13110f] via-[#0e0c0a] to-[#070605] border border-white/10 hover:border-[#c99a45]/30 transition-all duration-700 shadow-2xl relative overflow-hidden">
+        <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-b from-[#13110f] via-[#0e0c0a] to-[#070605] border border-white/10 hover:border-[#ddd6cb]/30 transition-all duration-700 shadow-2xl relative overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Visual Preview */}
             <div className="lg:col-span-5 relative aspect-[4/3] rounded-2xl overflow-hidden border border-white/10 bg-black/40">
@@ -156,7 +156,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
                 alt={currentPillar.title}
                 className="w-full h-full object-cover filter contrast-125 transition-transform duration-1000 hover:scale-105"
               />
-              <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/80 backdrop-blur-md border border-[#c99a45]/30 text-[#c99a45] text-[10px] font-mono-luxury tracking-wider uppercase">
+              <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/80 backdrop-blur-md border border-[#ddd6cb]/30 text-[#ddd6cb] text-[10px] font-mono-luxury tracking-wider uppercase">
                 {currentPillar.badge}
               </div>
             </div>
@@ -164,13 +164,13 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
             {/* Details */}
             <div className="lg:col-span-7 space-y-6">
               <div className="space-y-2">
-                <span className="text-[10.5px] font-mono-luxury tracking-[0.3em] uppercase text-[#c99a45] block font-semibold">
+                <span className="text-[10.5px] font-mono-luxury tracking-[0.3em] uppercase text-[#ddd6cb] block font-semibold">
                   {currentPillar.tag}
                 </span>
-                <h2 className="font-display-luxury text-3xl sm:text-4xl text-[#fbf8f2]">
+                <h2 className="font-display-luxury text-3xl sm:text-4xl text-[#f2ede4]">
                   {currentPillar.title}
                 </h2>
-                <p className="font-serif-luxury text-sm sm:text-base text-[#cfc7b9] italic">
+                <p className="font-serif-luxury text-sm sm:text-base text-[#b5aea3] italic">
                   {currentPillar.subtitle}
                 </p>
               </div>
@@ -188,7 +188,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
                     <div className="text-[9.5px] font-mono-luxury text-[#8a8070] uppercase tracking-wider mb-1">
                       {m.label}
                     </div>
-                    <div className="text-xs font-mono-luxury text-[#ede7dc] font-semibold">
+                    <div className="text-xs font-mono-luxury text-[#f2ede4] font-semibold">
                       {m.val}
                     </div>
                   </div>
@@ -201,7 +201,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
                     tactileAudio.playClick();
                     onExploreCollection?.(currentPillar.filterCategory);
                   }}
-                  className="px-6 py-3 rounded-xl bg-[#c99a45] hover:bg-[#dfb86c] text-[#080706] font-mono-luxury text-xs font-bold uppercase tracking-widest transition-transform duration-200 hover:scale-105 flex items-center gap-2 shadow-lg"
+                  className="px-6 py-3 rounded-xl bg-[#ddd6cb] hover:bg-[#ece6dc] text-[#060607] font-mono-luxury text-xs font-bold uppercase tracking-widest transition-transform duration-200 hover:scale-105 flex items-center gap-2 shadow-lg"
                 >
                   <span>Explore {currentPillar.title}</span>
                   <ArrowRight size={13} />
@@ -215,10 +215,10 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
       {/* Interactive 3 Principles: Minimalist, Tactile, No Clutter */}
       <div className="space-y-6">
         <div className="text-center space-y-1">
-          <span className="text-[10px] font-mono-luxury uppercase tracking-[0.3em] text-[#c99a45] font-bold">
+          <span className="text-[10px] font-mono-luxury uppercase tracking-[0.3em] text-[#ddd6cb] font-bold">
             The Three Monastic Tenets
           </span>
-          <h3 className="font-display-luxury text-2xl sm:text-3xl text-[#fbf8f2]">
+          <h3 className="font-display-luxury text-2xl sm:text-3xl text-[#f2ede4]">
             Discipline of the Hand
           </h3>
         </div>
@@ -236,21 +236,21 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
                 }}
                 className={`p-6 sm:p-7 rounded-2xl cursor-pointer transition-all duration-300 space-y-3 ${
                   isActive
-                    ? 'bg-gradient-to-b from-[#1b1713] to-[#100e0b] border border-[#c99a45]/50 shadow-[0_10px_30px_rgba(201,154,69,0.12)]'
+                    ? 'bg-gradient-to-b from-[#1b1713] to-[#100e0b] border border-[#ddd6cb]/50 shadow-[0_10px_30px_rgba(221,214,203,0.12)]'
                     : 'bg-white/[0.02] border border-white/10 hover:border-white/20'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span
                     className={`font-mono-luxury text-lg font-bold ${
-                      isActive ? 'text-[#c99a45]' : 'text-white/30'
+                      isActive ? 'text-[#ddd6cb]' : 'text-white/30'
                     }`}
                   >
                     {pr.num}
                   </span>
                   <Icon
                     size={16}
-                    className={isActive ? 'text-[#c99a45]' : 'text-white/40'}
+                    className={isActive ? 'text-[#ddd6cb]' : 'text-white/40'}
                   />
                 </div>
 
@@ -258,7 +258,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
                   {pr.title}
                 </h4>
 
-                <p className="font-serif-luxury text-xs text-[#cfc7b9] leading-relaxed">
+                <p className="font-serif-luxury text-xs text-[#b5aea3] leading-relaxed">
                   "{pr.summary}"
                 </p>
 
@@ -272,12 +272,12 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
       </div>
 
       {/* Private Residence Escort - Single Clean Minimalist Bar */}
-      <div className="p-8 sm:p-10 rounded-2xl bg-[#0e0c0a] border border-[#c99a45]/30 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="p-8 sm:p-10 rounded-2xl bg-[#0e0c0a] border border-[#ddd6cb]/30 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="space-y-1 text-center md:text-left">
-          <span className="text-[10px] font-mono-luxury tracking-[0.25em] uppercase text-[#c99a45] block font-bold">
+          <span className="text-[10px] font-mono-luxury tracking-[0.25em] uppercase text-[#ddd6cb] block font-bold">
             Private Residence Escort &amp; Traveling Tailor
           </span>
-          <h4 className="font-display-luxury text-xl sm:text-2xl text-[#fbf8f2]">
+          <h4 className="font-display-luxury text-xl sm:text-2xl text-[#f2ede4]">
             Confidential In-Residence Fittings
           </h4>
           <p className="font-serif-luxury text-xs text-[#9e9587] max-w-xl">
@@ -290,7 +290,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
             tactileAudio.playClick();
             onOpenConcierge?.();
           }}
-          className="px-6 py-3 rounded-xl border border-[#c99a45] text-[#c99a45] hover:bg-[#c99a45] hover:text-black font-mono-luxury text-xs uppercase tracking-widest transition-all duration-300 shrink-0 font-medium shadow-md"
+          className="px-6 py-3 rounded-xl border border-[#ddd6cb] text-[#ddd6cb] hover:bg-[#ddd6cb] hover:text-[#060607] font-mono-luxury text-xs uppercase tracking-widest transition-all duration-300 shrink-0 font-medium shadow-md"
         >
           Inquire Private Escort
         </button>

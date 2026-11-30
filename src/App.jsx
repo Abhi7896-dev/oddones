@@ -206,29 +206,29 @@ export default function App() {
   const totalCartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-b from-[#0b0a08] via-[#0e0c0a] to-[#070605] text-[#ede7dc] luxury-noise overflow-x-hidden selection:bg-[#c99a45] selection:text-black">
-      {/* Multi-layered Atmospheric Silk & Bronze Aurora Background */}
+    <div className="relative min-h-screen bg-gradient-to-b from-[#060607] via-[#0a0a0c] to-[#050506] text-[#f2ede4] luxury-noise overflow-x-hidden selection:bg-[#ddd6cb] selection:text-[#060607]">
+      {/* Multi-layered Atmospheric Obsidian & Brushed Platinum Aurora Background */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        {/* Drifting Warm Bronze Silk Orb */}
+        {/* Drifting Brushed Platinum Silk Orb */}
         <div
           className="absolute -top-[15%] -left-[10%] w-[75vw] h-[75vw] max-w-[950px] max-h-[950px] rounded-full blur-[160px] animate-aurora-1"
           style={{
-            background: 'radial-gradient(circle, rgba(201,154,69,0.09) 0%, rgba(94,67,32,0.03) 45%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(221,214,203,0.065) 0%, rgba(140,134,125,0.025) 45%, transparent 70%)',
           }}
         />
-        {/* Drifting Deep Umber / Champagne Mist Orb */}
+        {/* Drifting Deep Graphite / Champagne-Silver Mist Orb */}
         <div
           className="absolute -bottom-[20%] -right-[10%] w-[70vw] h-[70vw] max-w-[900px] max-h-[900px] rounded-full blur-[180px] animate-aurora-2"
           style={{
-            background: 'radial-gradient(circle, rgba(232,199,126,0.065) 0%, rgba(64,46,24,0.04) 50%, transparent 75%)',
+            background: 'radial-gradient(circle, rgba(232,225,213,0.05) 0%, rgba(80,78,74,0.03) 50%, transparent 75%)',
           }}
         />
         {/* Architectural Hairline Vertical Grid */}
-        <div className="max-w-7xl mx-auto h-full px-6 sm:px-12 grid grid-cols-4 opacity-[0.028]">
-          <div className="border-l border-[#e8c77e] h-full" />
-          <div className="border-l border-[#e8c77e] h-full" />
-          <div className="border-l border-[#e8c77e] h-full" />
-          <div className="border-l border-r border-[#e8c77e] h-full" />
+        <div className="max-w-7xl mx-auto h-full px-6 sm:px-12 grid grid-cols-4 opacity-[0.03]">
+          <div className="border-l border-[#ddd6cb] h-full" />
+          <div className="border-l border-[#ddd6cb] h-full" />
+          <div className="border-l border-[#ddd6cb] h-full" />
+          <div className="border-l border-r border-[#ddd6cb] h-full" />
         </div>
       </div>
 
@@ -243,7 +243,7 @@ export default function App() {
       <div
         className="fixed inset-0 pointer-events-none z-0 transition-opacity duration-1000"
         style={{
-          background: `radial-gradient(900px circle at ${mousePos.x}px ${mousePos.y}px, rgba(201, 154, 69, 0.065), transparent 70%)`,
+          background: `radial-gradient(900px circle at ${mousePos.x}px ${mousePos.y}px, rgba(221, 214, 203, 0.055), transparent 70%)`,
         }}
       />
 

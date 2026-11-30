@@ -3,16 +3,31 @@
 @layer base {
   :root {
     --font-serif: 'Cormorant Garamond', Georgia, serif;
-    --font-display: 'Cinzel', serif;
+    --font-display: 'Syne', 'Cinzel', sans-serif;
+    --font-crest: 'Cinzel', serif;
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'Space Mono', monospace;
     --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Obsidian & Brushed Champagne-Silver Palette */
+    --bg-obsidian: #060607;
+    --bg-charcoal: #0b0b0d;
+    --bg-surface: #121215;
+    --bg-elevated: #18181c;
+    --text-ivory: #f2ede4;
+    --text-platinum: #ddd6cb;
+    --text-silver: #b5aea3;
+    --text-muted: #7a756d;
+    --accent-platinum: #ddd6cb;
+    --accent-champagne: #e8e1d5;
+    --border-hairline: rgba(221, 214, 203, 0.08);
+    --border-platinum: rgba(221, 214, 203, 0.25);
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #090807;
-    color: #ede7dc;
+    background-color: var(--bg-obsidian);
+    color: var(--text-ivory);
     overflow-x: hidden;
   }
 }
@@ -25,44 +40,55 @@
   font-family: var(--font-display);
 }
 
+.font-crest-luxury {
+  font-family: var(--font-crest);
+}
+
 .font-mono-luxury {
   font-family: var(--font-mono);
 }
 
-/* Subtle Editorial Film Grain */
+/* Subtle Matte Obsidian Grain */
 .luxury-noise {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.032'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
 }
 
-/* Atmospheric Drifting Silk Orbs */
+/* Brushed Platinum Text Gradient */
+.text-platinum-gradient {
+  background: linear-gradient(135deg, #f6f2eb 0%, #d8d1c5 45%, #a8a196 75%, #ece6dc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Atmospheric Drifting Silver Silk Orbs */
 @keyframes auroraDriftOne {
   0%, 100% {
     transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.45;
+    opacity: 0.4;
   }
   50% {
-    transform: translate3d(6%, 4%, 0) scale(1.12);
-    opacity: 0.7;
+    transform: translate3d(6%, 4%, 0) scale(1.1);
+    opacity: 0.65;
   }
 }
 
 @keyframes auroraDriftTwo {
   0%, 100% {
     transform: translate3d(0, 0, 0) scale(1.05);
-    opacity: 0.35;
+    opacity: 0.3;
   }
   50% {
     transform: translate3d(-5%, -6%, 0) scale(0.95);
-    opacity: 0.6;
+    opacity: 0.55;
   }
 }
 
 .animate-aurora-1 {
-  animation: auroraDriftOne 22s ease-in-out infinite;
+  animation: auroraDriftOne 24s ease-in-out infinite;
 }
 
 .animate-aurora-2 {
-  animation: auroraDriftTwo 28s ease-in-out infinite;
+  animation: auroraDriftTwo 30s ease-in-out infinite;
 }
 
 /* Ultra-Fluid Page & Modal Entrances */
@@ -80,7 +106,7 @@
 @keyframes sceneEnter {
   0% {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(24px);
   }
   100% {
     opacity: 1;
@@ -91,7 +117,7 @@
 @keyframes modalSlide {
   0% {
     opacity: 0;
-    transform: translateY(32px) scale(0.98);
+    transform: translateY(28px) scale(0.985);
   }
   100% {
     opacity: 1;
@@ -107,36 +133,6 @@
   100% {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes escortVeil {
-  0% {
-    opacity: 0;
-    backdrop-filter: blur(0px);
-  }
-  30%, 70% {
-    opacity: 1;
-    backdrop-filter: blur(22px);
-  }
-  100% {
-    opacity: 0;
-    backdrop-filter: blur(0px);
-  }
-}
-
-@keyframes escortLine {
-  0% {
-    transform: scaleX(0);
-    opacity: 0;
-  }
-  40%, 65% {
-    transform: scaleX(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scaleX(0);
-    opacity: 0;
   }
 }
 
@@ -156,7 +152,7 @@
   animation: fadeIn 0.38s var(--ease-luxury) both;
 }
 
-/* Shimmer for Titanium Card */
+/* Shimmer for Titanium Card & Crest */
 @keyframes cardSheen {
   0% { transform: translateX(-150%) rotate(25deg); }
   50%, 100% { transform: translateX(250%) rotate(25deg); }
@@ -177,7 +173,7 @@
   background: linear-gradient(
     60deg,
     rgba(255, 255, 255, 0) 30%,
-    rgba(212, 175, 55, 0.12) 50%,
+    rgba(221, 214, 203, 0.14) 50%,
     rgba(255, 255, 255, 0) 70%
   );
   transform: rotate(25deg);
@@ -190,16 +186,12 @@
   width: 3px;
 }
 ::-webkit-scrollbar-track {
-  background: #090807;
+  background: #060607;
 }
 ::-webkit-scrollbar-thumb {
-  background: #24201b;
+  background: #232328;
   border-radius: 1px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #c99a45;
-}
-
-* {
-  letter-spacing: -0.01em;
+  background: #ddd6cb;
 }

@@ -29,21 +29,21 @@ export default function Philosophy() {
   ];
 
   return (
-    <section className="py-20 px-5 sm:px-10 max-w-7xl mx-auto border-t border-white/[0.08]">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-white/[0.08]">
+    <section className="py-20 px-5 sm:px-10 max-w-7xl mx-auto border-t border-[#ddd6cb]/[0.08]">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-[#ddd6cb]/[0.08]">
         <div className="space-y-2">
           <div className="flex items-center gap-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#c99a45]" />
-            <span className="font-mono-luxury text-[10px] tracking-[0.32em] uppercase text-[#c99a45]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#ddd6cb]" />
+            <span className="font-mono-luxury text-[10px] tracking-[0.32em] uppercase text-[#ddd6cb]">
               House Authenticity
             </span>
           </div>
-          <h2 className="font-display-luxury text-3xl sm:text-4xl font-light text-[#fbf8f2] tracking-tight">
+          <h2 className="font-display-luxury text-3xl sm:text-4xl font-light text-[#f2ede4] tracking-tight">
             The Standard of Oddness
           </h2>
         </div>
 
-        <p className="font-serif-luxury text-sm italic text-[#9e9587]">
+        <p className="font-serif-luxury text-sm italic text-[#9e978d]">
           "True luxury is quiet. The rest is noise."
         </p>
       </div>
@@ -52,21 +52,21 @@ export default function Philosophy() {
         {standards.map((item) => (
           <div
             key={item.code}
-            className="group relative p-6 sm:p-7 space-y-4 bg-gradient-to-b from-white/[0.06] via-white/[0.03] to-[#0b0a08]/60 backdrop-blur-2xl border border-white/[0.14] shadow-[0_16px_45px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.14)] hover:border-[#c99a45]/55 hover:from-[#c99a45]/[0.10] hover:via-white/[0.05] hover:shadow-[0_22px_55px_rgba(0,0,0,0.7),0_0_30px_rgba(201,154,69,0.12),inset_0_1px_0_rgba(232,199,126,0.3)] hover:-translate-y-1 transition-all duration-500"
+            className="group relative p-6 sm:p-7 space-y-4 bg-gradient-to-b from-white/[0.045] via-white/[0.02] to-[#08080a]/70 backdrop-blur-2xl border border-[#ddd6cb]/12 shadow-[0_16px_45px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.1)] hover:border-[#ddd6cb]/45 hover:from-[#ddd6cb]/[0.08] hover:via-white/[0.04] hover:shadow-[0_22px_55px_rgba(0,0,0,0.75),0_0_28px_rgba(221,214,203,0.08),inset_0_1px_0_rgba(242,237,228,0.22)] hover:-translate-y-1 transition-all duration-500"
           >
             {/* Subtle Top Specular Edge */}
-            <div className="absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-transparent via-[#c99a45]/45 to-transparent opacity-60 group-hover:opacity-100 transition-opacity" />
+            <div className="absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-transparent via-[#ddd6cb]/40 to-transparent opacity-60 group-hover:opacity-100 transition-opacity" />
 
             <div className="flex items-center justify-between font-mono-luxury text-[9.5px] tracking-[0.24em] uppercase">
-              <span className="text-[#c99a45] font-semibold">{item.code}</span>
-              <span className="text-[#a89e90]">{item.spec}</span>
+              <span className="text-[#ddd6cb] font-semibold">{item.code}</span>
+              <span className="text-[#8c867d]">{item.spec}</span>
             </div>
 
-            <h3 className="font-display-luxury text-lg font-light text-[#fbf8f2] group-hover:text-[#e8c77e] transition-colors">
+            <h3 className="font-display-luxury text-lg font-light text-[#f2ede4] group-hover:text-white transition-colors">
               {item.title}
             </h3>
 
-            <p className="font-serif-luxury text-xs sm:text-[13px] text-[#bfb5a5] leading-relaxed">
+            <p className="font-serif-luxury text-xs sm:text-[13px] text-[#b5aea3] leading-relaxed">
               {item.detail}
             </p>
           </div>

@@ -51,29 +51,32 @@ export default function BlackCardModal({
   const rotateY = mousePos.x * 22;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-2xl transition-all duration-500 overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-gradient-to-b from-[#181512] via-[#12100d] to-[#0a0907] border border-[#3d3428] rounded-3xl p-6 sm:p-10 shadow-[0_30px_90px_rgba(0,0,0,0.9)] my-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-2xl transition-all duration-500 overflow-y-auto animate-fadeIn">
+      <div className="relative w-full max-w-2xl bg-gradient-to-b from-[#14120f]/95 via-[#0e0c0a]/95 to-[#060607]/95 backdrop-blur-2xl border border-white/[0.14] p-6 sm:p-10 shadow-[0_35px_100px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.12)] my-8">
+        {/* Top Specular Edge */}
+        <div className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-[#ddd6cb]/60 to-transparent" />
+
         {/* Close Button */}
         <button
           onClick={() => {
             tactileAudio.playClick();
             onClose();
           }}
-          className="absolute top-6 right-6 p-2 rounded-full border border-[#3b3226] text-[#8e8474] hover:text-white hover:border-[#c99a45] transition-colors"
+          className="absolute top-6 right-6 p-2 border border-white/15 text-[#9e9587] hover:text-white hover:border-[#ddd6cb] transition-colors"
         >
-          <X size={18} />
+          <X size={16} />
         </button>
 
         {/* Modal Header */}
-        <div className="text-center mb-8">
-          <span className="font-mono-luxury text-[10px] tracking-[0.3em] uppercase text-[#c99a45] block mb-1">
-            Personalized Patron Pass & Ledger
+        <div className="text-center mb-8 space-y-1.5">
+          <span className="font-mono-luxury text-[10px] tracking-[0.32em] uppercase text-[#ddd6cb] block">
+            Personalized Patron Pass &amp; Ledger
           </span>
-          <h3 className="font-display-luxury text-2xl sm:text-3xl uppercase tracking-wider text-[#f5f2eb]">
+          <h3 className="font-display-luxury text-2xl sm:text-3xl font-light uppercase tracking-wider text-[#f2ede4]">
             The Odd One Titanium Pass
           </h3>
-          <p className="font-serif-luxury text-sm text-[#bcb1a0] mt-1 max-w-md mx-auto">
-            Your physical and cryptographic gateway to singular allocations, private fitting salons, and archival drops.
+          <p className="font-serif-luxury text-sm italic text-[#9e9587] max-w-md mx-auto">
+            Cryptographic gateway to singular allocations, private fitting salons, and archival drops.
           </p>
         </div>
 
@@ -105,14 +108,14 @@ export default function BlackCardModal({
               {/* Card Top: Microchip & Brand with Acoustic 3-line E */}
               <div className="flex items-start justify-between">
                 <div>
-                  <BrandLogo size="card" subtitle="For the Odd Ones" textColor="text-[#f5f2eb]" />
-                  <span className="font-mono-luxury text-[8px] uppercase tracking-[0.4em] text-[#e8c77e] block mt-0.5">
+                  <BrandLogo size="card" subtitle="For the Odd Ones" textColor="text-[#f2ede4]" />
+                  <span className="font-mono-luxury text-[8px] uppercase tracking-[0.4em] text-[#f2ede4] block mt-0.5">
                     {currentTierData.name}
                   </span>
                 </div>
 
                 {/* EMV Microchip Representation in Brushed Gold */}
-                <div className="w-11 h-9 rounded bg-gradient-to-tr from-amber-200 via-[#c99a45] to-amber-600 border border-yellow-200/50 p-1 flex flex-col justify-between shadow-inner">
+                <div className="w-11 h-9 rounded bg-gradient-to-tr from-amber-200 via-[#ddd6cb] to-amber-600 border border-yellow-200/50 p-1 flex flex-col justify-between shadow-inner">
                   <div className="w-full h-0.5 bg-black/25"></div>
                   <div className="w-full h-0.5 bg-black/25"></div>
                   <div className="w-full h-0.5 bg-black/25"></div>
@@ -121,7 +124,7 @@ export default function BlackCardModal({
 
               {/* Card Middle: Serial Number & Hologram */}
               <div className="my-auto py-2">
-                <span className="font-mono-luxury text-sm sm:text-base tracking-[0.35em] text-[#f5f2eb] font-medium block">
+                <span className="font-mono-luxury text-sm sm:text-base tracking-[0.35em] text-[#f2ede4] font-medium block">
                   № 0084 • 4912 • 8820
                 </span>
                 <div className="flex items-center gap-2 mt-1">
@@ -138,7 +141,7 @@ export default function BlackCardModal({
                   <span className="font-mono-luxury text-[7px] uppercase tracking-[0.3em] text-[#7d7364] block">
                     CARDHOLDER / PATRON
                   </span>
-                  <span className="font-serif-luxury text-sm sm:text-base text-[#f5f2eb] tracking-widest uppercase font-medium">
+                  <span className="font-serif-luxury text-sm sm:text-base text-[#f2ede4] tracking-widest uppercase font-medium">
                     {patronName || 'ALEXANDER V. VANE'}
                   </span>
                 </div>
@@ -146,7 +149,7 @@ export default function BlackCardModal({
                   <span className="font-mono-luxury text-[7px] uppercase tracking-[0.3em] text-[#7d7364] block">
                     CYCLE LIMIT
                   </span>
-                  <span className="font-mono-luxury text-[10px] text-[#e8c77e] tracking-widest font-semibold">
+                  <span className="font-mono-luxury text-[10px] text-[#f2ede4] tracking-widest font-semibold">
                     CYCLE IV / PERPETUAL
                   </span>
                 </div>
@@ -161,14 +164,14 @@ export default function BlackCardModal({
               style={{ transform: 'rotateY(180deg)' }}
             >
               {/* Magnetic Stripe */}
-              <div className="w-full h-10 bg-[#090807] border-y border-[#362e24] -mx-6 sm:-mx-8 px-6 flex items-center">
+              <div className="w-full h-10 bg-[#060607] border-y border-[#362e24] -mx-6 sm:-mx-8 px-6 flex items-center">
                 <span className="font-mono-luxury text-[8px] text-[#6d6355] tracking-[0.4em] uppercase">
                   CRYPTOGRAPHIC LOOM RECORD • ODD-ONE-HOODED
                 </span>
               </div>
 
               {/* Signature Strip */}
-              <div className="bg-[#ede7dc] rounded px-4 py-2 flex items-center justify-between text-black shadow-inner">
+              <div className="bg-[#f2ede4] rounded px-4 py-2 flex items-center justify-between text-[#060607] shadow-inner">
                 <span className="font-serif-luxury italic text-sm tracking-wide">
                   {patronName || 'Alexander Vane'}
                 </span>
@@ -204,7 +207,7 @@ export default function BlackCardModal({
                 value={patronName}
                 onChange={(e) => setPatronName(e.target.value)}
                 placeholder="Enter Your Name / Moniker"
-                className="w-full bg-[#14120f] border border-[#383025] rounded-lg px-4 py-2.5 text-sm font-serif-luxury text-[#f5f2eb] focus:outline-none focus:border-[#c99a45]"
+                className="w-full bg-[#14120f] border border-white/15 px-4 py-2.5 text-sm font-serif-luxury text-[#f2ede4] focus:outline-none focus:border-[#ddd6cb]"
               />
             </div>
           </div>
@@ -224,14 +227,14 @@ export default function BlackCardModal({
                     onClick={() => handleTierChange(key)}
                     className={`p-3 rounded-xl border text-left transition-all ${
                       isSelected
-                        ? 'border-[#c99a45] bg-[#c99a45]/15 shadow-sm'
+                        ? 'border-[#ddd6cb] bg-[#ddd6cb]/15 shadow-sm'
                         : 'border-[#2d261e] bg-[#14120f]/60 hover:border-[#42392c]'
                     }`}
                   >
-                    <span className="font-display-luxury text-xs text-[#f5f2eb] block font-medium">
+                    <span className="font-display-luxury text-xs text-[#f2ede4] block font-medium">
                       {tier.name}
                     </span>
-                    <span className="font-mono-luxury text-[9px] text-[#e8c77e] block mt-0.5">
+                    <span className="font-mono-luxury text-[9px] text-[#f2ede4] block mt-0.5">
                       {tier.code}
                     </span>
                   </button>
@@ -242,13 +245,13 @@ export default function BlackCardModal({
 
           {/* Tier Privileges Summary */}
           <div className="bg-[#14120f]/80 border border-[#2b251e] rounded-xl p-4">
-            <span className="font-mono-luxury text-[10px] uppercase tracking-widest text-[#c99a45] block mb-2">
+            <span className="font-mono-luxury text-[10px] uppercase tracking-widest text-[#ddd6cb] block mb-2">
               {currentTierData.name} Allocation Privileges:
             </span>
             <ul className="space-y-1.5">
               {currentTierData.privileges.map((priv, i) => (
                 <li key={i} className="flex items-center gap-2 text-xs font-serif-luxury text-[#cac0af]">
-                  <Check size={12} className="text-[#c99a45] shrink-0" />
+                  <Check size={12} className="text-[#ddd6cb] shrink-0" />
                   <span>{priv}</span>
                 </li>
               ))}

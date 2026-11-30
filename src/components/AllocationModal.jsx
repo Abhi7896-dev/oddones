@@ -37,7 +37,7 @@ export default function AllocationModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl transition-all duration-500 overflow-y-auto">
-      <div className="relative w-full max-w-xl bg-gradient-to-b from-[#1c1813] via-[#14110e] to-[#0a0907] border border-[#c99a45]/40 rounded-2xl p-7 sm:p-11 shadow-[0_30px_90px_rgba(0,0,0,0.95)] my-8">
+      <div className="relative w-full max-w-xl bg-gradient-to-b from-[#1c1813] via-[#14110e] to-[#0a0907] border border-[#ddd6cb]/40 rounded-2xl p-7 sm:p-11 shadow-[0_30px_90px_rgba(0,0,0,0.95)] my-8">
         <button
           onClick={() => {
             tactileAudio.playClick();
@@ -51,10 +51,10 @@ export default function AllocationModal({
         {!isConfirmed ? (
           <div>
             <div className="mb-8">
-              <span className="font-mono-luxury text-[10px] tracking-[0.35em] uppercase text-[#c99a45] block mb-2 font-semibold">
+              <span className="font-mono-luxury text-[10px] tracking-[0.35em] uppercase text-[#ddd6cb] block mb-2 font-semibold">
                 Formal Allocation Protocol • For the Odd Ones
               </span>
-              <h3 className="font-display-luxury text-2xl sm:text-3xl uppercase tracking-wider text-[#f5f2eb]">
+              <h3 className="font-display-luxury text-2xl sm:text-3xl uppercase tracking-wider text-[#f2ede4]">
                 {product.name}
               </h3>
               <p className="font-serif-luxury text-sm text-[#bcb1a0] mt-1">
@@ -63,10 +63,10 @@ export default function AllocationModal({
             </div>
 
             {/* Scarcity Notice */}
-            <div className="p-4 rounded-xl bg-[#c99a45]/10 border border-[#c99a45]/30 mb-6 flex items-start gap-3">
-              <AlertCircle size={18} className="text-[#e8c77e] shrink-0 mt-0.5" />
+            <div className="p-4 rounded-xl bg-[#ddd6cb]/10 border border-[#ddd6cb]/30 mb-6 flex items-start gap-3">
+              <AlertCircle size={18} className="text-[#f2ede4] shrink-0 mt-0.5" />
               <div className="text-xs font-serif-luxury text-[#dfd7ca] leading-relaxed">
-                <span className="font-mono-luxury text-[10px] uppercase tracking-widest text-[#e8c77e] font-bold block mb-0.5">
+                <span className="font-mono-luxury text-[10px] uppercase tracking-widest text-[#f2ede4] font-bold block mb-0.5">
                   Limited Quota Notice:
                 </span>
                 Only {product.remainingCount} worldwide allocations remain. Submission reserves your serialized unit in priority queue for 24 hours.
@@ -92,7 +92,7 @@ export default function AllocationModal({
                         }}
                         className={`p-3 rounded-xl border text-xs font-serif-luxury text-center transition-all ${
                           isSelected
-                            ? 'border-[#c99a45] bg-[#c99a45]/15 text-[#f5f2eb] font-semibold'
+                            ? 'border-[#ddd6cb] bg-[#ddd6cb]/15 text-[#f2ede4] font-semibold'
                             : 'border-white/10 text-white/60 bg-white/[0.02]'
                         }`}
                       >
@@ -105,7 +105,7 @@ export default function AllocationModal({
 
               {/* Delivery Presentation */}
               <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-1 text-xs">
-                <span className="font-mono-luxury text-[9px] uppercase tracking-widest text-[#c99a45] block">
+                <span className="font-mono-luxury text-[9px] uppercase tracking-widest text-[#ddd6cb] block">
                   Delivery & Presentation:
                 </span>
                 <p className="font-serif-luxury text-white/80">
@@ -128,7 +128,7 @@ export default function AllocationModal({
 
               <button
                 type="submit"
-                className="w-full py-4.5 bg-[#ede7dc] text-[#0a0908] hover:bg-[#c99a45] hover:text-black font-mono-luxury text-xs uppercase tracking-[0.25em] transition-all duration-300 rounded-xl font-semibold shadow-2xl flex items-center justify-center gap-3"
+                className="w-full py-4.5 bg-[#f2ede4] text-[#0a0908] hover:bg-[#ddd6cb] hover:text-[#060607] font-mono-luxury text-xs uppercase tracking-[0.25em] transition-all duration-300 rounded-xl font-semibold shadow-2xl flex items-center justify-center gap-3"
               >
                 <span>Authorize Allocation Hold</span>
                 <ArrowRight size={14} />
@@ -145,7 +145,7 @@ export default function AllocationModal({
               <span className="font-mono-luxury text-[10px] tracking-[0.35em] uppercase text-emerald-400 block mb-2 font-semibold">
                 Allocation Reserved
               </span>
-              <h3 className="font-display-luxury text-2xl sm:text-3xl uppercase tracking-wider text-[#f5f2eb]">
+              <h3 className="font-display-luxury text-2xl sm:text-3xl uppercase tracking-wider text-[#f2ede4]">
                 Provenance Certificate Minted
               </h3>
             </div>
@@ -153,15 +153,15 @@ export default function AllocationModal({
             <div className="p-6 rounded-xl bg-white/[0.03] border border-white/10 text-left space-y-3 font-mono-luxury text-xs">
               <div className="flex justify-between border-b border-white/[0.05] pb-2">
                 <span className="text-white/40 uppercase">Allotment Serial</span>
-                <span className="text-[#e8c77e] font-bold tracking-wider">{allocationSerial}</span>
+                <span className="text-[#f2ede4] font-bold tracking-wider">{allocationSerial}</span>
               </div>
               <div className="flex justify-between border-b border-white/[0.05] pb-2">
                 <span className="text-white/40 uppercase">Masterwork</span>
-                <span className="text-[#f5f2eb]">{product.name}</span>
+                <span className="text-[#f2ede4]">{product.name}</span>
               </div>
               <div className="flex justify-between border-b border-white/[0.05] pb-2">
                 <span className="text-white/40 uppercase">Patron of Record</span>
-                <span className="text-[#f5f2eb]">{patronName || 'Alexander Vane'}</span>
+                <span className="text-[#f2ede4]">{patronName || 'Alexander Vane'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-white/40 uppercase">Escort Protocol</span>
@@ -175,7 +175,7 @@ export default function AllocationModal({
 
             <button
               onClick={handleReset}
-              className="px-8 py-3.5 bg-[#c99a45] text-black font-mono-luxury text-xs uppercase tracking-[0.25em] rounded-xl hover:bg-white transition-colors font-semibold"
+              className="px-8 py-3.5 bg-[#ddd6cb] text-[#060607] font-mono-luxury text-xs uppercase tracking-[0.25em] rounded-xl hover:bg-white transition-colors font-semibold"
             >
               Return to Chamber
             </button>

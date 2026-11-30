@@ -1,115 +1,187 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 /**
- * Custom BrandLogo for ODD ONE.
- * The letter 'E' is rendered without a connecting vertical stem —
- * styled as three floating acoustic / seeping lines with precision optical cap-height.
- * Tagline: "For the Odd Ones"
+ * Sculptural O1 Monogram & Wordmark for ODD ON≡
+ * Faithfully derived from the brushed champagne-silver O1 crest on matte obsidian:
+ * - Interlocking split 'O' crescents pierced vertically by a chiseled serifed '1'
+ * - Wide-tracked extended geometric wordmark with signature 3-bar '≡'
  */
+export function OddOneMonogram({ className = 'w-10 h-10', glow = false }) {
+  const gradId = useId();
+  const shadowId = useId();
+
+  return (
+    <svg
+      viewBox="0 0 120 120"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-label="ODD ONE Crest"
+    >
+      <defs>
+        <linearGradient id={gradId} x1="15%" y1="10%" x2="85%" y2="90%">
+          <stop offset="0%" stopColor="#F5F1EA" />
+          <stop offset="35%" stopColor="#DDD6CB" />
+          <stop offset="68%" stopColor="#A69F94" />
+          <stop offset="100%" stopColor="#E6DFD4" />
+        </linearGradient>
+        <filter id={shadowId} x="-15%" y="-15%" width="130%" height="130%">
+          <feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="#000000" floodOpacity="0.65" />
+        </filter>
+      </defs>
+
+      <g filter={glow ? `url(#${shadowId})` : undefined}>
+        {/* Left Crescent Arc of the Split O */}
+        <path
+          d="M54 39 C30 39 18 50 18 63 C18 77 31 87 53 84 C39 83 28 74 28 62 C28 50 38 42 54 43 C60 43.5 64 46 66 49 L69 45 C65 40.5 60 39 54 39 Z"
+          fill={`url(#${gradId})`}
+        />
+
+        {/* Right Crescent Arc of the Split O */}
+        <path
+          d="M65 41 C86 42 98 52 98 64 C98 77 85 87 64 85 C77 83 87 74 87 63 C87 52 78 44 65 44 Z"
+          fill={`url(#${gradId})`}
+        />
+
+        {/* Vertical Piercing Chiseled '1' */}
+        <path
+          d="M44 26 L62 14 L63 14 L63 89 C63 92 65 94 69 94 C61 95 53 98 44 103 C50 97 54 93 54 88 L54 27 L44 29 Z"
+          fill={`url(#${gradId})`}
+        />
+      </g>
+    </svg>
+  );
+}
+
 export default function BrandLogo({
   size = 'md',
+  variant = 'horizontal', // 'horizontal' | 'stacked' | 'monogram' | 'wordmark'
   className = '',
-  textColor = 'text-[#f5f2eb]',
-  accentColor = 'text-[#c99a45]',
+  textColor = 'text-[#f2ede4]',
   isAcoustic = false,
-  subtitle = "For the Odd Ones",
+  subtitle = '',
 }) {
   const sizeConfigs = {
     sm: {
-      textClass: 'text-sm tracking-[0.3em]',
+      monogram: 'w-6 h-6',
+      textClass: 'text-[13px] tracking-[0.36em]',
       svgWidth: 10,
-      svgHeight: 12,
-      strokeWidth: 1.8,
+      svgHeight: 11,
+      strokeWidth: 1.7,
     },
     md: {
-      textClass: 'text-xl sm:text-2xl tracking-[0.35em]',
-      svgWidth: 14,
-      svgHeight: 17,
-      strokeWidth: 2.2,
+      monogram: 'w-8 h-8',
+      textClass: 'text-base sm:text-lg tracking-[0.38em]',
+      svgWidth: 13,
+      svgHeight: 14,
+      strokeWidth: 2.0,
     },
     lg: {
-      textClass: 'text-2xl sm:text-3xl tracking-[0.35em]',
-      svgWidth: 17,
-      svgHeight: 20,
-      strokeWidth: 2.5,
+      monogram: 'w-11 h-11',
+      textClass: 'text-xl sm:text-2xl tracking-[0.4em]',
+      svgWidth: 16,
+      svgHeight: 17,
+      strokeWidth: 2.3,
     },
     card: {
-      textClass: 'text-xl sm:text-2xl tracking-[0.3em]',
+      monogram: 'w-9 h-9',
+      textClass: 'text-lg sm:text-xl tracking-[0.34em]',
       svgWidth: 14,
-      svgHeight: 17,
-      strokeWidth: 2.2,
+      svgHeight: 15,
+      strokeWidth: 2.1,
     },
     hero: {
-      textClass: 'text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-[0.16em]',
-      svgWidth: 42,
-      svgHeight: 56,
-      strokeWidth: 6,
+      monogram: 'w-20 h-20 sm:w-24 sm:h-24',
+      textClass: 'text-2xl sm:text-4xl md:text-5xl tracking-[0.46em]',
+      svgWidth: 28,
+      svgHeight: 30,
+      strokeWidth: 3.4,
     },
   };
 
   const config = sizeConfigs[size] || sizeConfigs.md;
 
-  return (
-    <div className={`inline-flex flex-col ${className}`}>
-      <div className={`font-display-luxury font-semibold uppercase ${config.textClass} ${textColor} flex items-center leading-none select-none`}>
-        {/* ODD ON */}
-        <span>ODD&nbsp;ON</span>
+  if (variant === 'monogram') {
+    return <OddOneMonogram className={`${config.monogram} ${className}`} glow />;
+  }
 
-        {/* Acoustic 'E' without connecting vertical stem — 3 floating seeping lines */}
-        <span
-          className="inline-flex items-center ml-1 sm:ml-1.5 align-middle self-center relative group"
-          title="ODD ONE — For the Odd Ones"
+  const Wordmark = (
+    <div
+      className={`font-display-luxury font-medium uppercase ${config.textClass} ${textColor} flex items-center leading-none select-none`}
+    >
+      <span>ODD&nbsp;&nbsp;ON</span>
+      <span
+        className="inline-flex items-center ml-1.5 sm:ml-2 align-middle self-center"
+        title="ODD ON≡ — For the Odd Ones"
+      >
+        <svg
+          width={config.svgWidth}
+          height={config.svgHeight}
+          viewBox="0 0 20 22"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="overflow-visible"
         >
-          <svg
-            width={config.svgWidth}
-            height={config.svgHeight}
-            viewBox="0 0 20 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="overflow-visible"
-          >
-            {/* Top Line */}
-            <line
-              x1="1"
-              y1="3"
-              x2="19"
-              y2="3"
-              stroke="currentColor"
-              strokeWidth={config.strokeWidth}
-              strokeLinecap="round"
-              className={isAcoustic ? 'animate-pulse' : ''}
-            />
-            {/* Middle Line — subtly shorter acoustic resonance bar */}
-            <line
-              x1="1"
-              y1="12"
-              x2="15.5"
-              y2="12"
-              stroke="currentColor"
-              strokeWidth={config.strokeWidth}
-              strokeLinecap="round"
-              className={isAcoustic ? 'animate-pulse delay-75' : ''}
-            />
-            {/* Bottom Line */}
-            <line
-              x1="1"
-              y1="21"
-              x2="19"
-              y2="21"
-              stroke="currentColor"
-              strokeWidth={config.strokeWidth}
-              strokeLinecap="round"
-              className={isAcoustic ? 'animate-pulse delay-150' : ''}
-            />
-          </svg>
-        </span>
-      </div>
+          <line
+            x1="1"
+            y1="3"
+            x2="19"
+            y2="3"
+            stroke="currentColor"
+            strokeWidth={config.strokeWidth}
+            strokeLinecap="round"
+            className={isAcoustic ? 'animate-pulse' : ''}
+          />
+          <line
+            x1="1"
+            y1="11"
+            x2="17"
+            y2="11"
+            stroke="currentColor"
+            strokeWidth={config.strokeWidth}
+            strokeLinecap="round"
+            className={isAcoustic ? 'animate-pulse delay-75' : ''}
+          />
+          <line
+            x1="1"
+            y1="19"
+            x2="19"
+            y2="19"
+            stroke="currentColor"
+            strokeWidth={config.strokeWidth}
+            strokeLinecap="round"
+            className={isAcoustic ? 'animate-pulse delay-150' : ''}
+          />
+        </svg>
+      </span>
+    </div>
+  );
 
-      {subtitle && (
-        <span className="text-[9px] font-mono-luxury tracking-[0.4em] text-[#c99a45] uppercase mt-1 font-medium">
-          {subtitle}
-        </span>
-      )}
+  if (variant === 'stacked') {
+    return (
+      <div className={`inline-flex flex-col items-center text-center ${className}`}>
+        <OddOneMonogram className={`${config.monogram} mb-3`} glow />
+        {Wordmark}
+        {subtitle && (
+          <span className="text-[9px] font-mono-luxury tracking-[0.44em] text-[#9e978d] uppercase mt-2.5 font-medium">
+            {subtitle}
+          </span>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className={`inline-flex items-center gap-3 ${className}`}>
+      {variant !== 'wordmark' && <OddOneMonogram className={config.monogram} />}
+      <div className="flex flex-col">
+        {Wordmark}
+        {subtitle && (
+          <span className="text-[8.5px] font-mono-luxury tracking-[0.38em] text-[#8f887e] uppercase mt-1 font-medium">
+            {subtitle}
+          </span>
+        )}
+      </div>
     </div>
   );
 }

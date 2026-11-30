@@ -26,8 +26,8 @@ export default function SingularProductView({
       {/* Top Solitary Drop Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-8 mb-16 border-b border-white/[0.05] gap-4">
         <div className="flex items-center gap-3">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#c99a45] animate-pulse"></span>
-          <span className="font-mono-luxury text-[10px] tracking-[0.35em] uppercase text-[#c99a45] font-semibold">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#ddd6cb] animate-pulse"></span>
+          <span className="font-mono-luxury text-[10px] tracking-[0.35em] uppercase text-[#ddd6cb] font-semibold">
             The Singular Release • {product.cycle} • {product.edition}
           </span>
         </div>
@@ -55,17 +55,17 @@ export default function SingularProductView({
                 {product.edition} • {product.name}
               </span>
 
-              <span className="font-mono-luxury text-[10px] tracking-[0.25em] uppercase text-[#e8c77e] bg-black/75 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#c99a45]/40 font-semibold shadow-lg">
+              <span className="font-mono-luxury text-[10px] tracking-[0.25em] uppercase text-[#f2ede4] bg-black/75 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#ddd6cb]/40 font-semibold shadow-lg">
                 {product.remainingCount} of {product.totalAllocation} Units Available
               </span>
             </div>
 
             <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
               <div>
-                <span className="font-mono-luxury text-[9px] uppercase tracking-[0.3em] text-[#c99a45] block">
+                <span className="font-mono-luxury text-[9px] uppercase tracking-[0.3em] text-[#ddd6cb] block">
                   Angle 0{activeViewIndex + 1} / 0{product.views.length}
                 </span>
-                <span className="font-serif-luxury text-base sm:text-lg text-[#f5f2eb] italic mt-0.5 block">
+                <span className="font-serif-luxury text-base sm:text-lg text-[#f2ede4] italic mt-0.5 block">
                   {activeView.caption}
                 </span>
               </div>
@@ -80,7 +80,7 @@ export default function SingularProductView({
                 onClick={() => handleViewChange(idx)}
                 className={`p-2.5 rounded-lg border text-left transition-all duration-300 ${
                   activeViewIndex === idx
-                    ? 'border-[#c99a45] bg-[#c99a45]/10 shadow-[0_0_15px_rgba(201,154,69,0.15)]'
+                    ? 'border-[#ddd6cb] bg-[#ddd6cb]/10 shadow-[0_0_15px_rgba(221,214,203,0.15)]'
                     : 'border-white/[0.06] bg-white/[0.02] hover:border-white/20'
                 }`}
               >
@@ -88,7 +88,7 @@ export default function SingularProductView({
                   0{idx + 1}
                 </span>
                 <span className={`font-serif-luxury text-xs block truncate mt-0.5 ${
-                  activeViewIndex === idx ? 'text-[#e8c77e] font-medium' : 'text-white/60'
+                  activeViewIndex === idx ? 'text-[#f2ede4] font-medium' : 'text-white/60'
                 }`}>
                   {v.label}
                 </span>
@@ -101,7 +101,7 @@ export default function SingularProductView({
         <div className="lg:col-span-5 space-y-9 lg:pl-4">
           {/* Piece Header */}
           <div>
-            <span className="font-mono-luxury text-[10px] uppercase tracking-[0.35em] text-[#c99a45] block mb-2 font-semibold">
+            <span className="font-mono-luxury text-[10px] uppercase tracking-[0.35em] text-[#ddd6cb] block mb-2 font-semibold">
               {product.descriptor}
             </span>
 
@@ -110,7 +110,7 @@ export default function SingularProductView({
             </h1>
 
             <div className="flex items-baseline gap-4 mb-6">
-              <span className="font-display-luxury text-2xl sm:text-3xl text-[#e8c77e] font-medium">
+              <span className="font-display-luxury text-2xl sm:text-3xl text-[#f2ede4] font-medium">
                 {product.valuation}
               </span>
               <span className="font-mono-luxury text-[10px] tracking-widest uppercase text-white/40">
@@ -124,11 +124,11 @@ export default function SingularProductView({
           </div>
 
           {/* The Touch Principle */}
-          <div className="p-6 rounded-2xl bg-gradient-to-br from-[#1a1612] to-[#0f0d0b] border-l-2 border-[#c99a45] border-y border-r border-white/[0.04] shadow-md">
-            <span className="font-mono-luxury text-[9px] uppercase tracking-[0.3em] text-[#c99a45] block mb-2 font-medium">
+          <div className="p-6 rounded-2xl bg-gradient-to-br from-[#1a1612] to-[#0f0d0b] border-l-2 border-[#ddd6cb] border-y border-r border-white/[0.04] shadow-md">
+            <span className="font-mono-luxury text-[9px] uppercase tracking-[0.3em] text-[#ddd6cb] block mb-2 font-medium">
               The Sensory Touch Principle
             </span>
-            <p className="font-serif-luxury text-base text-[#f5f2eb] italic leading-relaxed">
+            <p className="font-serif-luxury text-base text-[#f2ede4] italic leading-relaxed">
               "{product.touchPhilosophy}"
             </p>
             <span className="font-mono-luxury text-[10px] text-white/40 tracking-widest uppercase block mt-3">
@@ -142,7 +142,7 @@ export default function SingularProductView({
               <span className="text-white/50 uppercase tracking-widest">
                 Worldwide Serial Ledger ({product.totalAllocation} Units Milled)
               </span>
-              <span className="text-[#c99a45] font-semibold">
+              <span className="text-[#ddd6cb] font-semibold">
                 {product.remainingCount} Remaining Worldwide
               </span>
             </div>
@@ -154,8 +154,8 @@ export default function SingularProductView({
                   key={u.unitNumber}
                   className={`p-2 rounded-lg border text-center transition-all ${
                     u.isAllocated
-                      ? 'bg-[#12100d] border-white/[0.05] text-white/30'
-                      : 'bg-[#c99a45]/15 border-[#c99a45]/60 text-[#f5f2eb] shadow-[0_0_12px_rgba(201,154,69,0.25)] animate-pulse'
+                      ? 'bg-[#0e0e11] border-white/[0.05] text-white/30'
+                      : 'bg-[#ddd6cb]/15 border-[#ddd6cb]/60 text-[#f2ede4] shadow-[0_0_12px_rgba(221,214,203,0.25)] animate-pulse'
                   }`}
                 >
                   <span className="font-mono-luxury text-[10px] block font-bold">
@@ -180,7 +180,7 @@ export default function SingularProductView({
                 tactileAudio.playClick();
                 onOpenAllocation(product);
               }}
-              className="w-full py-4.5 px-8 bg-[#ede7dc] text-[#0a0908] hover:bg-[#c99a45] hover:text-black font-mono-luxury text-xs uppercase tracking-[0.25em] transition-all duration-300 shadow-2xl flex items-center justify-center gap-3 font-semibold rounded-none"
+              className="w-full py-4.5 px-8 bg-[#f2ede4] text-[#0a0908] hover:bg-[#ddd6cb] hover:text-[#060607] font-mono-luxury text-xs uppercase tracking-[0.25em] transition-all duration-300 shadow-2xl flex items-center justify-center gap-3 font-semibold rounded-none"
             >
               <span>Request Private Allocation</span>
               <ArrowUpRight size={15} />
@@ -191,7 +191,7 @@ export default function SingularProductView({
                 tactileAudio.playClick();
                 onOpenConcierge();
               }}
-              className="w-full py-3.5 px-6 border border-white/10 text-white/60 hover:text-white hover:border-[#c99a45] font-mono-luxury text-[11px] uppercase tracking-[0.2em] transition-colors text-center"
+              className="w-full py-3.5 px-6 border border-white/10 text-white/60 hover:text-white hover:border-[#ddd6cb] font-mono-luxury text-[11px] uppercase tracking-[0.2em] transition-colors text-center"
             >
               Inquire with Private Concierge
             </button>

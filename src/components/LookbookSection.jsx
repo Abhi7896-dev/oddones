@@ -63,18 +63,18 @@ export default function LookbookSection({
   return (
     <section
       id="lookbook-section"
-      className="py-20 px-5 sm:px-10 max-w-7xl mx-auto w-full border-t border-white/[0.06]"
+      className="py-20 px-5 sm:px-10 max-w-7xl mx-auto w-full border-t border-[#ddd6cb]/[0.08]"
     >
       {/* Minimal Header & 3-Plate Index */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-white/[0.06]">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#ddd6cb]/[0.08]">
         <div className="space-y-2">
           <div className="flex items-center gap-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#c99a45]" />
-            <span className="font-mono-luxury text-[10px] tracking-[0.34em] uppercase text-[#c99a45]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#ddd6cb]" />
+            <span className="font-mono-luxury text-[10px] tracking-[0.34em] uppercase text-[#ddd6cb]">
               ODD ON≡ · Escort Lookbook
             </span>
           </div>
-          <h2 className="font-display-luxury text-3xl sm:text-4xl font-light text-[#fbf8f2] tracking-tight">
+          <h2 className="font-display-luxury text-3xl sm:text-4xl font-light text-[#f2ede4] tracking-tight">
             For the Odd Ones
           </h2>
         </div>
@@ -89,8 +89,8 @@ export default function LookbookSection({
               }}
               className={`px-4 py-2 font-mono-luxury text-[10px] tracking-[0.22em] uppercase border transition-all ${
                 activePlateIndex === idx
-                  ? 'bg-[#c99a45] text-[#080706] border-[#c99a45] font-bold'
-                  : 'bg-white/[0.02] text-[#8e8577] border-white/[0.08] hover:text-white'
+                  ? 'bg-[#ddd6cb] text-[#060607] border-[#ddd6cb] font-bold'
+                  : 'bg-white/[0.02] text-[#8c867d] border-[#ddd6cb]/12 hover:text-[#f2ede4]'
               }`}
             >
               Plate {plate.roman}
@@ -105,44 +105,44 @@ export default function LookbookSection({
         className="pt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center animate-fadeIn"
       >
         {/* Single Minimalist Editorial Plate */}
-        <div className="lg:col-span-7 relative aspect-[4/5] max-h-[680px] w-full overflow-hidden bg-[#12100e] border border-white/[0.08]">
+        <div className="lg:col-span-7 relative aspect-[4/5] max-h-[680px] w-full overflow-hidden bg-[#0e0e11] border border-[#ddd6cb]/15">
           <img
             src={currentPlate.image}
             alt={currentPlate.title}
             className="w-full h-full object-cover object-center transition-transform duration-1000 hover:scale-[1.03]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#090807]/90 via-[#090807]/15 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#060607]/90 via-[#060607]/15 to-transparent pointer-events-none" />
 
           {/* ODD ON≡ Brand Watermark */}
-          <div className="absolute top-5 left-6 font-mono-luxury text-[9.5px] tracking-[0.38em] uppercase text-[#c99a45]/80">
+          <div className="absolute top-5 left-6 font-mono-luxury text-[9.5px] tracking-[0.38em] uppercase text-[#ddd6cb]/85">
             ODD ON≡ · PLATE {currentPlate.roman}
           </div>
 
           <div className="absolute bottom-7 left-7 right-7 space-y-1.5">
-            <span className="font-mono-luxury text-[10px] tracking-[0.28em] uppercase text-[#c99a45]">
+            <span className="font-mono-luxury text-[10px] tracking-[0.28em] uppercase text-[#ddd6cb]">
               {currentPlate.line}
             </span>
-            <h3 className="font-display-luxury text-2xl sm:text-3xl font-light text-[#fbf8f2]">
+            <h3 className="font-display-luxury text-2xl sm:text-3xl font-light text-[#f2ede4]">
               {currentPlate.title}
             </h3>
-            <p className="font-serif-luxury text-sm italic text-[#cfc7b9]/80 max-w-md">
+            <p className="font-serif-luxury text-sm italic text-[#b5aea3] max-w-md">
               {currentPlate.note}
             </p>
           </div>
         </div>
 
-        {/* Right: Minimal Piece Escort List (2 pieces only, zero clutter) */}
+        {/* Right: Minimal Piece Escort List */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="space-y-1 pb-4 border-b border-white/[0.06]">
-            <span className="font-mono-luxury text-[9.5px] tracking-[0.28em] uppercase text-[#c99a45]">
+          <div className="space-y-1 pb-4 border-b border-[#ddd6cb]/[0.08]">
+            <span className="font-mono-luxury text-[9.5px] tracking-[0.28em] uppercase text-[#ddd6cb]">
               Featured in Plate {currentPlate.roman}
             </span>
-            <p className="font-serif-luxury text-sm text-[#9e9587]">
+            <p className="font-serif-luxury text-sm text-[#9e978d]">
               Select a piece to enter its private viewing dossier.
             </p>
           </div>
 
-          <div className="divide-y divide-white/[0.06] border-b border-white/[0.06]">
+          <div className="divide-y divide-[#ddd6cb]/[0.08] border-b border-[#ddd6cb]/[0.08]">
             {plateGarments.map((garment, i) => (
               <div
                 key={garment.id}
@@ -150,10 +150,10 @@ export default function LookbookSection({
                   tactileAudio.playClick();
                   onSelectProduct(garment);
                 }}
-                className="group py-5 flex items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.015] px-2 transition-colors"
+                className="group py-5 flex items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.02] px-2 transition-colors"
               >
                 <div className="flex items-center gap-4 min-w-0">
-                  <div className="w-14 aspect-[3/4] overflow-hidden bg-[#12100e] border border-white/10 shrink-0">
+                  <div className="w-14 aspect-[3/4] overflow-hidden bg-[#0e0e11] border border-[#ddd6cb]/15 shrink-0">
                     <img
                       src={garment.primaryImage}
                       alt={garment.name}
@@ -161,13 +161,13 @@ export default function LookbookSection({
                     />
                   </div>
                   <div className="min-w-0">
-                    <span className="font-mono-luxury text-[9px] tracking-[0.24em] uppercase text-[#6e675d]">
+                    <span className="font-mono-luxury text-[9px] tracking-[0.24em] uppercase text-[#7a756d]">
                       0{i + 1} · {garment.category === 'specials' ? 'Specials' : 'Originals'}
                     </span>
-                    <h4 className="font-display-luxury text-base text-[#fbf8f2] group-hover:text-[#c99a45] transition-colors truncate">
+                    <h4 className="font-display-luxury text-base text-[#f2ede4] group-hover:text-[#ddd6cb] transition-colors truncate">
                       {garment.name}
                     </h4>
-                    <span className="font-mono-luxury text-xs text-[#9e9587]">
+                    <span className="font-mono-luxury text-xs text-[#9e978d]">
                       {formatPrice(garment)}
                     </span>
                   </div>
@@ -175,7 +175,7 @@ export default function LookbookSection({
 
                 <ArrowRight
                   size={14}
-                  className="text-[#6e675d] group-hover:text-[#c99a45] group-hover:translate-x-1 transition-all shrink-0"
+                  className="text-[#7a756d] group-hover:text-[#f2ede4] group-hover:translate-x-1 transition-all shrink-0"
                 />
               </div>
             ))}

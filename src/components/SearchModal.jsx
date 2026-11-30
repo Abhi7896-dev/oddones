@@ -63,10 +63,10 @@ export default function SearchModal({
       <div className="fixed inset-0" onClick={onClose} />
 
       {/* Search Container */}
-      <div className="relative z-10 w-full max-w-3xl bg-[#0c0b0a] border border-white/10 rounded-2xl shadow-2xl overflow-hidden mt-8">
+      <div className="relative z-10 w-full max-w-3xl bg-[#0b0b0d] border border-white/10 rounded-2xl shadow-2xl overflow-hidden mt-8">
         {/* Search Input Bar */}
         <div className="p-4 sm:p-6 border-b border-white/10 flex items-center gap-3">
-          <Search size={20} className="text-[#c99a45] shrink-0" />
+          <Search size={20} className="text-[#ddd6cb] shrink-0" />
           <input
             type="text"
             autoFocus
@@ -92,9 +92,9 @@ export default function SearchModal({
         </div>
 
         {/* Trending Suggestions */}
-        <div className="p-4 sm:p-6 border-b border-white/[0.06] bg-[#080706]">
-          <span className="text-[10px] font-mono-luxury uppercase tracking-widest text-[#8e8577] block mb-2.5 flex items-center gap-1.5">
-            <Sparkles size={11} className="text-[#c99a45]" /> Trending Atelier Searches:
+        <div className="p-4 sm:p-6 border-b border-white/[0.06] bg-[#060607]">
+          <span className="text-[10px] font-mono-luxury uppercase tracking-widest text-[#8c867d] block mb-2.5 flex items-center gap-1.5">
+            <Sparkles size={11} className="text-[#ddd6cb]" /> Trending Atelier Searches:
           </span>
           <div className="flex flex-wrap gap-2">
             {trendingTags.map((tag) => (
@@ -104,7 +104,7 @@ export default function SearchModal({
                   tactileAudio.playClick();
                   setQuery(tag);
                 }}
-                className="px-3 py-1.5 rounded-full bg-white/[0.03] hover:bg-[#c99a45]/15 border border-white/10 hover:border-[#c99a45]/40 text-[#cfc7b9] hover:text-[#c99a45] text-xs font-mono-luxury tracking-wider transition-all"
+                className="px-3 py-1.5 rounded-full bg-white/[0.03] hover:bg-[#ddd6cb]/15 border border-white/10 hover:border-[#ddd6cb]/40 text-[#b5aea3] hover:text-[#ddd6cb] text-xs font-mono-luxury tracking-wider transition-all"
               >
                 {tag}
               </button>
@@ -115,7 +115,7 @@ export default function SearchModal({
         {/* Results List */}
         <div className="max-h-[55vh] overflow-y-auto p-4 sm:p-6 space-y-3">
           {query.trim() === '' ? (
-            <div className="py-8 text-center text-xs font-mono-luxury text-[#6e675b]">
+            <div className="py-8 text-center text-xs font-mono-luxury text-[#7a756d]">
               Type a garment name, Italian mill, or fabric weave to query the atelier archive.
             </div>
           ) : searchResults.length === 0 ? (
@@ -123,7 +123,7 @@ export default function SearchModal({
               <p className="font-serif-luxury text-base text-[#9e9587]">
                 No silhouettes found matching "{query}".
               </p>
-              <p className="text-xs font-mono-luxury text-[#6e675b]">
+              <p className="text-xs font-mono-luxury text-[#7a756d]">
                 Try searching for "Cashmere", "Cowl", "Obsidian", or "Biella".
               </p>
             </div>
@@ -132,7 +132,7 @@ export default function SearchModal({
               <div
                 key={product.id}
                 onClick={() => handleSelect(product)}
-                className="group p-3 rounded-xl bg-white/[0.02] border border-white/10 hover:border-[#c99a45]/40 flex items-center justify-between gap-4 cursor-pointer transition-all"
+                className="group p-3 rounded-xl bg-white/[0.02] border border-white/10 hover:border-[#ddd6cb]/40 flex items-center justify-between gap-4 cursor-pointer transition-all"
               >
                 <div className="flex items-center gap-4">
                   <div className="w-14 aspect-[3/4] rounded-lg overflow-hidden bg-black shrink-0 border border-white/10">
@@ -143,10 +143,10 @@ export default function SearchModal({
                     />
                   </div>
                   <div>
-                    <span className="text-[10px] font-mono-luxury uppercase tracking-widest text-[#c99a45]">
+                    <span className="text-[10px] font-mono-luxury uppercase tracking-widest text-[#ddd6cb]">
                       {product.category} • {product.mill}
                     </span>
-                    <h4 className="font-display-luxury text-base text-[#fbf8f2] group-hover:text-[#c99a45] transition-colors">
+                    <h4 className="font-display-luxury text-base text-[#f2ede4] group-hover:text-[#ddd6cb] transition-colors">
                       {product.name}
                     </h4>
                     <p className="text-xs font-serif-luxury text-[#9e9587] line-clamp-1 italic">
@@ -156,10 +156,10 @@ export default function SearchModal({
                 </div>
 
                 <div className="text-right shrink-0">
-                  <div className="font-mono-luxury text-sm font-semibold text-[#f5f2eb]">
+                  <div className="font-mono-luxury text-sm font-semibold text-[#f2ede4]">
                     {formatPrice(product)}
                   </div>
-                  <span className="text-[10px] font-mono-luxury text-[#c99a45] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-end gap-1">
+                  <span className="text-[10px] font-mono-luxury text-[#ddd6cb] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-end gap-1">
                     View Masterwork <ArrowRight size={10} />
                   </span>
                 </div>

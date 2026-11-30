@@ -2,8 +2,12 @@ import React, { useEffect, useRef } from 'react';
 
 /**
  * Dynamic 3D Perspective Canvas Engine for ODD ON≡
- * Projects shaded 3D architectural monoliths, luminous acoustic ≡ bars,
- * and perspective depth grids that morph & shift color smoothly on navigation.
+ * Renders distinct 3D geometric sculptures & motion choreography per page:
+ * - home: Floating Acoustic ≡ Horizon + Orbital Rings
+ * - specials: Sculptural 3D Octahedra & Vertical Monoliths
+ * - originals: Parametric 3D Woven Loom Wave Mesh
+ * - lookbook: Orbiting 3D Gallery Aperture Frames
+ * - maison: Poised 3D Geodesic Polyhedron + Sanctuary Pillars
  */
 export default function DimensionalBackground({
   activeView = 'home',
@@ -11,25 +15,9 @@ export default function DimensionalBackground({
   mousePos = { x: 600, y: 300 },
 }) {
   const canvasRef = useRef(null);
-  const targetSceneRef = useRef({
-    camX: 0,
-    camY: 0,
-    camZ: 500,
-    rotX: 0.16,
-    rotY: -0.24,
-    rotZ: 0.03,
-    monolithScaleY: 1.0,
-    monolithSpread: 1.0,
-    accentR: 212,
-    accentG: 164,
-    accentB: 78,
-    glowR: 168,
-    glowG: 112,
-    glowB: 38,
-    spinBoost: 0,
-  });
-
+  const modeRef = useRef('home');
   const mouseRef = useRef(mousePos);
+
   useEffect(() => {
     mouseRef.current = mousePos;
   }, [mousePos]);
@@ -41,113 +29,9 @@ export default function DimensionalBackground({
           ? 'specials'
           : activeCategory === 'originals'
           ? 'originals'
-          : 'collection'
+          : 'home'
         : activeView;
-
-    const presets = {
-      home: {
-        camX: 0,
-        camY: 0,
-        camZ: 500,
-        rotX: 0.16,
-        rotY: -0.24,
-        rotZ: 0.03,
-        monolithScaleY: 1.0,
-        monolithSpread: 1.0,
-        accentR: 212,
-        accentG: 164,
-        accentB: 78,
-        glowR: 168,
-        glowG: 112,
-        glowB: 38,
-      },
-      specials: {
-        camX: -45,
-        camY: -18,
-        camZ: 410,
-        rotX: 0.28,
-        rotY: 0.48,
-        rotZ: -0.07,
-        monolithScaleY: 1.48,
-        monolithSpread: 0.84,
-        accentR: 232,
-        accentG: 172,
-        accentB: 68,
-        glowR: 190,
-        glowG: 115,
-        glowB: 30,
-      },
-      originals: {
-        camX: 48,
-        camY: 14,
-        camZ: 540,
-        rotX: -0.12,
-        rotY: -0.62,
-        rotZ: 0.06,
-        monolithScaleY: 0.76,
-        monolithSpread: 1.28,
-        accentR: 235,
-        accentG: 224,
-        accentB: 202,
-        glowR: 175,
-        glowG: 160,
-        glowB: 135,
-      },
-      collection: {
-        camX: 14,
-        camY: -8,
-        camZ: 480,
-        rotX: 0.18,
-        rotY: 0.22,
-        rotZ: 0.02,
-        monolithScaleY: 1.12,
-        monolithSpread: 1.06,
-        accentR: 212,
-        accentG: 164,
-        accentB: 78,
-        glowR: 168,
-        glowG: 112,
-        glowB: 38,
-      },
-      lookbook: {
-        camX: -24,
-        camY: 20,
-        camZ: 450,
-        rotX: -0.16,
-        rotY: 0.78,
-        rotZ: -0.05,
-        monolithScaleY: 1.25,
-        monolithSpread: 1.14,
-        accentR: 218,
-        accentG: 136,
-        accentB: 82,
-        glowR: 175,
-        glowG: 86,
-        glowB: 45,
-      },
-      maison: {
-        camX: 0,
-        camY: -10,
-        camZ: 440,
-        rotX: 0.06,
-        rotY: 0.0,
-        rotZ: 0.0,
-        monolithScaleY: 1.55,
-        monolithSpread: 0.92,
-        accentR: 232,
-        accentG: 199,
-        accentB: 126,
-        glowR: 185,
-        glowG: 145,
-        glowB: 70,
-      },
-    };
-
-    const next = presets[key] || presets.home;
-    targetSceneRef.current = {
-      ...next,
-      spinBoost: 0.06,
-    };
+    modeRef.current = key;
   }, [activeView, activeCategory]);
 
   useEffect(() => {
@@ -172,48 +56,17 @@ export default function DimensionalBackground({
     resize();
     window.addEventListener('resize', resize);
 
-    const cur = {
-      camX: 0,
-      camY: 0,
-      camZ: 500,
-      rotX: 0.16,
-      rotY: -0.24,
-      rotZ: 0.03,
-      monolithScaleY: 1.0,
-      monolithSpread: 1.0,
-      accentR: 212,
-      accentG: 164,
-      accentB: 78,
-      glowR: 168,
-      glowG: 112,
-      glowB: 38,
-      spinAccum: 0,
+    const palettes = {
+      home: { r: 221, g: 214, b: 203 },
+      specials: { r: 232, g: 225, b: 213 },
+      originals: { r: 196, g: 189, b: 178 },
+      lookbook: { r: 212, g: 205, b: 194 },
+      maison: { r: 242, g: 237, b: 228 },
     };
 
-    // 3D Acoustic ≡ Slabs (signature ODD ON≡ geometry)
-    const acousticSlabs = [
-      { yOffset: -92, zOffset: -45, w: 280, h: 16, d: 34 },
-      { yOffset: 0, zOffset: 10, w: 320, h: 16, d: 34 },
-      { yOffset: 92, zOffset: 65, w: 260, h: 16, d: 34 },
-    ];
+    const curColor = { r: 221, g: 214, b: 203 };
 
-    // Flanking 3D Architectural Monolith Prisms
-    const monoliths = [
-      { x: -320, y: 0, z: -110, w: 74, h: 350, d: 74 },
-      { x: 320, y: 20, z: -85, w: 74, h: 320, d: 74 },
-      { x: -165, y: -35, z: -240, w: 50, h: 250, d: 50 },
-      { x: 185, y: 35, z: -220, w: 50, h: 270, d: 50 },
-    ];
-
-    const particles = Array.from({ length: 48 }, (_, i) => ({
-      x: ((i * 197) % 1000) - 500,
-      y: ((i * 313) % 700) - 350,
-      z: ((i * 149) % 600) - 300,
-      size: (i % 3) * 0.7 + 0.9,
-      speed: (i % 5) * 0.14 + 0.18,
-    }));
-
-    const project = (x, y, z, rx, ry, rz) => {
+    const project = (x, y, z, rx, ry, rz, camZ = 520) => {
       const cosY = Math.cos(ry);
       const sinY = Math.sin(ry);
       const x1 = x * cosY - z * sinY;
@@ -230,202 +83,263 @@ export default function DimensionalBackground({
       const y3 = x1 * sinZ + y2 * cosZ;
 
       const fov = 680;
-      const dz = z2 + cur.camZ;
+      const dz = z2 + camZ;
       if (dz <= 40) return null;
       const scale = fov / dz;
 
       return {
-        x: width * 0.5 + (x3 - cur.camX) * scale,
-        y: height * 0.5 + (y3 - cur.camY) * scale,
+        x: width * 0.5 + x3 * scale,
+        y: height * 0.5 + y3 * scale,
         scale,
         depth: dz,
       };
     };
 
-    const drawBox3D = (cx, cy, cz, w, h, d, rx, ry, rz, strokeColor, frontFill, sideFill, lineWidth = 1.1) => {
-      const hw = w * 0.5;
-      const hh = h * 0.5;
-      const hd = d * 0.5;
+    const drawEdges = (pts, edges, stroke, lineWidth = 1.0) => {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lineWidth;
+      ctx.beginPath();
+      for (const [a, b] of edges) {
+        if (!pts[a] || !pts[b]) continue;
+        ctx.moveTo(pts[a].x, pts[a].y);
+        ctx.lineTo(pts[b].x, pts[b].y);
+      }
+      ctx.stroke();
+    };
 
-      const corners = [
-        [-hw, -hh, -hd],
-        [hw, -hh, -hd],
-        [hw, hh, -hd],
-        [-hw, hh, -hd],
-        [-hw, -hh, hd],
-        [hw, -hh, hd],
-        [hw, hh, hd],
-        [-hw, hh, hd],
+    const drawOctahedron = (cx, cy, cz, size, rx, ry, rz, stroke, fill) => {
+      const verts = [
+        [0, -size * 1.35, 0],
+        [size, 0, 0],
+        [0, 0, size],
+        [-size, 0, 0],
+        [0, 0, -size],
+        [0, size * 1.35, 0],
       ].map(([vx, vy, vz]) => project(cx + vx, cy + vy, cz + vz, rx, ry, rz));
 
-      if (corners.some((c) => !c)) return;
+      if (verts.some((v) => !v)) return;
 
-      // Translucent front & side faces for realistic 3D volume
-      if (frontFill) {
-        ctx.fillStyle = frontFill;
+      if (fill) {
+        ctx.fillStyle = fill;
         ctx.beginPath();
-        ctx.moveTo(corners[4].x, corners[4].y);
-        ctx.lineTo(corners[5].x, corners[5].y);
-        ctx.lineTo(corners[6].x, corners[6].y);
-        ctx.lineTo(corners[7].x, corners[7].y);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      if (sideFill) {
-        ctx.fillStyle = sideFill;
-        ctx.beginPath();
-        ctx.moveTo(corners[1].x, corners[1].y);
-        ctx.lineTo(corners[5].x, corners[5].y);
-        ctx.lineTo(corners[6].x, corners[6].y);
-        ctx.lineTo(corners[2].x, corners[2].y);
+        ctx.moveTo(verts[0].x, verts[0].y);
+        ctx.lineTo(verts[1].x, verts[1].y);
+        ctx.lineTo(verts[2].x, verts[2].y);
         ctx.closePath();
         ctx.fill();
       }
 
       const edges = [
-        [0, 1], [1, 2], [2, 3], [3, 0],
-        [4, 5], [5, 6], [6, 7], [7, 4],
-        [0, 4], [1, 5], [2, 6], [3, 7],
+        [0, 1], [0, 2], [0, 3], [0, 4],
+        [5, 1], [5, 2], [5, 3], [5, 4],
+        [1, 2], [2, 3], [3, 4], [4, 1],
       ];
+      drawEdges(verts, edges, stroke, 1.15);
+    };
 
-      ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = lineWidth;
+    const drawRing3D = (cx, cy, cz, radius, segments, rx, ry, rz, stroke) => {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 0.95;
       ctx.beginPath();
-      for (const [a, b] of edges) {
-        ctx.moveTo(corners[a].x, corners[a].y);
-        ctx.lineTo(corners[b].x, corners[b].y);
+      let started = false;
+      for (let i = 0; i <= segments; i++) {
+        const a = (i / segments) * Math.PI * 2;
+        const p = project(
+          cx + Math.cos(a) * radius,
+          cy + Math.sin(a) * radius,
+          cz,
+          rx,
+          ry,
+          rz
+        );
+        if (!p) continue;
+        if (!started) {
+          ctx.moveTo(p.x, p.y);
+          started = true;
+        } else {
+          ctx.lineTo(p.x, p.y);
+        }
       }
       ctx.stroke();
     };
 
+    const drawFrame3D = (cx, cy, cz, w, h, rx, ry, rz, stroke, fill) => {
+      const hw = w * 0.5;
+      const hh = h * 0.5;
+      const pts = [
+        [-hw, -hh, 0],
+        [hw, -hh, 0],
+        [hw, hh, 0],
+        [-hw, hh, 0],
+      ].map(([vx, vy, vz]) => project(cx + vx, cy + vy, cz + vz, rx, ry, rz));
+
+      if (pts.some((p) => !p)) return;
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        ctx.lineTo(pts[1].x, pts[1].y);
+        ctx.lineTo(pts[2].x, pts[2].y);
+        ctx.lineTo(pts[3].x, pts[3].y);
+        ctx.closePath();
+        ctx.fill();
+      }
+      drawEdges(pts, [[0, 1], [1, 2], [2, 3], [3, 0]], stroke, 1.0);
+    };
+
+    const particles = Array.from({ length: 40 }, (_, i) => ({
+      x: ((i * 197) % 900) - 450,
+      y: ((i * 313) % 640) - 320,
+      z: ((i * 149) % 520) - 260,
+      size: (i % 3) * 0.6 + 0.8,
+      speed: (i % 5) * 0.12 + 0.15,
+    }));
+
     let t = 0;
     const render = () => {
       t += 0.008;
-      const target = targetSceneRef.current;
+      const mode = modeRef.current || 'home';
+      const targetPal = palettes[mode] || palettes.home;
 
-      const lerp = 0.05;
-      cur.camX += (target.camX - cur.camX) * lerp;
-      cur.camY += (target.camY - cur.camY) * lerp;
-      cur.camZ += (target.camZ - cur.camZ) * lerp;
-      cur.rotX += (target.rotX - cur.rotX) * lerp;
-      cur.rotY += (target.rotY - cur.rotY) * lerp;
-      cur.rotZ += (target.rotZ - cur.rotZ) * lerp;
-      cur.monolithScaleY += (target.monolithScaleY - cur.monolithScaleY) * lerp;
-      cur.monolithSpread += (target.monolithSpread - cur.monolithSpread) * lerp;
-      cur.accentR += (target.accentR - cur.accentR) * lerp;
-      cur.accentG += (target.accentG - cur.accentG) * lerp;
-      cur.accentB += (target.accentB - cur.accentB) * lerp;
-      cur.glowR += (target.glowR - cur.glowR) * lerp;
-      cur.glowG += (target.glowG - cur.glowG) * lerp;
-      cur.glowB += (target.glowB - cur.glowB) * lerp;
+      curColor.r += (targetPal.r - curColor.r) * 0.05;
+      curColor.g += (targetPal.g - curColor.g) * 0.05;
+      curColor.b += (targetPal.b - curColor.b) * 0.05;
 
-      cur.spinAccum += target.spinBoost;
-      target.spinBoost *= 0.92;
+      const r = Math.round(curColor.r);
+      const g = Math.round(curColor.g);
+      const b = Math.round(curColor.b);
 
       const mx = ((mouseRef.current?.x || width * 0.5) / width - 0.5) * 0.22;
       const my = ((mouseRef.current?.y || height * 0.5) / height - 0.5) * 0.14;
 
-      const rx = cur.rotX - my + Math.sin(t * 0.6) * 0.035;
-      const ry = cur.rotY + mx + Math.cos(t * 0.45) * 0.06 + cur.spinAccum * 0.42;
-      const rz = cur.rotZ;
-
       ctx.clearRect(0, 0, width, height);
 
-      const r = Math.round(cur.accentR);
-      const g = Math.round(cur.accentG);
-      const b = Math.round(cur.accentB);
-      const gr = Math.round(cur.glowR);
-      const gg = Math.round(cur.glowG);
-      const gb = Math.round(cur.glowB);
+      // Soft ambient 3D core glow
+      const grad = ctx.createRadialGradient(
+        width * 0.5 + mx * 140,
+        height * 0.48 + my * 100,
+        15,
+        width * 0.5,
+        height * 0.5,
+        Math.max(width, height) * 0.45
+      );
+      grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.11)`);
+      grad.addColorStop(0.5, `rgba(${r}, ${g}, ${b}, 0.03)`);
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
 
-      // 0. Volumetric 3D Core Aura behind the acoustic sculpture
-      const centerProj = project(0, 0, 0, rx, ry, rz);
-      if (centerProj) {
-        const grad = ctx.createRadialGradient(
-          centerProj.x,
-          centerProj.y,
-          10,
-          centerProj.x,
-          centerProj.y,
-          Math.max(width, height) * 0.42
-        );
-        grad.addColorStop(0, `rgba(${gr}, ${gg}, ${gb}, 0.14)`);
-        grad.addColorStop(0.45, `rgba(${gr}, ${gg}, ${gb}, 0.045)`);
-        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, width, height);
-      }
+      // ── DISTINCT 3D GEOMETRY PER PAGE ──
+      if (mode === 'specials') {
+        // SPECIALS: Floating Sculptural 3D Octahedra (diamond prisms)
+        const rotY = t * 0.35 + mx;
+        const rotX = 0.25 - my;
+        drawOctahedron(-240, Math.sin(t) * 18, -60, 75, rotX, rotY, 0.1, `rgba(${r},${g},${b},0.34)`, `rgba(${r},${g},${b},0.05)`);
+        drawOctahedron(250, Math.cos(t * 0.9) * 20, -40, 88, -rotX, -rotY * 0.8, -0.1, `rgba(${r},${g},${b},0.34)`, `rgba(${r},${g},${b},0.05)`);
+        drawOctahedron(0, -10 + Math.sin(t * 0.7) * 12, -180, 125, rotX * 0.5, rotY * 0.6, 0, `rgba(${r},${g},${b},0.22)`, `rgba(${r},${g},${b},0.03)`);
+      } else if (mode === 'originals') {
+        // ORIGINALS: Parametric 3D Woven Silk/Loom Wave Mesh
+        const cols = 14;
+        const rows = 8;
+        const spacingX = 68;
+        const spacingZ = 56;
+        const rx = 0.55 - my * 0.6;
+        const ry = mx * 0.7 + Math.sin(t * 0.3) * 0.12;
 
-      // 1. 3D Perspective Floor Architectural Grid
-      ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.11)`;
-      ctx.lineWidth = 0.85;
-      for (let gx = -520; gx <= 520; gx += 130) {
-        const p1 = project(gx * cur.monolithSpread, 240, -420, rx, ry, rz);
-        const p2 = project(gx * cur.monolithSpread, 240, 260, rx, ry, rz);
-        if (p1 && p2) {
-          ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.stroke();
+        const grid = [];
+        for (let iz = 0; iz < rows; iz++) {
+          const rowPts = [];
+          for (let ix = 0; ix < cols; ix++) {
+            const wx = (ix - (cols - 1) * 0.5) * spacingX;
+            const wz = (iz - (rows - 1) * 0.5) * spacingZ;
+            const wy =
+              110 +
+              Math.sin(ix * 0.55 + t * 1.4) * 24 +
+              Math.cos(iz * 0.7 + t * 1.1) * 18;
+            rowPts.push(project(wx, wy, wz, rx, ry, 0, 560));
+          }
+          grid.push(rowPts);
         }
-      }
-      for (let gz = -390; gz <= 260; gz += 130) {
-        const p1 = project(-520 * cur.monolithSpread, 240, gz, rx, ry, rz);
-        const p2 = project(520 * cur.monolithSpread, 240, gz, rx, ry, rz);
-        if (p1 && p2) {
-          ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.stroke();
+
+        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.24)`;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        for (let iz = 0; iz < rows; iz++) {
+          for (let ix = 0; ix < cols; ix++) {
+            const p = grid[iz][ix];
+            if (!p) continue;
+            if (ix < cols - 1 && grid[iz][ix + 1]) {
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(grid[iz][ix + 1].x, grid[iz][ix + 1].y);
+            }
+            if (iz < rows - 1 && grid[iz + 1][ix]) {
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(grid[iz + 1][ix].x, grid[iz + 1][ix].y);
+            }
+          }
         }
+        ctx.stroke();
+      } else if (mode === 'lookbook') {
+        // LOOKBOOK: Orbiting 3D Gallery Aperture Frames
+        for (let i = 0; i < 4; i++) {
+          const angle = t * 0.32 + (i * Math.PI) / 2;
+          const fx = Math.cos(angle) * 220;
+          const fz = Math.sin(angle) * 150 - 80;
+          const fy = Math.sin(t * 0.8 + i) * 22;
+          drawFrame3D(
+            fx,
+            fy,
+            fz,
+            150,
+            205,
+            -my * 0.8,
+            angle + mx,
+            0.05 * (i % 2 === 0 ? 1 : -1),
+            `rgba(${r},${g},${b},0.32)`,
+            `rgba(${r},${g},${b},0.035)`
+          );
+        }
+      } else if (mode === 'maison') {
+        // MAISON: Poised Geodesic Rings + Sanctuary Vertical Axes
+        const rx = 0.35 - my;
+        const ry = t * 0.25 + mx;
+        drawRing3D(0, 0, -40, 210, 48, rx, ry, 0, `rgba(${r},${g},${b},0.28)`);
+        drawRing3D(0, 0, -40, 165, 48, rx + 0.8, -ry * 1.1, 0.4, `rgba(${r},${g},${b},0.22)`);
+        drawRing3D(0, 0, -40, 120, 48, -rx, ry * 0.7, -0.5, `rgba(${r},${g},${b},0.32)`);
+      } else {
+        // HOME: Signature Floating 3D Acoustic ≡ Bars + Orbital Ring
+        const rx = 0.18 - my;
+        const ry = -0.22 + mx + Math.sin(t * 0.4) * 0.12;
+        drawRing3D(0, 0, -60, 260, 56, 1.15 - my * 0.5, t * 0.18 + mx, 0.1, `rgba(${r},${g},${b},0.16)`);
+        [-88, 0, 88].forEach((yOff, idx) => {
+          const w = idx === 1 ? 260 : 300;
+          const h = 10;
+          const d = 22;
+          const drift = Math.sin(t * 1.1 + idx * 1.3) * 8;
+          const hw = w * 0.5;
+          const hh = h * 0.5;
+          const hd = d * 0.5;
+          const corners = [
+            [-hw, -hh, -hd], [hw, -hh, -hd], [hw, hh, -hd], [-hw, hh, -hd],
+            [-hw, -hh, hd], [hw, -hh, hd], [hw, hh, hd], [-hw, hh, hd],
+          ].map(([vx, vy, vz]) => project(vx, yOff + drift + vy, vz, rx, ry, 0));
+          if (!corners.some((c) => !c)) {
+            drawEdges(
+              corners,
+              [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]],
+              `rgba(${r},${g},${b},0.42)`,
+              1.15
+            );
+          }
+        });
       }
 
-      // 2. Flanking 3D Architectural Monoliths
-      for (const m of monoliths) {
-        drawBox3D(
-          m.x * cur.monolithSpread,
-          m.y,
-          m.z,
-          m.w,
-          m.h * cur.monolithScaleY,
-          m.d,
-          rx,
-          ry,
-          rz,
-          `rgba(${r}, ${g}, ${b}, 0.28)`,
-          `rgba(${r}, ${g}, ${b}, 0.04)`,
-          `rgba(${r}, ${g}, ${b}, 0.07)`,
-          1.0
-        );
-      }
-
-      // 3. Signature Floating 3D Acoustic ≡ Bars
-      acousticSlabs.forEach((slab, idx) => {
-        const driftY = Math.sin(t * 1.1 + idx * 1.3) * 10;
-        drawBox3D(
-          0,
-          slab.yOffset + driftY,
-          slab.zOffset,
-          slab.w * cur.monolithSpread,
-          slab.h,
-          slab.d,
-          rx,
-          ry,
-          rz,
-          `rgba(${r}, ${g}, ${b}, 0.48)`,
-          `rgba(${r}, ${g}, ${b}, 0.08)`,
-          `rgba(${r}, ${g}, ${b}, 0.14)`,
-          1.25
-        );
-      });
-
-      // 4. Floating 3D Depth Particles
+      // Depth dust motes across all pages
       for (const p of particles) {
-        const py = ((p.y + t * 18 * p.speed + 350) % 700) - 350;
-        const proj = project(p.x * cur.monolithSpread, py, p.z, rx, ry, rz);
+        const py = ((p.y + t * 18 * p.speed + 320) % 640) - 320;
+        const proj = project(p.x, py, p.z, -my * 0.4, mx * 0.4, 0, 520);
         if (!proj) continue;
-        const alpha = Math.max(0.08, Math.min(0.45, (650 - proj.depth) / 1100));
+        const alpha = Math.max(0.08, Math.min(0.4, (650 - proj.depth) / 1150));
         ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(proj.x, proj.y, p.size * proj.scale, 0, Math.PI * 2);
@@ -436,7 +350,6 @@ export default function DimensionalBackground({
     };
 
     animId = requestAnimationFrame(render);
-
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);

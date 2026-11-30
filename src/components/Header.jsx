@@ -9,6 +9,7 @@ import {
   X,
   ChevronDown,
   User,
+  Plane,
 } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
 import BrandLogo from './BrandLogo';
@@ -46,8 +47,9 @@ export default function Header({
     setIsAudioActive(active);
   };
 
-  // Strictly minimal 4-pillar navigation
+  // Intuitive 5-pillar navigation for effortless browsing
   const navItems = [
+    { id: 'all', label: 'Archive', view: 'collection', categoryId: 'all' },
     { id: 'specials', label: 'Specials', view: 'collection', categoryId: 'specials' },
     { id: 'originals', label: 'Originals', view: 'collection', categoryId: 'originals' },
     { id: 'lookbook', label: 'Lookbook', view: 'lookbook' },
@@ -64,41 +66,41 @@ export default function Header({
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         isScrolled
-          ? 'bg-[#090807]/80 backdrop-blur-2xl border-b border-white/[0.06] py-4 shadow-[0_20px_50px_rgba(0,0,0,0.7)]'
-          : 'bg-gradient-to-b from-[#090807]/85 via-[#090807]/40 to-transparent py-6'
+          ? 'bg-[#060607]/88 backdrop-blur-2xl border-b border-[#ddd6cb]/10 py-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.8)]'
+          : 'bg-gradient-to-b from-[#060607]/90 via-[#060607]/45 to-transparent py-5'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 sm:px-12 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-5 sm:px-10 flex items-center justify-between gap-4">
         {/* Mobile Menu Toggle */}
         <button
           onClick={() => {
             tactileAudio.playClick();
             setIsMobileMenuOpen(!isMobileMenuOpen);
           }}
-          className="lg:hidden text-white/70 hover:text-white p-1.5 transition-colors"
+          className="lg:hidden text-[#b5aea3] hover:text-[#f2ede4] p-1.5 transition-colors"
           aria-label="Toggle Menu"
         >
           {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
 
-        {/* Brand Emblem */}
+        {/* Brand Crest & Wordmark */}
         <div
           onClick={() => {
             tactileAudio.playClick();
             onNavigate?.('home', 'all');
           }}
-          className="group flex flex-col items-start cursor-pointer select-none"
+          className="group flex items-center cursor-pointer select-none"
         >
           <BrandLogo
             size="md"
-            subtitle="For the Odd Ones"
+            variant="horizontal"
             isAcoustic={isAudioActive}
-            textColor="text-[#f5f2eb] group-hover:text-[#c99a45] transition-colors duration-500"
+            textColor="text-[#f2ede4] group-hover:text-[#ddd6cb] transition-colors duration-500"
           />
         </div>
 
-        {/* Minimal 4-Link Center Navigation */}
-        <nav className="hidden lg:flex items-center gap-10 text-[11px] font-mono-luxury tracking-[0.25em] uppercase">
+        {/* Clean Center Navigation */}
+        <nav className="hidden lg:flex items-center gap-8">
           {navItems.map((item) => {
             const isActive = item.categoryId
               ? activeView === 'collection' && activeCategory === item.categoryId
@@ -108,16 +110,16 @@ export default function Header({
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item)}
-                className={`relative py-1.5 transition-all duration-500 ${
+                className={`group relative py-1.5 text-[10.5px] font-mono-luxury tracking-[0.26em] uppercase transition-colors duration-300 ${
                   isActive
-                    ? 'text-[#e8c77e] font-semibold'
-                    : 'text-[#9e9485] hover:text-[#fbf8f2]'
+                    ? 'text-[#f2ede4] font-bold'
+                    : 'text-[#8c867d] hover:text-[#ddd6cb]'
                 }`}
               >
                 <span>{item.label}</span>
                 <span
-                  className={`absolute -bottom-0.5 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#c99a45] to-transparent transition-all duration-500 ${
-                    isActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
+                  className={`absolute bottom-0 left-0 right-0 h-px bg-[#ddd6cb] transition-transform duration-300 origin-left ${
+                    isActive ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-50'
                   }`}
                 />
               </button>
@@ -125,23 +127,23 @@ export default function Header({
           })}
         </nav>
 
-        {/* Discreet Right Utility Cluster */}
-        <div className="flex items-center gap-2 sm:gap-3.5">
-          {/* Minimal Currency Switcher */}
+        {/* Right Utility Cluster */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5">
+          {/* Currency Switcher */}
           <div className="relative hidden sm:block">
             <button
               onClick={() => {
                 tactileAudio.playClick();
                 setIsCurrencyDropdownOpen(!isCurrencyDropdownOpen);
               }}
-              className="px-2 py-1 text-[10.5px] font-mono-luxury tracking-widest text-[#9e9485] hover:text-[#c99a45] flex items-center gap-1 transition-colors"
+              className="px-2.5 py-1.5 text-[10px] font-mono-luxury tracking-widest text-[#9e978d] hover:text-[#f2ede4] flex items-center gap-1 transition-colors rounded-lg hover:bg-white/[0.03]"
             >
               <span>{currency}</span>
               <ChevronDown size={10} />
             </button>
 
             {isCurrencyDropdownOpen && (
-              <div className="absolute right-0 mt-3 w-28 rounded-xl bg-[#12100d]/95 backdrop-blur-2xl border border-white/10 shadow-2xl py-1.5 z-50 animate-fadeIn">
+              <div className="absolute right-0 mt-3 w-28 rounded-xl bg-[#0e0e11]/95 backdrop-blur-2xl border border-[#ddd6cb]/15 shadow-2xl py-1.5 z-50 animate-fadeIn">
                 {Object.keys(CURRENCIES).map((cKey) => (
                   <button
                     key={cKey}
@@ -151,7 +153,7 @@ export default function Header({
                       setIsCurrencyDropdownOpen(false);
                     }}
                     className={`w-full px-3.5 py-1.5 text-[11px] font-mono-luxury flex items-center justify-between hover:bg-white/5 transition-colors ${
-                      currency === cKey ? 'text-[#c99a45] font-bold' : 'text-white/70'
+                      currency === cKey ? 'text-[#f2ede4] font-bold' : 'text-[#8c867d]'
                     }`}
                   >
                     <span>{cKey}</span>
@@ -168,7 +170,7 @@ export default function Header({
               tactileAudio.playClick();
               onOpenSearch();
             }}
-            className="p-2 text-white/60 hover:text-[#c99a45] transition-colors"
+            className="p-2 text-[#9e978d] hover:text-[#f2ede4] transition-colors rounded-lg hover:bg-white/[0.03]"
             title="Search Archive (Cmd + K)"
           >
             <Search size={16} />
@@ -177,14 +179,28 @@ export default function Header({
           {/* Chamber Acoustics */}
           <button
             onClick={handleAudioToggle}
-            className={`p-2 transition-all rounded-full ${
+            className={`hidden sm:flex p-2 transition-all rounded-lg ${
               isAudioActive
-                ? 'text-[#c99a45] bg-[#c99a45]/10'
-                : 'text-white/40 hover:text-white/80'
+                ? 'text-[#f2ede4] bg-[#ddd6cb]/10'
+                : 'text-[#7a756d] hover:text-[#ddd6cb] hover:bg-white/[0.03]'
             }`}
             title={isAudioActive ? 'Mute Acoustics' : 'Chamber Acoustics'}
           >
             {isAudioActive ? <Volume2 size={15} /> : <VolumeX size={15} />}
+          </button>
+
+          {/* Courier Escort / Order Tracking */}
+          <button
+            onClick={() => {
+              tactileAudio.playClick();
+              onNavigate?.('tracking');
+            }}
+            className={`hidden md:flex p-2 transition-colors rounded-lg hover:bg-white/[0.03] ${
+              activeView === 'tracking' ? 'text-[#f2ede4]' : 'text-[#9e978d] hover:text-[#f2ede4]'
+            }`}
+            title="Courier Escort & Order Tracking"
+          >
+            <Plane size={15} />
           </button>
 
           {/* Patron Lounge */}
@@ -193,10 +209,8 @@ export default function Header({
               tactileAudio.playClick();
               onNavigate?.('account');
             }}
-            className={`p-2 transition-colors ${
-              activeView === 'account'
-                ? 'text-[#c99a45]'
-                : 'text-white/60 hover:text-[#c99a45]'
+            className={`p-2 transition-colors rounded-lg hover:bg-white/[0.03] ${
+              activeView === 'account' ? 'text-[#f2ede4]' : 'text-[#9e978d] hover:text-[#f2ede4]'
             }`}
             title="Patron Lounge"
           >
@@ -209,30 +223,30 @@ export default function Header({
               tactileAudio.playClick();
               onOpenCart();
             }}
-            className="relative p-2 text-white/60 hover:text-[#c99a45] transition-colors"
+            className="relative p-2 text-[#9e978d] hover:text-[#f2ede4] transition-colors rounded-lg hover:bg-white/[0.03]"
             title="Atelier Bag"
           >
             <ShoppingBag size={16} />
             {cartCount > 0 && (
-              <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-[#c99a45] text-black text-[8.5px] font-mono-luxury font-bold flex items-center justify-center">
+              <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-[#ddd6cb] text-[#060607] text-[8.5px] font-mono-luxury font-bold flex items-center justify-center">
                 {cartCount}
               </span>
             )}
           </button>
 
-          {/* Vault Key Pill */}
+          {/* Vault Key */}
           <button
             onClick={() => {
               tactileAudio.playCardFlip();
               setIsVaultModalOpen(true);
             }}
-            className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-mono-luxury tracking-[0.2em] uppercase transition-all duration-300 ${
+            className={`hidden md:flex items-center gap-1.5 px-3.5 py-1.5 text-[10px] font-mono-luxury tracking-[0.22em] uppercase transition-all duration-300 border ${
               isVaultUnlocked
-                ? 'border border-[#c99a45]/50 bg-[#c99a45]/10 text-[#e8c77e]'
-                : 'border border-white/10 bg-white/[0.02] text-white/55 hover:text-white hover:border-white/25'
+                ? 'border-[#ddd6cb]/60 bg-[#ddd6cb]/15 text-[#f2ede4]'
+                : 'border-[#ddd6cb]/15 bg-white/[0.02] text-[#b5aea3] hover:text-[#f2ede4] hover:border-[#ddd6cb]/40'
             }`}
           >
-            <Lock size={10} className={isVaultUnlocked ? 'text-[#c99a45]' : ''} />
+            <Lock size={10} className={isVaultUnlocked ? 'text-[#f2ede4]' : ''} />
             <span>{isVaultUnlocked ? 'Vault' : 'Privé'}</span>
           </button>
         </div>
@@ -240,8 +254,8 @@ export default function Header({
 
       {/* Minimal Mobile Drawer */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden bg-[#0b0a09]/95 backdrop-blur-2xl border-b border-white/10 px-6 py-8 space-y-6 animate-fadeIn">
-          <div className="space-y-3">
+        <div className="lg:hidden bg-[#0a0a0c]/98 backdrop-blur-2xl border-b border-[#ddd6cb]/10 px-6 py-7 space-y-6 animate-fadeIn">
+          <div className="space-y-2">
             {navItems.map((item) => {
               const isActive = item.categoryId
                 ? activeView === 'collection' && activeCategory === item.categoryId
@@ -250,11 +264,12 @@ export default function Header({
                 <button
                   key={item.id}
                   onClick={() => handleNavClick(item)}
-                  className={`w-full text-left py-2 text-xs font-mono-luxury uppercase tracking-[0.25em] transition-colors ${
-                    isActive ? 'text-[#c99a45] font-bold' : 'text-white/70'
+                  className={`w-full text-left py-2.5 text-xs font-mono-luxury uppercase tracking-[0.25em] transition-colors flex items-center justify-between border-b border-white/[0.04] ${
+                    isActive ? 'text-[#f2ede4] font-bold' : 'text-[#8c867d]'
                   }`}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#ddd6cb]" />}
                 </button>
               );
             })}
@@ -264,7 +279,7 @@ export default function Header({
                 setIsMobileMenuOpen(false);
                 onNavigate?.('account');
               }}
-              className="w-full text-left py-2 text-xs font-mono-luxury uppercase tracking-[0.25em] text-white/70"
+              className="w-full text-left py-2.5 text-xs font-mono-luxury uppercase tracking-[0.25em] text-[#8c867d] border-b border-white/[0.04]"
             >
               Patron Lounge
             </button>
@@ -274,20 +289,20 @@ export default function Header({
                 setIsMobileMenuOpen(false);
                 onNavigate?.('tracking');
               }}
-              className="w-full text-left py-2 text-xs font-mono-luxury uppercase tracking-[0.25em] text-white/70"
+              className="w-full text-left py-2.5 text-xs font-mono-luxury uppercase tracking-[0.25em] text-[#8c867d]"
             >
               Courier Escort
             </button>
           </div>
 
-          <div className="pt-4 border-t border-white/10 flex items-center justify-between">
+          <div className="pt-3 border-t border-[#ddd6cb]/10 flex items-center justify-between">
             <button
               onClick={() => {
                 tactileAudio.playCardFlip();
                 setIsCardModalOpen(true);
                 setIsMobileMenuOpen(false);
               }}
-              className="text-[11px] font-mono-luxury text-[#c99a45] uppercase tracking-widest"
+              className="text-[11px] font-mono-luxury text-[#ddd6cb] uppercase tracking-widest"
             >
               Titanium Pass
             </button>
@@ -297,7 +312,7 @@ export default function Header({
                 setIsVaultModalOpen(true);
                 setIsMobileMenuOpen(false);
               }}
-              className="text-[11px] font-mono-luxury text-white/70 uppercase tracking-widest"
+              className="text-[11px] font-mono-luxury text-[#9e978d] uppercase tracking-widest"
             >
               Privé Vault
             </button>

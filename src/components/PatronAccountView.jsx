@@ -70,19 +70,19 @@ export default function PatronAccountView({
       {/* Header Profile Banner */}
       <div className="p-8 sm:p-10 rounded-3xl bg-[#0d0c0a] border border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-2xl">
         <div className="flex items-center gap-5">
-          <div className="w-16 h-16 rounded-2xl bg-[#c99a45]/15 border border-[#c99a45]/30 flex items-center justify-center text-[#c99a45] text-2xl font-display-luxury font-bold">
+          <div className="w-16 h-16 rounded-2xl bg-[#ddd6cb]/15 border border-[#ddd6cb]/30 flex items-center justify-center text-[#ddd6cb] text-2xl font-display-luxury font-bold">
             {patronName ? patronName.charAt(0) : 'P'}
           </div>
 
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono-luxury uppercase tracking-[0.25em] text-[#c99a45] font-bold">
+              <span className="text-[10px] font-mono-luxury uppercase tracking-[0.25em] text-[#ddd6cb] font-bold">
                 {tierData.name} • {tierData.code}
               </span>
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             </div>
 
-            <h1 className="font-display-luxury text-2xl sm:text-3xl text-[#fbf8f2]">
+            <h1 className="font-display-luxury text-2xl sm:text-3xl text-[#f2ede4]">
               {patronName}
             </h1>
             <p className="font-serif-luxury text-xs text-[#9e9587]">
@@ -98,7 +98,7 @@ export default function PatronAccountView({
               tactileAudio.playCardFlip();
               onOpenCardModal();
             }}
-            className="px-5 py-3 rounded-xl bg-gradient-to-r from-[#c99a45] to-[#dfb86c] text-[#080706] font-mono-luxury text-xs font-bold uppercase tracking-wider hover:scale-105 transition-transform flex items-center gap-2 shadow-xl"
+            className="px-5 py-3 rounded-xl bg-gradient-to-r from-[#ddd6cb] to-[#ece6dc] text-[#060607] font-mono-luxury text-xs font-bold uppercase tracking-wider hover:scale-105 transition-transform flex items-center gap-2 shadow-xl"
           >
             <CreditCard size={14} />
             <span>View Titanium Black Card</span>
@@ -108,7 +108,7 @@ export default function PatronAccountView({
 
       {/* Privileges Grid */}
       <div className="space-y-4">
-        <h3 className="font-display-luxury text-xl sm:text-2xl text-[#fbf8f2]">
+        <h3 className="font-display-luxury text-xl sm:text-2xl text-[#f2ede4]">
           Your Sovereign Privileges
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -117,10 +117,10 @@ export default function PatronAccountView({
               key={idx}
               className="p-4 rounded-xl bg-white/[0.02] border border-white/10 space-y-2"
             >
-              <div className="w-7 h-7 rounded-lg bg-[#c99a45]/10 text-[#c99a45] flex items-center justify-center text-xs font-mono-luxury font-bold">
+              <div className="w-7 h-7 rounded-lg bg-[#ddd6cb]/10 text-[#ddd6cb] flex items-center justify-center text-xs font-mono-luxury font-bold">
                 0{idx + 1}
               </div>
-              <p className="font-serif-luxury text-xs text-[#cfc7b9] leading-relaxed">
+              <p className="font-serif-luxury text-xs text-[#b5aea3] leading-relaxed">
                 {priv}
               </p>
             </div>
@@ -129,19 +129,19 @@ export default function PatronAccountView({
       </div>
 
       {/* Bespoke Measurement Profile */}
-      <div className="p-8 rounded-2xl bg-[#0c0b09] border border-white/10 space-y-6">
+      <div className="p-8 rounded-2xl bg-[#0b0b0d] border border-white/10 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-[#c99a45]">
+            <div className="flex items-center gap-2 text-[#ddd6cb]">
               <Ruler size={16} />
               <span className="font-mono-luxury text-xs uppercase tracking-widest font-bold">
                 Atelier Calibration Matrix
               </span>
             </div>
-            <h3 className="font-display-luxury text-xl text-[#fbf8f2]">
+            <h3 className="font-display-luxury text-xl text-[#f2ede4]">
               Personal Anatomy Specifications
             </h3>
-            <p className="font-serif-luxury text-xs text-[#8e8577]">
+            <p className="font-serif-luxury text-xs text-[#8c867d]">
               Our traveling tailors reference these values when preparing your garments before dispatch.
             </p>
           </div>
@@ -151,7 +151,7 @@ export default function PatronAccountView({
               tactileAudio.playClick();
               setIsEditingMeasurements(!isEditingMeasurements);
             }}
-            className="px-4 py-2 rounded-lg border border-white/15 hover:border-[#c99a45] text-xs font-mono-luxury uppercase tracking-wider text-white transition-colors"
+            className="px-4 py-2 rounded-lg border border-white/15 hover:border-[#ddd6cb] text-xs font-mono-luxury uppercase tracking-wider text-white transition-colors"
           >
             {isEditingMeasurements ? 'Cancel' : 'Edit Measurements'}
           </button>
@@ -166,7 +166,7 @@ export default function PatronAccountView({
         <form onSubmit={handleSaveMeasurements} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
           {Object.entries(measurements).map(([key, val]) => (
             <div key={key} className="p-3.5 rounded-xl bg-white/[0.02] border border-white/10 space-y-1">
-              <span className="text-[10px] font-mono-luxury uppercase tracking-widest text-[#8e8577] block">
+              <span className="text-[10px] font-mono-luxury uppercase tracking-widest text-[#8c867d] block">
                 {key}
               </span>
               {isEditingMeasurements ? (
@@ -174,7 +174,7 @@ export default function PatronAccountView({
                   type="text"
                   value={val}
                   onChange={(e) => setMeasurements({ ...measurements, [key]: e.target.value })}
-                  className="w-full bg-black/60 border border-[#c99a45] rounded p-1 text-xs font-mono-luxury text-white"
+                  className="w-full bg-black/60 border border-[#ddd6cb] rounded p-1 text-xs font-mono-luxury text-white"
                 />
               ) : (
                 <div className="text-sm font-mono-luxury font-bold text-white">{val}</div>
@@ -186,7 +186,7 @@ export default function PatronAccountView({
             <div className="col-span-full pt-2">
               <button
                 type="submit"
-                className="px-6 py-2.5 rounded-lg bg-[#c99a45] text-black font-mono-luxury text-xs font-bold uppercase tracking-wider"
+                className="px-6 py-2.5 rounded-lg bg-[#ddd6cb] text-[#060607] font-mono-luxury text-xs font-bold uppercase tracking-wider"
               >
                 Save Atelier Specs
               </button>
@@ -197,7 +197,7 @@ export default function PatronAccountView({
 
       {/* Allocation Order History */}
       <div className="space-y-6">
-        <h3 className="font-display-luxury text-xl sm:text-2xl text-[#fbf8f2]">
+        <h3 className="font-display-luxury text-xl sm:text-2xl text-[#f2ede4]">
           Wardrobe Allocation Ledger
         </h3>
 
@@ -209,14 +209,14 @@ export default function PatronAccountView({
             >
               <div className="space-y-1">
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-mono-luxury font-bold text-[#c99a45]">
+                  <span className="text-sm font-mono-luxury font-bold text-[#ddd6cb]">
                     {order.id}
                   </span>
                   <span className="text-[11px] font-mono-luxury text-white/40">
                     Allocated on {order.date}
                   </span>
                 </div>
-                <h4 className="font-display-luxury text-base sm:text-lg text-[#fbf8f2]">
+                <h4 className="font-display-luxury text-base sm:text-lg text-[#f2ede4]">
                   {order.piece}
                 </h4>
                 <div className="text-xs font-serif-luxury text-[#9e9587]">
@@ -234,7 +234,7 @@ export default function PatronAccountView({
                     tactileAudio.playClick();
                     onTrackOrder(order.id);
                   }}
-                  className="px-4 py-2 rounded-lg bg-white/10 hover:bg-[#c99a45] hover:text-black text-white font-mono-luxury text-xs uppercase tracking-wider transition-colors"
+                  className="px-4 py-2 rounded-lg bg-white/10 hover:bg-[#ddd6cb] hover:text-[#060607] text-white font-mono-luxury text-xs uppercase tracking-wider transition-colors"
                 >
                   Track Escort
                 </button>

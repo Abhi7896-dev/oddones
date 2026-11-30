@@ -144,14 +144,14 @@ export default function ProductDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#090807] text-[#ede7dc] flex flex-col animate-modal-slide">
+    <div className="fixed inset-0 z-50 bg-[#060607] text-[#f2ede4] flex flex-col animate-modal-slide">
       {/* ── 1. Unified Top Escort Bar (Identity + Chapters + Actions) ── */}
-      <header className="border-b border-white/[0.06] bg-[#090807]/95 backdrop-blur-xl shrink-0">
+      <header className="border-b border-white/[0.06] bg-[#060607]/95 backdrop-blur-xl shrink-0">
         <div className="h-16 px-5 sm:px-10 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 font-mono-luxury text-[10px] tracking-[0.28em] uppercase min-w-0">
-            <span className="text-[#c99a45] shrink-0">ODD ON≡</span>
+            <span className="text-[#ddd6cb] shrink-0">ODD ON≡</span>
             <span className="text-white/20 shrink-0 hidden sm:inline">/</span>
-            <span className="text-[#fbf8f2] truncate hidden sm:inline">{product.name}</span>
+            <span className="text-[#f2ede4] truncate hidden sm:inline">{product.name}</span>
           </div>
 
           {/* Unified Chapter Navigation (Desktop Center) */}
@@ -169,8 +169,8 @@ export default function ProductDetailModal({
                 }}
                 className={`px-4 py-1.5 font-mono-luxury text-[9.5px] tracking-[0.18em] uppercase transition-all ${
                   chapter === tab.id
-                    ? 'bg-[#c99a45] text-[#080706] font-bold'
-                    : 'text-[#8e8577] hover:text-white'
+                    ? 'bg-[#ddd6cb] text-[#060607] font-bold'
+                    : 'text-[#8c867d] hover:text-white'
                 }`}
               >
                 {tab.label}
@@ -183,17 +183,17 @@ export default function ProductDetailModal({
               <div className="hidden sm:flex items-center border border-white/10">
                 <button
                   onClick={() => handleStepCommission(-1)}
-                  className="p-2 text-[#9e9587] hover:text-[#c99a45] transition-colors"
+                  className="p-2 text-[#9e9587] hover:text-[#ddd6cb] transition-colors"
                   title="Previous in Line"
                 >
                   <ChevronLeft size={14} />
                 </button>
-                <span className="px-2 font-mono-luxury text-[9.5px] tracking-widest text-[#6e675d]">
+                <span className="px-2 font-mono-luxury text-[9.5px] tracking-widest text-[#7a756d]">
                   {String(currentLineIndex + 1).padStart(2, '0')} / {String(sameLineProducts.length).padStart(2, '0')}
                 </span>
                 <button
                   onClick={() => handleStepCommission(1)}
-                  className="p-2 text-[#9e9587] hover:text-[#c99a45] transition-colors"
+                  className="p-2 text-[#9e9587] hover:text-[#ddd6cb] transition-colors"
                   title="Next in Line"
                 >
                   <ChevronRight size={14} />
@@ -208,17 +208,17 @@ export default function ProductDetailModal({
               }}
               className={`px-3 py-2 border font-mono-luxury text-[10px] tracking-[0.2em] uppercase flex items-center gap-2 transition-all ${
                 isWishlisted
-                  ? 'border-[#c99a45] bg-[#c99a45]/15 text-[#c99a45]'
+                  ? 'border-[#ddd6cb] bg-[#ddd6cb]/15 text-[#ddd6cb]'
                   : 'border-white/10 text-[#9e9587] hover:text-white hover:border-white/25'
               }`}
             >
-              <Heart size={12} className={isWishlisted ? 'fill-[#c99a45]' : ''} />
+              <Heart size={12} className={isWishlisted ? 'fill-[#ddd6cb]' : ''} />
               <span className="hidden sm:inline">{isWishlisted ? 'Saved' : 'Save'}</span>
             </button>
 
             <button
               onClick={onClose}
-              className="px-3.5 py-2 border border-white/15 text-[#fbf8f2] hover:border-[#c99a45] hover:text-[#c99a45] font-mono-luxury text-[10px] tracking-[0.22em] uppercase flex items-center gap-2 transition-colors"
+              className="px-3.5 py-2 border border-white/15 text-[#f2ede4] hover:border-[#ddd6cb] hover:text-[#ddd6cb] font-mono-luxury text-[10px] tracking-[0.22em] uppercase flex items-center gap-2 transition-colors"
             >
               <span>Exit</span>
               <X size={14} />
@@ -241,8 +241,8 @@ export default function ProductDetailModal({
               }}
               className={`flex-1 py-2.5 font-mono-luxury text-[9.5px] tracking-[0.18em] uppercase transition-all ${
                 chapter === tab.id
-                  ? 'bg-[#c99a45] text-[#080706] font-bold'
-                  : 'text-[#8e8577]'
+                  ? 'bg-[#ddd6cb] text-[#060607] font-bold'
+                  : 'text-[#8c867d]'
               }`}
             >
               {tab.label}
@@ -268,12 +268,12 @@ export default function ProductDetailModal({
                   }}
                   className={`group relative w-14 sm:w-full aspect-[3/4] overflow-hidden border transition-all duration-300 ${
                     activeImageIndex === idx
-                      ? 'border-[#c99a45] scale-105 shadow-[0_0_20px_rgba(201,154,69,0.25)]'
+                      ? 'border-[#ddd6cb] scale-105 shadow-[0_0_20px_rgba(221,214,203,0.25)]'
                       : 'border-white/10 opacity-40 hover:opacity-85'
                   }`}
                 >
                   <img src={img} alt="" className="w-full h-full object-cover" />
-                  <span className="absolute bottom-1 right-1 font-mono-luxury text-[8px] px-1 bg-black/80 text-[#c99a45]">
+                  <span className="absolute bottom-1 right-1 font-mono-luxury text-[8px] px-1 bg-black/80 text-[#ddd6cb]">
                     0{idx + 1}
                   </span>
                 </button>
@@ -303,15 +303,15 @@ export default function ProductDetailModal({
                 transform: isZoomed ? 'scale(1.85)' : 'scale(1)',
               }}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#090807] via-transparent to-[#090807]/30 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#060607] via-transparent to-[#060607]/30 pointer-events-none" />
 
             {/* Floating Plate Badges */}
             <div className="absolute top-6 left-6 right-6 flex items-center justify-between pointer-events-none">
-              <span className="px-3 py-1 bg-[#090807]/80 backdrop-blur-md border border-[#c99a45]/35 text-[#c99a45] font-mono-luxury text-[9.5px] tracking-[0.26em] uppercase">
+              <span className="px-3 py-1 bg-[#060607]/80 backdrop-blur-md border border-[#ddd6cb]/35 text-[#ddd6cb] font-mono-luxury text-[9.5px] tracking-[0.26em] uppercase">
                 {product.edition || 'ATELIER RUN'}
               </span>
-              <span className="px-3 py-1 bg-[#090807]/80 backdrop-blur-md border border-white/15 text-[#cfc7b9] font-mono-luxury text-[9px] tracking-[0.22em] uppercase flex items-center gap-1.5">
-                <ZoomIn size={11} className="text-[#c99a45]" />
+              <span className="px-3 py-1 bg-[#060607]/80 backdrop-blur-md border border-white/15 text-[#b5aea3] font-mono-luxury text-[9px] tracking-[0.22em] uppercase flex items-center gap-1.5">
+                <ZoomIn size={11} className="text-[#ddd6cb]" />
                 {isZoomed ? '1.85x Loupe Active' : 'Click to Inspect Weave'}
               </span>
             </div>
@@ -319,14 +319,14 @@ export default function ProductDetailModal({
             {/* Bottom Floating Plate Caption */}
             <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between gap-4 pointer-events-none">
               <div>
-                <span className="font-mono-luxury text-[9px] tracking-[0.3em] uppercase text-[#c99a45] block">
+                <span className="font-mono-luxury text-[9px] tracking-[0.3em] uppercase text-[#ddd6cb] block">
                   Plate 0{activeImageIndex + 1} · {plateLabels[activeImageIndex] || 'DETAIL'}
                 </span>
-                <span className="font-serif-luxury text-sm text-[#cfc7b9]">
+                <span className="font-serif-luxury text-sm text-[#b5aea3]">
                   {product.mill}
                 </span>
               </div>
-              <span className="font-mono-luxury text-[10px] tracking-widest text-[#c99a45] uppercase">
+              <span className="font-mono-luxury text-[10px] tracking-widest text-[#ddd6cb] uppercase">
                 {product.weight}
               </span>
             </div>
@@ -341,18 +341,18 @@ export default function ProductDetailModal({
               <div className="space-y-7 animate-fadeIn">
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono-luxury text-[10px] tracking-[0.28em] uppercase text-[#c99a45]">
+                    <span className="font-mono-luxury text-[10px] tracking-[0.28em] uppercase text-[#ddd6cb]">
                       {product.category === 'specials'
                         ? 'Odd Ones Specials · Hooded'
                         : `Odd Ones Originals · ${product.garmentType}`}
                     </span>
-                    <span className="font-mono-luxury text-[9.5px] tracking-[0.2em] uppercase text-[#8e8577] flex items-center gap-1">
-                      <ShieldCheck size={12} className="text-[#c99a45]" />
+                    <span className="font-mono-luxury text-[9.5px] tracking-[0.2em] uppercase text-[#8c867d] flex items-center gap-1">
+                      <ShieldCheck size={12} className="text-[#ddd6cb]" />
                       Verified
                     </span>
                   </div>
 
-                  <h1 className="font-display-luxury text-3xl sm:text-4xl font-light text-[#fbf8f2] leading-[1.12]">
+                  <h1 className="font-display-luxury text-3xl sm:text-4xl font-light text-[#f2ede4] leading-[1.12]">
                     {product.name}
                   </h1>
                   <p className="font-serif-luxury text-sm italic text-[#9e9587]">
@@ -362,10 +362,10 @@ export default function ProductDetailModal({
 
                 {/* Price + Remaining Units */}
                 <div className="flex items-baseline justify-between py-4 border-y border-white/[0.06]">
-                  <span className="font-mono-luxury text-2xl font-semibold text-[#f5f2eb]">
+                  <span className="font-mono-luxury text-2xl font-semibold text-[#f2ede4]">
                     {formatPrice(product)}
                   </span>
-                  <span className="font-mono-luxury text-[10px] tracking-[0.2em] uppercase text-[#c99a45]">
+                  <span className="font-mono-luxury text-[10px] tracking-[0.2em] uppercase text-[#ddd6cb]">
                     {totalStock > 0 ? `${totalStock} Units Left` : 'Vault Allocation'}
                   </span>
                 </div>
@@ -374,8 +374,8 @@ export default function ProductDetailModal({
                 {product.swatches && (
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between font-mono-luxury text-[10px] tracking-[0.22em] uppercase">
-                      <span className="text-[#6e675d]">Finish</span>
-                      <span className="text-[#ede7dc]">{selectedSwatch}</span>
+                      <span className="text-[#7a756d]">Finish</span>
+                      <span className="text-[#f2ede4]">{selectedSwatch}</span>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {product.swatches.map((swatch) => (
@@ -387,7 +387,7 @@ export default function ProductDetailModal({
                           }}
                           className={`flex items-center gap-2 px-3 py-2 border font-mono-luxury text-[10px] transition-all ${
                             selectedSwatch === swatch.name
-                              ? 'border-[#c99a45] bg-[#c99a45]/15 text-white'
+                              ? 'border-[#ddd6cb] bg-[#ddd6cb]/15 text-white'
                               : 'border-white/10 text-[#9e9587] hover:border-white/25 hover:text-white'
                           }`}
                         >
@@ -405,13 +405,13 @@ export default function ProductDetailModal({
                 {/* Size Allocation */}
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between font-mono-luxury text-[10px] tracking-[0.22em] uppercase">
-                    <span className="text-[#6e675d]">Size Allocation</span>
+                    <span className="text-[#7a756d]">Size Allocation</span>
                     <button
                       onClick={() => {
                         tactileAudio.playClick();
                         setChapter('fit');
                       }}
-                      className="text-[#c99a45] hover:text-white flex items-center gap-1 transition-colors"
+                      className="text-[#ddd6cb] hover:text-white flex items-center gap-1 transition-colors"
                     >
                       <Ruler size={11} />
                       <span>Fit Guide</span>
@@ -429,14 +429,14 @@ export default function ProductDetailModal({
                           }}
                           className={`p-3 border text-left transition-all ${
                             isSelected
-                              ? 'border-[#c99a45] bg-[#c99a45]/15 text-[#fbf8f2]'
-                              : 'border-white/10 text-[#8e8577] hover:border-white/25 hover:text-white'
+                              ? 'border-[#ddd6cb] bg-[#ddd6cb]/15 text-[#f2ede4]'
+                              : 'border-white/10 text-[#8c867d] hover:border-white/25 hover:text-white'
                           }`}
                         >
                           <div className="font-mono-luxury text-[11px] font-bold uppercase truncate">
                             {sizeObj.size.replace(' (Chest ', ' · ').replace(')', '')}
                           </div>
-                          <div className={`font-mono-luxury text-[9.5px] mt-0.5 ${sizeObj.stock <= 2 ? 'text-[#c99a45]' : 'text-white/35'}`}>
+                          <div className={`font-mono-luxury text-[9.5px] mt-0.5 ${sizeObj.stock <= 2 ? 'text-[#ddd6cb]' : 'text-white/35'}`}>
                             {sizeObj.stock} available
                           </div>
                         </button>
@@ -450,32 +450,32 @@ export default function ProductDetailModal({
             {/* CHAPTER 2: CRAFT & ORIGIN */}
             {chapter === 'craft' && (
               <div className="space-y-6 animate-fadeIn">
-                <p className="font-serif-luxury text-base text-[#cfc7b9] leading-relaxed">
+                <p className="font-serif-luxury text-base text-[#b5aea3] leading-relaxed">
                   {product.description}
                 </p>
 
                 <div className="grid grid-cols-1 gap-3 border border-white/[0.08] divide-y divide-white/[0.08]">
                   <div className="p-4 flex justify-between gap-4">
-                    <span className="font-mono-luxury text-[9.5px] tracking-[0.22em] uppercase text-[#6e675d]">
+                    <span className="font-mono-luxury text-[9.5px] tracking-[0.22em] uppercase text-[#7a756d]">
                       Composition
                     </span>
-                    <span className="font-serif-luxury text-sm text-[#f5f2eb] text-right">
+                    <span className="font-serif-luxury text-sm text-[#f2ede4] text-right">
                       {product.fabric}
                     </span>
                   </div>
                   <div className="p-4 flex justify-between gap-4">
-                    <span className="font-mono-luxury text-[9.5px] tracking-[0.22em] uppercase text-[#6e675d]">
+                    <span className="font-mono-luxury text-[9.5px] tracking-[0.22em] uppercase text-[#7a756d]">
                       Silhouette
                     </span>
-                    <span className="font-serif-luxury text-sm text-[#f5f2eb] text-right">
+                    <span className="font-serif-luxury text-sm text-[#f2ede4] text-right">
                       {product.cut}
                     </span>
                   </div>
                   <div className="p-4 flex justify-between gap-4">
-                    <span className="font-mono-luxury text-[9.5px] tracking-[0.22em] uppercase text-[#6e675d]">
+                    <span className="font-mono-luxury text-[9.5px] tracking-[0.22em] uppercase text-[#7a756d]">
                       Presentation
                     </span>
-                    <span className="font-serif-luxury text-sm text-[#c99a45] text-right">
+                    <span className="font-serif-luxury text-sm text-[#ddd6cb] text-right">
                       Spanish Cedar Chest · 48h Escort
                     </span>
                   </div>
@@ -483,13 +483,13 @@ export default function ProductDetailModal({
 
                 {product.sartorialDetails && (
                   <div className="space-y-2.5 pt-2">
-                    <span className="font-mono-luxury text-[9.5px] tracking-[0.25em] uppercase text-[#c99a45] block">
+                    <span className="font-mono-luxury text-[9.5px] tracking-[0.25em] uppercase text-[#ddd6cb] block">
                       Sartorial Architecture
                     </span>
                     <ul className="space-y-2 font-serif-luxury text-sm text-[#a89e90]">
                       {product.sartorialDetails.map((detail, idx) => (
                         <li key={idx} className="flex items-start gap-2.5">
-                          <span className="text-[#c99a45]">·</span>
+                          <span className="text-[#ddd6cb]">·</span>
                           <span>{detail}</span>
                         </li>
                       ))}
@@ -503,13 +503,13 @@ export default function ProductDetailModal({
             {chapter === 'fit' && (
               <div className="space-y-6 animate-fadeIn">
                 {/* Fit Predictor */}
-                <div className="p-4 border border-[#c99a45]/30 bg-white/[0.02] space-y-3">
-                  <span className="font-mono-luxury text-[10px] tracking-[0.22em] uppercase text-[#c99a45] flex items-center gap-2">
+                <div className="p-4 border border-[#ddd6cb]/30 bg-white/[0.02] space-y-3">
+                  <span className="font-mono-luxury text-[10px] tracking-[0.22em] uppercase text-[#ddd6cb] flex items-center gap-2">
                     <Calculator size={12} /> Biella Fit Calibration
                   </span>
                   <form onSubmit={handleCalculateFit} className="grid grid-cols-2 gap-3 font-mono-luxury text-xs">
                     <div>
-                      <label className="text-[9.5px] text-[#7a7265] block mb-1">Height (cm)</label>
+                      <label className="text-[9.5px] text-[#7a756d] block mb-1">Height (cm)</label>
                       <input
                         type="number"
                         value={calcHeight}
@@ -518,7 +518,7 @@ export default function ProductDetailModal({
                       />
                     </div>
                     <div>
-                      <label className="text-[9.5px] text-[#7a7265] block mb-1">Weight (kg)</label>
+                      <label className="text-[9.5px] text-[#7a756d] block mb-1">Weight (kg)</label>
                       <input
                         type="number"
                         value={calcWeight}
@@ -528,7 +528,7 @@ export default function ProductDetailModal({
                     </div>
                     <button
                       type="submit"
-                      className="col-span-2 py-2 bg-[#c99a45] text-[#080706] font-bold uppercase tracking-[0.2em] text-[10px]"
+                      className="col-span-2 py-2 bg-[#ddd6cb] text-[#060607] font-bold uppercase tracking-[0.2em] text-[10px]"
                     >
                       Calculate Size
                     </button>
@@ -543,19 +543,19 @@ export default function ProductDetailModal({
                 {/* Measurements Table */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono-luxury text-[10px] tracking-[0.22em] uppercase text-[#8e8577]">
+                    <span className="font-mono-luxury text-[10px] tracking-[0.22em] uppercase text-[#8c867d]">
                       Sovereign Cut Matrix
                     </span>
                     <div className="flex gap-1 font-mono-luxury text-[9.5px]">
                       <button
                         onClick={() => setSizeUnit('in')}
-                        className={`px-2 py-0.5 border ${sizeUnit === 'in' ? 'border-[#c99a45] text-[#c99a45]' : 'border-white/10 text-white/50'}`}
+                        className={`px-2 py-0.5 border ${sizeUnit === 'in' ? 'border-[#ddd6cb] text-[#ddd6cb]' : 'border-white/10 text-white/50'}`}
                       >
                         IN
                       </button>
                       <button
                         onClick={() => setSizeUnit('cm')}
-                        className={`px-2 py-0.5 border ${sizeUnit === 'cm' ? 'border-[#c99a45] text-[#c99a45]' : 'border-white/10 text-white/50'}`}
+                        className={`px-2 py-0.5 border ${sizeUnit === 'cm' ? 'border-[#ddd6cb] text-[#ddd6cb]' : 'border-white/10 text-white/50'}`}
                       >
                         CM
                       </button>
@@ -563,17 +563,17 @@ export default function ProductDetailModal({
                   </div>
                   <table className="w-full text-left font-mono-luxury text-[10.5px]">
                     <thead>
-                      <tr className="border-b border-white/10 text-[#6e675d] text-[9px] uppercase">
+                      <tr className="border-b border-white/10 text-[#7a756d] text-[9px] uppercase">
                         <th className="pb-2">Size</th>
                         <th className="pb-2">Chest</th>
                         <th className="pb-2">Shoulder</th>
                         <th className="pb-2">Length</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.05] text-[#cfc7b9]">
+                    <tbody className="divide-y divide-white/[0.05] text-[#b5aea3]">
                       {sizeGuideTable.map((row) => (
                         <tr key={row.size}>
-                          <td className="py-2 text-[#fbf8f2]">{row.size}</td>
+                          <td className="py-2 text-[#f2ede4]">{row.size}</td>
                           <td className="py-2">{sizeUnit === 'in' ? row.chestIn : row.chestCm}</td>
                           <td className="py-2">{sizeUnit === 'in' ? row.shoulderIn : row.shoulderCm}</td>
                           <td className="py-2">{sizeUnit === 'in' ? row.lengthIn : row.lengthCm}</td>
@@ -586,7 +586,7 @@ export default function ProductDetailModal({
                 {/* Paired Same-Line Commissions */}
                 {pairedGarments.length > 0 && (
                   <div className="space-y-3 pt-2">
-                    <span className="font-mono-luxury text-[9.5px] tracking-[0.26em] uppercase text-[#c99a45] block">
+                    <span className="font-mono-luxury text-[9.5px] tracking-[0.26em] uppercase text-[#ddd6cb] block">
                       Pair Within {product.category === 'specials' ? 'Specials' : 'Originals'}
                     </span>
                     <div className="grid grid-cols-2 gap-3">
@@ -597,7 +597,7 @@ export default function ProductDetailModal({
                             tactileAudio.playClick();
                             onSelectProduct(pair);
                           }}
-                          className="group cursor-pointer flex items-center gap-3 p-2 border border-white/[0.08] hover:border-[#c99a45]/40 transition-colors"
+                          className="group cursor-pointer flex items-center gap-3 p-2 border border-white/[0.08] hover:border-[#ddd6cb]/40 transition-colors"
                         >
                           <img
                             src={pair.primaryImage}
@@ -605,10 +605,10 @@ export default function ProductDetailModal({
                             className="w-12 aspect-[3/4] object-cover shrink-0"
                           />
                           <div className="min-w-0">
-                            <div className="font-display-luxury text-xs text-[#fbf8f2] truncate group-hover:text-[#c99a45]">
+                            <div className="font-display-luxury text-xs text-[#f2ede4] truncate group-hover:text-[#ddd6cb]">
                               {pair.name}
                             </div>
-                            <div className="font-mono-luxury text-[10px] text-[#7a7265]">
+                            <div className="font-mono-luxury text-[10px] text-[#7a756d]">
                               {formatPrice(pair)}
                             </div>
                           </div>
@@ -627,8 +627,8 @@ export default function ProductDetailModal({
               onClick={handleAdd}
               className={`w-full py-4 font-mono-luxury text-[11px] font-bold tracking-[0.24em] uppercase transition-all flex items-center justify-center gap-3 ${
                 addedSuccess
-                  ? 'bg-emerald-500 text-[#080706]'
-                  : 'bg-[#c99a45] hover:bg-[#d8ab56] text-[#080706]'
+                  ? 'bg-emerald-500 text-[#060607]'
+                  : 'bg-[#ddd6cb] hover:bg-[#ece6dc] text-[#060607]'
               }`}
             >
               {addedSuccess ? (
@@ -649,7 +649,7 @@ export default function ProductDetailModal({
                 tactileAudio.playCardFlip();
                 onOpenConcierge();
               }}
-              className="w-full py-3 border border-white/15 hover:border-[#c99a45]/60 text-[#e0a96d] font-mono-luxury text-[10px] tracking-[0.22em] uppercase transition-colors flex items-center justify-center gap-2"
+              className="w-full py-3 border border-white/15 hover:border-[#ddd6cb]/60 text-[#e0a96d] font-mono-luxury text-[10px] tracking-[0.22em] uppercase transition-colors flex items-center justify-center gap-2"
             >
               <Sparkles size={12} />
               <span>Request Private Fitting Escort</span>

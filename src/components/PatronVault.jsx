@@ -62,7 +62,7 @@ export default function PatronVault({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl transition-all duration-500 overflow-y-auto">
-      <div className="relative w-full max-w-xl bg-gradient-to-b from-[#1c1813] via-[#14110e] to-[#0a0907] border border-[#c99a45]/40 rounded-3xl p-6 sm:p-10 shadow-[0_0_80px_rgba(201,154,69,0.18)] my-8">
+      <div className="relative w-full max-w-xl bg-gradient-to-b from-[#1c1813] via-[#14110e] to-[#0a0907] border border-[#ddd6cb]/40 rounded-3xl p-6 sm:p-10 shadow-[0_0_80px_rgba(221,214,203,0.18)] my-8">
         {/* Close */}
         <button
           onClick={() => {
@@ -77,14 +77,14 @@ export default function PatronVault({
         {!isVaultUnlocked ? (
           /* Gated Login Form */
           <div className="text-center">
-            <div className="w-16 h-16 rounded-full border border-[#c99a45]/50 bg-[#c99a45]/10 flex items-center justify-center text-[#c99a45] mx-auto mb-6 shadow-[0_0_30px_rgba(201,154,69,0.2)]">
+            <div className="w-16 h-16 rounded-full border border-[#ddd6cb]/50 bg-[#ddd6cb]/10 flex items-center justify-center text-[#ddd6cb] mx-auto mb-6 shadow-[0_0_30px_rgba(221,214,203,0.2)]">
               <Lock size={26} />
             </div>
 
-            <span className="font-mono-luxury text-[10px] tracking-[0.35em] uppercase text-[#c99a45] block mb-2">
+            <span className="font-mono-luxury text-[10px] tracking-[0.35em] uppercase text-[#ddd6cb] block mb-2">
               Encrypted Private Salon Gate
             </span>
-            <h3 className="font-display-luxury text-2xl sm:text-3xl uppercase tracking-wider text-[#f5f2eb] mb-4">
+            <h3 className="font-display-luxury text-2xl sm:text-3xl uppercase tracking-wider text-[#f2ede4] mb-4">
               The Patron Vault
             </h3>
             <p className="font-serif-luxury text-base text-[#bcb1a0] mb-8 max-w-md mx-auto leading-relaxed">
@@ -99,7 +99,7 @@ export default function PatronVault({
                   value={passkeyInput}
                   onChange={(e) => setPasskeyInput(e.target.value)}
                   placeholder="ENTER PATRON CIPHER OR TOKEN"
-                  className="w-full bg-[#14120f] border border-[#3d3428] rounded-xl px-4 py-3.5 text-center font-mono-luxury text-xs tracking-[0.25em] text-[#f5f2eb] placeholder-[#7d7364] focus:outline-none focus:border-[#c99a45] uppercase"
+                  className="w-full bg-[#14120f] border border-[#3d3428] rounded-xl px-4 py-3.5 text-center font-mono-luxury text-xs tracking-[0.25em] text-[#f2ede4] placeholder-[#7d7364] focus:outline-none focus:border-[#ddd6cb] uppercase"
                 />
               </div>
 
@@ -110,7 +110,7 @@ export default function PatronVault({
               <button
                 type="submit"
                 disabled={isVerifying}
-                className="w-full py-4 bg-[#ede7dc] text-[#12100e] hover:bg-[#c99a45] hover:text-black font-mono-luxury text-xs uppercase tracking-[0.25em] transition-all duration-300 rounded-xl font-medium shadow-xl"
+                className="w-full py-4 bg-[#f2ede4] text-[#0e0e11] hover:bg-[#ddd6cb] hover:text-[#060607] font-mono-luxury text-xs uppercase tracking-[0.25em] transition-all duration-300 rounded-xl font-medium shadow-xl"
               >
                 {isVerifying ? 'Decrypting Ledger...' : 'Authenticate & Enter'}
               </button>
@@ -123,7 +123,7 @@ export default function PatronVault({
               </span>
               <button
                 onClick={handleInstantDemoUnlock}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#c99a45]/50 bg-[#c99a45]/10 text-[#e8c77e] hover:bg-[#c99a45]/20 font-mono-luxury text-xs tracking-wider transition-colors shadow-sm"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#ddd6cb]/50 bg-[#ddd6cb]/10 text-[#f2ede4] hover:bg-[#ddd6cb]/20 font-mono-luxury text-xs tracking-wider transition-colors shadow-sm"
               >
                 <Key size={13} />
                 <span>Instant Unlock with Passkey (ODD-PRIVE)</span>
@@ -142,7 +142,7 @@ export default function PatronVault({
                   <span className="font-mono-luxury text-[9px] uppercase tracking-widest text-emerald-400 block">
                     PATRON AUTHENTICATED • PRIVÉ LEVEL I
                   </span>
-                  <h4 className="font-display-luxury text-lg text-[#f5f2eb] font-medium">
+                  <h4 className="font-display-luxury text-lg text-[#f2ede4] font-medium">
                     {patronName || 'Alexander Vane'}
                   </h4>
                 </div>
@@ -160,25 +160,25 @@ export default function PatronVault({
             </div>
 
             {/* Secret Drop Banner */}
-            <div className="p-6 rounded-2xl bg-gradient-to-br from-[#241e16] via-[#1a1611] to-[#100e0a] border border-[#c99a45]/50 relative overflow-hidden shadow-xl">
-              <span className="font-mono-luxury text-[9px] uppercase tracking-[0.3em] text-[#e8c77e] block mb-1">
+            <div className="p-6 rounded-2xl bg-gradient-to-br from-[#241e16] via-[#1a1611] to-[#100e0a] border border-[#ddd6cb]/50 relative overflow-hidden shadow-xl">
+              <span className="font-mono-luxury text-[9px] uppercase tracking-[0.3em] text-[#f2ede4] block mb-1">
                 Unlocked Confidential Commission
               </span>
-              <h5 className="font-display-luxury text-xl text-[#f5f2eb] uppercase mb-2">
+              <h5 className="font-display-luxury text-xl text-[#f2ede4] uppercase mb-2">
                 The Imperial Alabaster Shroud
               </h5>
               <p className="font-serif-luxury text-sm text-[#cac0af] mb-4 leading-relaxed">
                 1 of 3 allocations remaining worldwide. Hand-assembled over 96 hours with decennial sheared white cashmere and concealed weighted lead-bead hem.
               </p>
               <div className="flex items-center justify-between pt-2">
-                <span className="font-mono-luxury text-sm text-[#e8c77e] font-semibold">$11,800</span>
+                <span className="font-mono-luxury text-sm text-[#f2ede4] font-semibold">$11,800</span>
                 <button
                   onClick={() => {
                     tactileAudio.playClick();
                     onClose();
                     onViewVaultPiece();
                   }}
-                  className="px-4 py-2 bg-[#c99a45] text-black font-mono-luxury text-xs uppercase tracking-widest rounded-lg hover:bg-white transition-colors shadow-md"
+                  className="px-4 py-2 bg-[#ddd6cb] text-[#060607] font-mono-luxury text-xs uppercase tracking-widest rounded-lg hover:bg-white transition-colors shadow-md"
                 >
                   View Archival Piece
                 </button>
@@ -188,7 +188,7 @@ export default function PatronVault({
             {/* Private Salon Booking */}
             <div className="p-5 rounded-xl bg-[#14120f]/80 border border-[#2b251e] space-y-4">
               <div className="flex items-center gap-2">
-                <MapPin size={15} className="text-[#c99a45]" />
+                <MapPin size={15} className="text-[#ddd6cb]" />
                 <span className="font-mono-luxury text-xs uppercase tracking-widest text-[#dfd7ca]">
                   Private Atelier Appointment
                 </span>
@@ -205,7 +205,7 @@ export default function PatronVault({
               ) : (
                 <button
                   onClick={handleBookSalon}
-                  className="w-full py-3 border border-[#3b3227] text-[#dfd7ca] hover:text-white hover:border-[#c99a45] bg-[#1a1713]/60 font-mono-luxury text-xs uppercase tracking-widest rounded-lg transition-colors"
+                  className="w-full py-3 border border-[#3b3227] text-[#dfd7ca] hover:text-white hover:border-[#ddd6cb] bg-[#1a1713]/60 font-mono-luxury text-xs uppercase tracking-widest rounded-lg transition-colors"
                 >
                   Request Salon Concierge Session
                 </button>

@@ -21,7 +21,7 @@ export default function ConciergeModal({ isOpen, onClose, patronName }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl transition-all duration-500 overflow-y-auto">
-      <div className="relative w-full max-w-xl bg-gradient-to-b from-[#181410] via-[#110e0b] to-[#080706] border border-[#c99a45]/40 rounded-2xl p-7 sm:p-11 shadow-[0_30px_90px_rgba(0,0,0,0.95)] my-8">
+      <div className="relative w-full max-w-xl bg-gradient-to-b from-[#181410] via-[#110e0b] to-[#060607] border border-[#ddd6cb]/40 rounded-2xl p-7 sm:p-11 shadow-[0_30px_90px_rgba(0,0,0,0.95)] my-8">
         <button
           onClick={() => {
             tactileAudio.playClick();
@@ -35,10 +35,10 @@ export default function ConciergeModal({ isOpen, onClose, patronName }) {
         {!isSent ? (
           <div>
             <div className="mb-8">
-              <span className="font-mono-luxury text-[10px] tracking-[0.35em] uppercase text-[#c99a45] block mb-2 font-semibold">
+              <span className="font-mono-luxury text-[10px] tracking-[0.35em] uppercase text-[#ddd6cb] block mb-2 font-semibold">
                 Bespoke Liaison • For the Odd Ones
               </span>
-              <h3 className="font-display-luxury text-2xl sm:text-3xl uppercase tracking-wider text-[#f5f2eb]">
+              <h3 className="font-display-luxury text-2xl sm:text-3xl uppercase tracking-wider text-[#f2ede4]">
                 Private Concierge Escort
               </h3>
               <p className="font-serif-luxury text-sm text-[#bcb1a0] mt-2 leading-relaxed">
@@ -61,7 +61,7 @@ export default function ConciergeModal({ isOpen, onClose, patronName }) {
                     }}
                     className={`p-3 rounded-xl border text-xs font-serif-luxury text-center transition-all ${
                       inquiryType === 'fitting'
-                        ? 'border-[#c99a45] bg-[#c99a45]/15 text-[#f5f2eb] font-semibold'
+                        ? 'border-[#ddd6cb] bg-[#ddd6cb]/15 text-[#f2ede4] font-semibold'
                         : 'border-white/10 text-white/60 bg-white/[0.02]'
                     }`}
                   >
@@ -76,7 +76,7 @@ export default function ConciergeModal({ isOpen, onClose, patronName }) {
                     }}
                     className={`p-3 rounded-xl border text-xs font-serif-luxury text-center transition-all ${
                       inquiryType === 'courier'
-                        ? 'border-[#c99a45] bg-[#c99a45]/15 text-[#f5f2eb] font-semibold'
+                        ? 'border-[#ddd6cb] bg-[#ddd6cb]/15 text-[#f2ede4] font-semibold'
                         : 'border-white/10 text-white/60 bg-white/[0.02]'
                     }`}
                   >
@@ -91,7 +91,7 @@ export default function ConciergeModal({ isOpen, onClose, patronName }) {
                     }}
                     className={`p-3 rounded-xl border text-xs font-serif-luxury text-center transition-all ${
                       inquiryType === 'commission'
-                        ? 'border-[#c99a45] bg-[#c99a45]/15 text-[#f5f2eb] font-semibold'
+                        ? 'border-[#ddd6cb] bg-[#ddd6cb]/15 text-[#f2ede4] font-semibold'
                         : 'border-white/10 text-white/60 bg-white/[0.02]'
                     }`}
                   >
@@ -110,24 +110,24 @@ export default function ConciergeModal({ isOpen, onClose, patronName }) {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Specify residence location, preferred fitting hours, or bespoke calibration notes..."
-                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 text-sm font-serif-luxury text-white placeholder-white/20 focus:outline-none focus:border-[#c99a45]"
+                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 text-sm font-serif-luxury text-white placeholder-white/20 focus:outline-none focus:border-[#ddd6cb]"
                 />
               </div>
 
               {/* Direct Hotline Badge */}
               <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between text-xs font-mono-luxury">
                 <div className="flex items-center gap-2 text-white/70">
-                  <PhoneCall size={14} className="text-[#c99a45]" />
+                  <PhoneCall size={14} className="text-[#ddd6cb]" />
                   <span>Encrypted Liaison Line:</span>
                 </div>
-                <span className="text-[#e8c77e] font-bold tracking-widest">
+                <span className="text-[#f2ede4] font-bold tracking-widest">
                   +39 (02) 8904-ODD1
                 </span>
               </div>
 
               <button
                 type="submit"
-                className="w-full py-4 bg-[#ede7dc] text-[#0a0908] hover:bg-[#c99a45] hover:text-black font-mono-luxury text-xs uppercase tracking-[0.25em] transition-all rounded-xl font-semibold shadow-2xl flex items-center justify-center gap-2"
+                className="w-full py-4 bg-[#f2ede4] text-[#0a0908] hover:bg-[#ddd6cb] hover:text-[#060607] font-mono-luxury text-xs uppercase tracking-[0.25em] transition-all rounded-xl font-semibold shadow-2xl flex items-center justify-center gap-2"
               >
                 <span>Dispatch To Private Concierge</span>
                 <Send size={13} />

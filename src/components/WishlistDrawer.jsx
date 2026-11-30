@@ -45,16 +45,16 @@ export default function WishlistDrawer({
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-[#0a0908] border-l border-white/10 text-[#ede7dc] shadow-2xl flex flex-col">
+        <div className="w-screen max-w-md bg-[#0a0908] border-l border-white/10 text-[#f2ede4] shadow-2xl flex flex-col">
           {/* Header */}
           <div className="p-6 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Heart size={20} className="text-[#c99a45] fill-[#c99a45]" />
+              <Heart size={20} className="text-[#ddd6cb] fill-[#ddd6cb]" />
               <div>
-                <h2 className="font-display-luxury text-lg text-[#fbf8f2]">
+                <h2 className="font-display-luxury text-lg text-[#f2ede4]">
                   Patron Wishlist
                 </h2>
-                <p className="text-[10px] font-mono-luxury uppercase tracking-widest text-[#8e8577]">
+                <p className="text-[10px] font-mono-luxury uppercase tracking-widest text-[#8c867d]">
                   {wishlistedProducts.length} Saved {wishlistedProducts.length === 1 ? 'Garment' : 'Garments'}
                 </p>
               </div>
@@ -76,12 +76,12 @@ export default function WishlistDrawer({
                 <p className="font-serif-luxury text-lg text-[#9e9587]">
                   Your private wishlist is unoccupied.
                 </p>
-                <p className="text-xs font-mono-luxury text-[#6e675b] max-w-xs mx-auto">
+                <p className="text-xs font-mono-luxury text-[#7a756d] max-w-xs mx-auto">
                   Click the heart icon on any runway silhouette to reserve it in your personal lookbook.
                 </p>
                 <button
                   onClick={onClose}
-                  className="px-6 py-2.5 rounded-lg bg-[#c99a45] text-black font-mono-luxury text-xs uppercase tracking-widest font-bold"
+                  className="px-6 py-2.5 rounded-lg bg-[#ddd6cb] text-[#060607] font-mono-luxury text-xs uppercase tracking-widest font-bold"
                 >
                   Explore Masterworks
                 </button>
@@ -110,7 +110,7 @@ export default function WishlistDrawer({
                   <div className="flex-1 flex flex-col justify-between py-0.5">
                     <div className="space-y-1">
                       <div className="flex items-start justify-between gap-2">
-                        <h4 className="font-display-luxury text-sm text-[#fbf8f2] group-hover:text-[#c99a45] transition-colors leading-tight">
+                        <h4 className="font-display-luxury text-sm text-[#f2ede4] group-hover:text-[#ddd6cb] transition-colors leading-tight">
                           {product.name}
                         </h4>
                         <button
@@ -129,13 +129,13 @@ export default function WishlistDrawer({
                       <div className="text-[11px] font-serif-luxury text-[#9e9587] line-clamp-1 italic">
                         {product.subtitle}
                       </div>
-                      <div className="text-[10px] font-mono-luxury text-[#8e8577]">
+                      <div className="text-[10px] font-mono-luxury text-[#8c867d]">
                         {product.mill}
                       </div>
                     </div>
 
                     <div className="flex items-center justify-between pt-2">
-                      <div className="font-mono-luxury text-xs font-semibold text-[#f5f2eb]">
+                      <div className="font-mono-luxury text-xs font-semibold text-[#f2ede4]">
                         {formatPrice(product)}
                       </div>
 
@@ -144,7 +144,7 @@ export default function WishlistDrawer({
                           e.stopPropagation();
                           handleMoveToBag(product);
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-[#c99a45] hover:bg-[#dfb86c] text-black font-mono-luxury text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-[#ddd6cb] hover:bg-[#ece6dc] text-[#060607] font-mono-luxury text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
                       >
                         <ShoppingBag size={11} />
                         <span>Move to Bag</span>
