@@ -10,8 +10,8 @@ export default function HeroBanner({
   const authenticityPillars = [
     {
       index: '01',
-      title: 'Single-Estate Mills',
-      detail: 'Biella cashmere & Kyoto raw silk',
+      title: 'Single-Origin Looms',
+      detail: 'Kashmiri pashmina & Varanasi raw silk',
     },
     {
       index: '02',
@@ -25,8 +25,8 @@ export default function HeroBanner({
     },
     {
       index: '04',
-      title: 'Cedar Escort',
-      detail: 'Spanish cedar chest & silver plate',
+      title: 'Cedar Presentation',
+      detail: 'Deodar cedar chest & brass plate',
     },
   ];
 
@@ -37,14 +37,16 @@ export default function HeroBanner({
         {/* Left: Calm Typographic Statement (7 cols) */}
         <div className="lg:col-span-7 space-y-8">
           <div className="inline-flex items-center gap-3">
-            <span className="w-6 h-px bg-[#111111]" />
-            <span className="font-mono-luxury text-[10px] tracking-[0.3em] uppercase text-[#666662]">
-              Cycle IV · For the Odd Ones
+            <span className="w-8 h-px bg-[#111111]" />
+            <span className="font-crest-luxury text-[10.5px] tracking-[0.38em] uppercase text-[#666662]">
+              CYCLE IV · FOR THE ODD ONES
             </span>
           </div>
 
-          <h1 className="font-display-luxury text-4xl sm:text-6xl lg:text-[4.25rem] font-medium tracking-[0.04em] text-[#111111] leading-[1.06] uppercase">
-            <span>The Odd On</span>
+          <h1 className="text-4xl sm:text-6xl lg:text-[4.5rem] text-[#111111] leading-[1.02]">
+            <span className="font-crest-luxury font-normal tracking-[0.14em] uppercase">
+              The Odd On
+            </span>
             <span className="inline-flex items-center ml-1.5 sm:ml-2.5 align-baseline">
               <svg
                 className="w-6 h-7 sm:w-9 sm:h-10 lg:w-11 lg:h-12 -mb-1 sm:-mb-1.5 overflow-visible text-[#111111]"
@@ -52,13 +54,13 @@ export default function HeroBanner({
                 fill="none"
                 stroke="currentColor"
               >
-                <line x1="1" y1="3" x2="19" y2="3" strokeWidth="2.4" strokeLinecap="round" />
-                <line x1="1" y1="11" x2="17" y2="11" strokeWidth="2.4" strokeLinecap="round" />
-                <line x1="1" y1="19" x2="19" y2="19" strokeWidth="2.4" strokeLinecap="round" />
+                <line x1="1" y1="3" x2="19" y2="3" strokeWidth="2.1" strokeLinecap="round" />
+                <line x1="1" y1="11" x2="17" y2="11" strokeWidth="2.1" strokeLinecap="round" />
+                <line x1="1" y1="19" x2="19" y2="19" strokeWidth="2.1" strokeLinecap="round" />
               </svg>
             </span>
             <br />
-            <span className="italic font-serif-luxury font-normal tracking-normal text-[#666662] normal-case text-3xl sm:text-5xl lg:text-[3.5rem]">
+            <span className="italic font-serif-luxury font-light tracking-[-0.02em] text-[#5A5A56] text-4xl sm:text-6xl lg:text-[4.25rem]">
               Never Multiplied.
             </span>
           </h1>
@@ -70,15 +72,15 @@ export default function HeroBanner({
             Woven for tactile permanence.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3.5 pt-1">
+          <div className="flex flex-wrap items-center gap-4 pt-1">
             <button
               onClick={() => {
                 tactileAudio.playClick();
                 onExploreClick();
               }}
-              className="px-7 py-3.5 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-[10.5px] font-medium tracking-[0.2em] uppercase transition-colors flex items-center gap-2.5"
+              className="px-7 py-3.5 bg-[#111111] hover:bg-[#2B2B29] text-white font-crest-luxury text-[10.5px] tracking-[0.28em] uppercase transition-colors flex items-center gap-3"
             >
-              <span>Explore Archive</span>
+              <span>Enter Archive</span>
               <ArrowRight size={13} />
             </button>
 
@@ -87,7 +89,7 @@ export default function HeroBanner({
                 tactileAudio.playClick();
                 onLookbookClick();
               }}
-              className="px-6 py-3.5 border border-[#D4D3CE] hover:border-[#111111] text-[#111111] bg-white hover:bg-[#F7F7F5] font-mono-luxury text-[10.5px] tracking-[0.2em] uppercase transition-colors flex items-center gap-2"
+              className="px-6 py-3.5 border border-[#D4D3CE] hover:border-[#111111] text-[#111111] bg-white hover:bg-[#F7F7F5] font-crest-luxury text-[10.5px] tracking-[0.26em] uppercase transition-colors flex items-center gap-2.5"
             >
               <Compass size={13} />
               <span>Lookbook</span>
@@ -98,27 +100,28 @@ export default function HeroBanner({
                 tactileAudio.playCardFlip();
                 onVaultClick();
               }}
-              className="px-4 py-3.5 text-[#666662] hover:text-[#111111] font-mono-luxury text-[10px] tracking-[0.2em] uppercase transition-colors underline underline-offset-4 decoration-[#D4D3CE] hover:decoration-[#111111]"
+              className="px-4 py-3.5 text-[#666662] hover:text-[#111111] font-crest-luxury text-[10px] tracking-[0.26em] uppercase transition-colors underline underline-offset-4 decoration-[#D4D3CE] hover:decoration-[#111111]"
             >
-              Privé Vault
+              Private Vault
             </button>
           </div>
         </div>
 
-        {/* Right: Clean Gallery Plate (5 cols) */}
-        <div className="lg:col-span-5">
+        {/* Right: Clean Gallery Plate with Floating First-Post Graphic (5 cols) */}
+        <div className="lg:col-span-5 relative">
           <div
             onClick={() => {
               tactileAudio.playClick();
               onExploreClick();
             }}
+            data-cursor="inspect"
             className="group cursor-pointer space-y-3"
           >
-            <div className="relative aspect-[4/5] max-h-[540px] w-full overflow-hidden bg-[#F7F7F5]">
+            <div className="relative aspect-[4/5] max-h-[540px] w-full overflow-hidden bg-[#060607]">
               <img
-                src="https://images.unsplash.com/photo-1570570134010-818fa41ebfeb?auto=format&fit=crop&w=1400&q=95"
-                alt="ODD ON≡ Cycle IV Monolith"
-                className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+                src="/first-post.png"
+                alt="ODD ON≡ Specials Showcase"
+                className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
               />
             </div>
 
@@ -128,13 +131,36 @@ export default function HeroBanner({
                   Commission 01 · Specials
                 </span>
                 <span className="font-display-luxury text-base text-[#111111]">
-                  The Monolith Cowl
+                  ODD ON≡ · Specials
                 </span>
               </div>
               <ArrowRight
                 size={15}
                 className="text-[#787873] group-hover:text-[#111111] group-hover:translate-x-1 transition-all"
               />
+            </div>
+          </div>
+
+          {/* Floating Graphic */}
+          <div
+            onClick={() => {
+              tactileAudio.playClick();
+              onLookbookClick();
+            }}
+            data-cursor="inspect"
+            className="hidden sm:block absolute -bottom-6 -left-10 lg:-left-14 w-36 md:w-44 bg-white p-2 border border-[#E6E5E2] shadow-[0_24px_60px_rgba(17,17,17,0.12)] animate-float-gentle cursor-pointer z-10 hover:border-[#111111] transition-colors"
+            title="ODD ON≡ · The Monolith Cowl"
+          >
+            <div className="aspect-[4/5] w-full overflow-hidden bg-[#F7F7F5]">
+              <img
+                src="https://images.unsplash.com/photo-1570570134010-818fa41ebfeb?auto=format&fit=crop&w=1400&q=95"
+                alt="The Monolith Cowl"
+                className="w-full h-full object-cover object-top"
+              />
+            </div>
+            <div className="pt-1.5 flex items-center justify-between font-mono-luxury text-[8.5px] tracking-[0.2em] uppercase text-[#787873]">
+              <span>ODD ON≡</span>
+              <span>01</span>
             </div>
           </div>
         </div>

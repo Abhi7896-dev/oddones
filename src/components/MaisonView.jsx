@@ -1,61 +1,66 @@
 import React, { useState } from 'react';
-import {
-  ShieldCheck,
-  ArrowRight,
-  Flame,
-  Layers,
-  Crown,
-  Feather,
-} from 'lucide-react';
+import { ShieldCheck, Crown, Feather, ArrowRight, Plus, Minus } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
+import EditorialHeading from './EditorialHeading';
 
 export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
-  const [activePillar, setActivePillar] = useState('specials');
   const [activePrinciple, setActivePrinciple] = useState(0);
+  const [openQuestion, setOpenQuestion] = useState(0);
 
-  const pillars = {
-    specials: {
-      tag: 'Couture Allocations',
-      title: 'Odd Ones Specials',
-      subtitle: 'Singular Hooded Sculptures',
-      description:
-        'Architectural, self-supporting cowl pullovers, heavy zip shields, and raw silk hoods. Cut from continuous bolts of split-faced Biella cashmere and Andean underfleece. Single-digit allocations worldwide.',
-      metrics: [
-        { label: 'Silhouette Focus', val: 'Exclusively Hooded Forms' },
-        { label: 'Harvest Cycle', val: 'Single-Batch Cuttings' },
-        { label: 'Packaging', val: 'Spanish Cedar Keepsake Chest' },
-      ],
-      filterCategory: 'specials',
-      badge: 'Single-Digit Allocations',
-      image:
-        'https://images.unsplash.com/photo-1570570134010-818fa41ebfeb?auto=format&fit=crop&w=1200&q=95',
+  const questionnaire = [
+    {
+      num: '01',
+      q: 'Why "Odd Ones"?',
+      a: 'Because permanence is never found in the crowd. Every piece is cut in odd, unrepeated quantities—1, 3, 5, or 7—for individuals who dress for weight, silence, and touch rather than seasonal approval.',
     },
-    originals: {
-      tag: 'Architectural Foundations',
-      title: 'Odd Ones Originals',
-      subtitle: 'T-Shirts · Shirts · Hoodies',
-      description:
-        'The foundational geometric wardrobe. Tubular combed Giza tees, raw Lake Como mulberry silk band-collar shirts, and 1940s Wakayama loopwheel fleece. Engineered with pure perpendicular drape and zero synthetics.',
-      metrics: [
-        { label: 'Garment Matrix', val: 'T-Shirts, Shirts & Hoodies' },
-        { label: 'Weave Standard', val: 'Vintage Shuttle & Tubular Looms' },
-        { label: 'Drape Quality', val: 'Gravitational Fall, Zero Cling' },
-      ],
-      filterCategory: 'originals',
-      badge: 'Permanent Core Matrix',
-      image:
-        'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=1200&q=95',
+    {
+      num: '02',
+      q: 'Why Indian Handlooms & Heritage Fibers?',
+      a: 'India holds centuries of unbroken mastery in hand-spun Kashmiri pashmina, Varanasi raw mulberry silk, and extra-long staple Suvin cotton. We work directly with master weavers so every gram of cloth is traceable to its origin.',
     },
-  };
+    {
+      num: '03',
+      q: 'Why Zero Synthetics?',
+      a: 'Polyester, nylon, and elastane age poorly and trap heat. Pure natural fibers breathe, soften over decades, and hold a clean architectural drape without chemical stiffening.',
+    },
+    {
+      num: '04',
+      q: 'Why Are Patterns Retired After Each Run?',
+      a: 'Mass production dilutes the hand of the weaver. Once a single-digit batch is allocated, that exact cloth and cut are permanently archived.',
+    },
+    {
+      num: '05',
+      q: 'How Do Private Residence Fittings Work?',
+      a: 'We operate no public retail stores. Upon request, a master tailor visits your residence or suite for personal measurements and complimentary adjustments.',
+    },
+  ];
+
+  const origins = [
+    {
+      region: 'Pampore & Srinagar · Kashmir',
+      craft: 'Double-Faced Pashmina',
+      detail: 'Hand-spun and slow-woven on wooden looms for dense, self-supporting drape.',
+    },
+    {
+      region: 'Varanasi & Chanderi · India',
+      craft: 'Unwashed Raw Silk',
+      detail: 'Raw 32-momme mulberry silk with natural slub texture and zero chemical finish.',
+    },
+    {
+      region: 'Coimbatore · Tamil Nadu',
+      craft: 'Organic Suvin Loop-Knit',
+      detail: 'Extra-long staple Suvin cotton knitted at low tension for enduring structure.',
+    },
+  ];
 
   const principles = [
     {
       num: '01',
       title: 'The Touch Over Logo',
       summary:
-        'Priced not for the silhouette, but for the physical weight of unspun natural fibers against the skin.',
+        'Priced not for visibility, but for the physical weight of unspun natural fibers against the skin.',
       detail:
-        'Zero polyester, zero nylon, zero elastane. Only double-faced cashmere, Como raw slub silk, and long-staple Giza cotton.',
+        'Zero polyester, zero nylon, zero elastane. Only double-faced pashmina, Varanasi raw silk, and extra-long staple Suvin cotton.',
       icon: Feather,
     },
     {
@@ -64,156 +69,99 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
       summary:
         'We reject mass production. When a loom cutting is assigned, the pattern is permanently retired.',
       detail:
-        'Two distinct lines: Specials (Singular Hoodies) and Originals (Essential Foundations). Single-digit allocations worldwide.',
+        'Two distinct disciplines: Specials (Singular Hooded Sculptures) and Originals (Foundational Geometry). Single-digit allocations worldwide.',
       icon: Crown,
     },
     {
       num: '03',
-      title: 'Spanish Cedar Archive',
+      title: 'Deodar Cedar Archive',
       summary:
-        'Every piece arrives sealed in solid Spanish Cedar with serialized patron plaque.',
+        'Every piece arrives sealed in Himalayan Deodar cedar with a serialized patron nameplate.',
       detail:
-        'Aromatic wood naturally regulates humidity and preserves fiber integrity for generations. Delivered via white-glove escort.',
+        'Aromatic wood naturally regulates humidity and preserves fiber integrity for generations. Delivered via insured courier.',
       icon: ShieldCheck,
     },
   ];
 
-  const currentPillar = pillars[activePillar];
-
   return (
-    <div className="pt-32 pb-24 px-6 sm:px-10 max-w-6xl mx-auto space-y-20 animate-fadeIn">
-      {/* Editorial Title */}
-      <div className="text-center max-w-3xl mx-auto space-y-5">
-        <span className="font-mono-luxury text-[10px] tracking-[0.3em] uppercase text-[#787873] block">
-          Maison ODD ON≡
-        </span>
+    <div className="pt-32 pb-24 px-5 sm:px-10 max-w-6xl mx-auto space-y-20 animate-fadeIn">
+      {/* Architectural About Header */}
+      <EditorialHeading
+        index="≡"
+        kicker="ABOUT · ODD ON≡"
+        title="For the Odd Ones"
+        note="Founded on a single premise: true luxury is quiet, heavy in hand, and never multiplied."
+      />
 
-        <h1 className="font-display-luxury text-4xl sm:text-6xl text-[#111111] font-normal tracking-tight leading-tight uppercase">
-          Quiet Luxury, <br />
-          <span className="italic font-serif-luxury font-normal text-[#666662] normal-case">
-            Gravitational Weight.
-          </span>
-        </h1>
-
-        <p className="font-serif-luxury text-base sm:text-lg text-[#4A4A48] leading-relaxed max-w-2xl mx-auto">
-          We do not list hundreds of items. We engineer singular objects cut strictly from
-          double-faced cashmere, raw silk, and vintage shuttle fleece.
-        </p>
-
-        <p className="font-mono-luxury text-[11px] text-[#787873] tracking-[0.3em] uppercase">
-          — For the Odd Ones
-        </p>
-      </div>
-
-      {/* The Two Houses */}
-      <div className="space-y-6">
-        <div className="flex items-center justify-center gap-3">
-          <button
-            onClick={() => {
-              tactileAudio.playClick();
-              setActivePillar('specials');
-            }}
-            className={`px-6 py-3 text-xs font-mono-luxury tracking-[0.18em] uppercase transition-colors flex items-center gap-2 border ${
-              activePillar === 'specials'
-                ? 'bg-[#111111] text-white border-[#111111] font-medium'
-                : 'bg-white text-[#666662] border-[#D4D3CE] hover:text-[#111111] hover:border-[#111111]'
-            }`}
-          >
-            <Flame size={14} />
-            <span>Odd Ones Specials</span>
-          </button>
-
-          <button
-            onClick={() => {
-              tactileAudio.playClick();
-              setActivePillar('originals');
-            }}
-            className={`px-6 py-3 text-xs font-mono-luxury tracking-[0.18em] uppercase transition-colors flex items-center gap-2 border ${
-              activePillar === 'originals'
-                ? 'bg-[#111111] text-white border-[#111111] font-medium'
-                : 'bg-white text-[#666662] border-[#D4D3CE] hover:text-[#111111] hover:border-[#111111]'
-            }`}
-          >
-            <Layers size={14} />
-            <span>Odd Ones Originals</span>
-          </button>
+      {/* Two-Column Manifesto & Atelier Plate */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <div className="lg:col-span-6 relative aspect-[4/5] bg-[#F7F7F5] overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1570570134010-818fa41ebfeb?auto=format&fit=crop&w=1200&q=95"
+            alt="ODD ON≡ Atelier"
+            className="w-full h-full object-cover object-top"
+          />
         </div>
 
-        {/* Dynamic Pillar Card */}
-        <div className="p-8 sm:p-12 bg-[#F7F7F5] border border-[#E6E5E2]">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-5 relative aspect-[4/3] overflow-hidden bg-white">
-              <img
-                src={currentPillar.image}
-                alt={currentPillar.title}
-                className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
-              />
-              <div className="absolute top-3 left-3 px-3 py-1 bg-white/95 border border-[#E6E5E2] text-[#111111] text-[10px] font-mono-luxury tracking-wider uppercase">
-                {currentPillar.badge}
-              </div>
-            </div>
+        <div className="lg:col-span-6 space-y-8">
+          <div className="space-y-4">
+            <span className="font-mono-luxury text-[10px] tracking-[0.28em] uppercase text-[#787873] block">
+              The House Philosophy
+            </span>
+            <h2 className="font-serif-luxury italic font-light text-3xl sm:text-4xl text-[#111111] leading-snug">
+              Quiet Luxury, Gravitational Weight.
+            </h2>
+            <p className="font-serif-luxury text-base text-[#4A4A48] leading-relaxed">
+              ODD ON≡ does not publish seasonal catalogs of hundreds of garments. We engineer singular objects—cut strictly from double-faced cashmere, raw silk, and vintage loopwheel cotton—produced in single-digit runs for patrons who value tactile permanence over noise.
+            </p>
+          </div>
 
-            <div className="lg:col-span-7 space-y-6">
-              <div className="space-y-1.5">
-                <span className="text-[10px] font-mono-luxury tracking-[0.26em] uppercase text-[#787873] block">
-                  {currentPillar.tag}
-                </span>
-                <h2 className="text-3xl sm:text-4xl text-[#111111] leading-tight">
-                  <span className="font-display-luxury font-normal uppercase tracking-[0.05em]">
-                    Odd Ones{' '}
+          {/* Provenance Ledger */}
+          <div className="divide-y divide-[#E6E5E2] border-t border-b border-[#E6E5E2]">
+            {origins.map((item) => (
+              <div key={item.region} className="py-4 space-y-1">
+                <div className="flex items-baseline justify-between gap-4">
+                  <span className="font-mono-luxury text-[10.5px] uppercase tracking-[0.18em] text-[#111111] font-medium">
+                    {item.craft}
                   </span>
-                  <span className="font-serif-luxury italic font-light text-[#5A5A56]">
-                    {currentPillar.title.replace('Odd Ones ', '')}
+                  <span className="font-mono-luxury text-[10px] text-[#787873]">
+                    {item.region}
                   </span>
-                </h2>
-                <p className="font-serif-luxury text-base text-[#666662] italic">
-                  {currentPillar.subtitle}
+                </div>
+                <p className="font-serif-luxury text-sm italic text-[#666662]">
+                  {item.detail}
                 </p>
               </div>
-
-              <p className="font-serif-luxury text-sm text-[#4A4A48] leading-relaxed">
-                {currentPillar.description}
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                {currentPillar.metrics.map((m) => (
-                  <div key={m.label} className="p-3.5 bg-white border border-[#E6E5E2]">
-                    <div className="text-[9.5px] font-mono-luxury text-[#787873] uppercase tracking-wider mb-1">
-                      {m.label}
-                    </div>
-                    <div className="text-xs font-mono-luxury text-[#111111] font-medium">
-                      {m.val}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="pt-2">
-                <button
-                  onClick={() => {
-                    tactileAudio.playClick();
-                    onExploreCollection?.(currentPillar.filterCategory);
-                  }}
-                  className="px-6 py-3 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-xs uppercase tracking-[0.2em] transition-colors inline-flex items-center gap-2"
-                >
-                  <span>Explore {currentPillar.title}</span>
-                  <ArrowRight size={13} />
-                </button>
-              </div>
-            </div>
+            ))}
           </div>
+
+          <button
+            onClick={() => {
+              tactileAudio.playClick();
+              onExploreCollection?.('specials');
+            }}
+            className="px-7 py-3.5 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-[11px] uppercase tracking-[0.2em] transition-colors inline-flex items-center gap-2.5"
+          >
+            <span>View Specials</span>
+            <ArrowRight size={13} />
+          </button>
         </div>
       </div>
 
-      {/* 3 Principles */}
-      <div className="space-y-8">
-        <div className="text-center space-y-1.5">
-          <span className="text-[10px] font-mono-luxury uppercase tracking-[0.28em] text-[#787873] block">
-            The Three Tenets
+      {/* The Three Tenets */}
+      <div className="space-y-8 pt-6 border-t border-[#E6E5E2]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span className="text-[10px] font-mono-luxury uppercase tracking-[0.28em] text-[#787873] block mb-1">
+              The Three Tenets
+            </span>
+            <h3 className="font-serif-luxury italic font-light text-3xl text-[#111111]">
+              Discipline of the Hand
+            </h3>
+          </div>
+          <span className="font-mono-luxury text-[10px] uppercase tracking-widest text-[#787873]">
+            0% Synthetics · 100% Natural Origin
           </span>
-          <h3 className="font-display-luxury text-2xl sm:text-3xl text-[#111111]">
-            Discipline of the Hand
-          </h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -234,7 +182,11 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className={`font-mono-luxury text-base font-semibold ${isActive ? 'text-[#111111]' : 'text-[#8A8A85]'}`}>
+                  <span
+                    className={`font-mono-luxury text-base font-semibold ${
+                      isActive ? 'text-[#111111]' : 'text-[#8A8A85]'
+                    }`}
+                  >
                     {pr.num}
                   </span>
                   <Icon size={16} className={isActive ? 'text-[#111111]' : 'text-[#8A8A85]'} />
@@ -257,17 +209,71 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
         </div>
       </div>
 
+      {/* Editorial Questionnaire: Why Odd Ones? */}
+      <div className="space-y-8 pt-6 border-t border-[#E6E5E2]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span className="text-[10px] font-mono-luxury uppercase tracking-[0.28em] text-[#787873] block mb-1">
+              The House Questionnaire
+            </span>
+            <h3 className="font-serif-luxury italic font-light text-3xl text-[#111111]">
+              Why Odd Ones?
+            </h3>
+          </div>
+          <span className="font-mono-luxury text-[10px] uppercase tracking-widest text-[#787873]">
+            {questionnaire.length} Inquiries
+          </span>
+        </div>
+
+        <div className="divide-y divide-[#E6E5E2] border-t border-b border-[#E6E5E2]">
+          {questionnaire.map((item, idx) => {
+            const isOpen = openQuestion === idx;
+            return (
+              <div
+                key={item.num}
+                onClick={() => {
+                  tactileAudio.playClick();
+                  setOpenQuestion(isOpen ? null : idx);
+                }}
+                className="py-5 cursor-pointer group"
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-baseline gap-4 sm:gap-6">
+                    <span className="font-mono-luxury text-[11px] text-[#8A8A85] shrink-0">
+                      {item.num}
+                    </span>
+                    <h4 className="font-serif-luxury text-lg sm:text-xl text-[#111111] group-hover:opacity-75 transition-opacity">
+                      {item.q}
+                    </h4>
+                  </div>
+
+                  <span className="text-[#111111] shrink-0">
+                    {isOpen ? <Minus size={15} /> : <Plus size={15} />}
+                  </span>
+                </div>
+
+                {isOpen && (
+                  <p className="pl-8 sm:pl-11 pr-8 pt-3 font-serif-luxury text-base italic text-[#4A4A48] leading-relaxed max-w-3xl animate-fadeIn">
+                    {item.a}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Private Residence Escort */}
       <div className="p-8 sm:p-10 bg-[#F7F7F5] border border-[#E6E5E2] flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="space-y-1.5 text-center md:text-left">
           <span className="text-[10px] font-mono-luxury tracking-[0.24em] uppercase text-[#787873] block">
-            Private Residence Escort &amp; Traveling Tailor
+            Zero Public Retail Stores
           </span>
           <h4 className="font-display-luxury text-xl sm:text-2xl text-[#111111]">
-            Confidential In-Residence Fittings
+            Private Residence Fittings
           </h4>
           <p className="font-serif-luxury text-sm text-[#666662] max-w-xl">
-            We operate zero public retail stores. Every fitting is private, one-on-one, and conducted at your residence or chartered suite.
+            Every fitting is private, one-on-one, and conducted at your residence or chartered suite by our travelling master tailor.
           </p>
         </div>
 
@@ -278,7 +284,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge }) {
           }}
           className="px-6 py-3 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-xs uppercase tracking-[0.2em] transition-colors shrink-0"
         >
-          Inquire Private Escort
+          Inquire Private Fitting
         </button>
       </div>
     </div>

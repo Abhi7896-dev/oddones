@@ -26,14 +26,14 @@ export default function CartDrawer({
 }) {
   const [step, setStep] = useState('ledger'); // 'ledger' | 'coordinates' | 'settlement' | 'sealed'
   const [includeCedarChest, setIncludeCedarChest] = useState(true);
-  const [engraveName, setEngraveName] = useState('Alexander V. Vane');
+  const [engraveName, setEngraveName] = useState('Vikramaditya R. Rao');
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [promoError, setPromoError] = useState('');
 
   const [shippingForm, setShippingForm] = useState({
-    name: 'Alexander V. Vane',
-    email: 'patron@oddone.luxury',
+    name: 'Vikramaditya R. Rao',
+    email: 'patron@oddone.in',
     phone: '+91 98200 12345',
     address: 'Penthouse 42, Altamount Road',
     city: 'Mumbai',

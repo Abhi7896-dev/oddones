@@ -96,11 +96,11 @@ export default function ProductDetailModal({
     tactileAudio.playClick();
     const w = parseFloat(calcWeight) || 75;
     if (w < 70) {
-      setFitRecommendation('Recommended: Taille I (38-40) for a sharp architectural drape.');
+      setFitRecommendation('Recommended: Size I (38-40) for a sharp architectural drape.');
     } else if (w <= 85) {
-      setFitRecommendation('Recommended: Taille II (42-44) for our signature atelier silhouette.');
+      setFitRecommendation('Recommended: Size II (42-44) for our signature silhouette.');
     } else {
-      setFitRecommendation('Recommended: Taille III (46-48) or Bespoke Fitting with our travelling tailor.');
+      setFitRecommendation('Recommended: Size III (46-48) or Bespoke Fitting with our travelling tailor.');
     }
   };
 
@@ -109,10 +109,10 @@ export default function ProductDetailModal({
     .filter((p) => p && p.category === product.category);
 
   const sizeGuideTable = [
-    { size: 'Taille I', chestIn: '38-40"', chestCm: '96-102 cm', shoulderIn: '18.0"', shoulderCm: '45.7 cm', lengthIn: '31.5"', lengthCm: '80 cm' },
-    { size: 'Taille II', chestIn: '42-44"', chestCm: '106-112 cm', shoulderIn: '19.0"', shoulderCm: '48.2 cm', lengthIn: '32.5"', lengthCm: '82.5 cm' },
-    { size: 'Taille III', chestIn: '46-48"', chestCm: '116-122 cm', shoulderIn: '20.0"', shoulderCm: '50.8 cm', lengthIn: '33.5"', lengthCm: '85 cm' },
-    { size: 'Bespoke', chestIn: 'Custom', chestCm: 'Custom', shoulderIn: 'Custom', shoulderCm: 'Custom', lengthIn: 'Custom', lengthCm: 'Custom' },
+    { size: 'Size I', chestIn: '38-40"', chestCm: '96-102 cm', chestMm: '965-1016 mm', chestIntl: 'S · 38-40', shoulderIn: '18.0"', shoulderCm: '45.7 cm', shoulderMm: '457 mm', shoulderIntl: '46 IT/EU', lengthIn: '31.5"', lengthCm: '80 cm', lengthMm: '800 mm', lengthIntl: 'Regular' },
+    { size: 'Size II', chestIn: '42-44"', chestCm: '106-112 cm', chestMm: '1067-1118 mm', chestIntl: 'M/L · 42-44', shoulderIn: '19.0"', shoulderCm: '48.2 cm', shoulderMm: '483 mm', shoulderIntl: '50 IT/EU', lengthIn: '32.5"', lengthCm: '82.5 cm', lengthMm: '826 mm', lengthIntl: 'Relaxed' },
+    { size: 'Size III', chestIn: '46-48"', chestCm: '116-122 cm', chestMm: '1168-1219 mm', chestIntl: 'XL · 46-48', shoulderIn: '20.0"', shoulderCm: '50.8 cm', shoulderMm: '508 mm', shoulderIntl: '54 IT/EU', lengthIn: '33.5"', lengthCm: '85 cm', lengthMm: '851 mm', lengthIntl: 'Long' },
+    { size: 'Bespoke', chestIn: 'Custom', chestCm: 'Custom', chestMm: 'Custom', chestIntl: 'Custom', shoulderIn: 'Custom', shoulderCm: 'Custom', shoulderMm: 'Custom', shoulderIntl: 'Custom', lengthIn: 'Custom', lengthCm: 'Custom', lengthMm: 'Custom', lengthIntl: 'Tailored' },
   ];
 
   const handleImageMouseMove = (idx, e) => {
@@ -207,7 +207,7 @@ export default function ProductDetailModal({
                   <img
                     src={img}
                     alt={`${product.name} — ${plateLabels[idx] || 'Plate'}`}
-                    className="w-full h-full object-cover object-center transition-transform duration-300 ease-out"
+                    className="w-full h-full object-contain transition-transform duration-300 ease-out"
                     style={{
                       transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
                       transform: isZoomed ? 'scale(1.85)' : 'scale(1)',
@@ -493,18 +493,24 @@ export default function ProductDetailModal({
                         Cut Matrix
                       </span>
                       <div className="flex gap-1 font-mono-luxury text-[9px]">
-                        <button
-                          onClick={() => setSizeUnit('in')}
-                          className={`px-2 py-0.5 border ${sizeUnit === 'in' ? 'border-[#111111] bg-[#111111] text-white' : 'border-[#D4D3CE] text-[#666662]'}`}
-                        >
-                          IN
-                        </button>
-                        <button
-                          onClick={() => setSizeUnit('cm')}
-                          className={`px-2 py-0.5 border ${sizeUnit === 'cm' ? 'border-[#111111] bg-[#111111] text-white' : 'border-[#D4D3CE] text-[#666662]'}`}
-                        >
-                          CM
-                        </button>
+                        {[
+                          { id: 'in', label: 'IN' },
+                          { id: 'cm', label: 'CM' },
+                          { id: 'mm', label: 'MM' },
+                          { id: 'intl', label: 'INTL' },
+                        ].map((u) => (
+                          <button
+                            key={u.id}
+                            onClick={() => setSizeUnit(u.id)}
+                            className={`px-2 py-0.5 border ${
+                              sizeUnit === u.id
+                                ? 'border-[#111111] bg-[#111111] text-white'
+                                : 'border-[#D4D3CE] text-[#666662]'
+                            }`}
+                          >
+                            {u.label}
+                          </button>
+                        ))}
                       </div>
                     </div>
 
@@ -521,9 +527,33 @@ export default function ProductDetailModal({
                         {sizeGuideTable.map((row) => (
                           <tr key={row.size}>
                             <td className="py-2 text-[#111111] font-medium">{row.size}</td>
-                            <td className="py-2">{sizeUnit === 'in' ? row.chestIn : row.chestCm}</td>
-                            <td className="py-2">{sizeUnit === 'in' ? row.shoulderIn : row.shoulderCm}</td>
-                            <td className="py-2">{sizeUnit === 'in' ? row.lengthIn : row.lengthCm}</td>
+                            <td className="py-2">
+                              {sizeUnit === 'in'
+                                ? row.chestIn
+                                : sizeUnit === 'cm'
+                                ? row.chestCm
+                                : sizeUnit === 'mm'
+                                ? row.chestMm
+                                : row.chestIntl}
+                            </td>
+                            <td className="py-2">
+                              {sizeUnit === 'in'
+                                ? row.shoulderIn
+                                : sizeUnit === 'cm'
+                                ? row.shoulderCm
+                                : sizeUnit === 'mm'
+                                ? row.shoulderMm
+                                : row.shoulderIntl}
+                            </td>
+                            <td className="py-2">
+                              {sizeUnit === 'in'
+                                ? row.lengthIn
+                                : sizeUnit === 'cm'
+                                ? row.lengthCm
+                                : sizeUnit === 'mm'
+                                ? row.lengthMm
+                                : row.lengthIntl}
+                            </td>
                           </tr>
                         ))}
                       </tbody>

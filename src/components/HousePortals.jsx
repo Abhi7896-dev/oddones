@@ -11,18 +11,16 @@ export default function HousePortals({ onEnterLine }) {
       index: '01',
       title: 'Odd Ones Specials',
       discipline: 'Architectural Hooded Sculptures',
-      note: 'Double-faced Biella cashmere, raw Habotai silk linings, and dead-silent weight.',
-      image:
-        'https://images.unsplash.com/photo-1570570134010-818fa41ebfeb?auto=format&fit=crop&w=1400&q=95',
+      note: 'Double-faced Kashmiri pashmina, raw Varanasi silk linings, and dead-silent weight.',
+      image: '/odd-specials.jpeg',
     },
     {
       id: 'originals',
       index: '02',
       title: 'Odd Ones Originals',
       discipline: 'T-Shirts · Shirts · Hoodies',
-      note: 'Tubular Giza cotton, unwashed Como silk, and 1940s Wakayama loopwheel looms.',
-      image:
-        'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=1400&q=95',
+      note: 'Organic Suvin cotton from Coimbatore, unwashed Chanderi silk, and heavy loop-knit.',
+      image: '/odd-originals.jpeg',
     },
   ];
 
@@ -50,7 +48,7 @@ export default function HousePortals({ onEnterLine }) {
               <img
                 src={pillar.image}
                 alt={pillar.title}
-                className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+                className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-[1.03]"
                 loading="lazy"
               />
             </div>

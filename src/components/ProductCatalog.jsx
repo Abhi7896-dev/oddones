@@ -75,22 +75,22 @@ export default function ProductCatalog({
             ? 'Specials'
             : activeCategory === 'originals'
             ? 'Originals'
-            : 'Atelier Commissions'
+            : 'House Commissions'
         }
         note={
           activeCategory === 'specials'
-            ? 'Double-faced Biella cashmere and raw Habotai silk hoods, cut in single-digit runs.'
+            ? 'Double-faced Kashmiri pashmina and raw Varanasi silk hoods, cut in single-digit runs.'
             : activeCategory === 'originals'
-            ? 'Tubular Giza cotton, unwashed Como silk, and 1940s Wakayama loopwheel essentials.'
+            ? 'Organic Suvin cotton, unwashed Chanderi silk, and heavyweight loop-knit essentials.'
             : 'Architectural garments engineered for gravitational drape.'
         }
       />
 
       {/* ── Clean Filter & Controls Toolbar ── */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        {/* Left: Category Silhouette Tabs (Originals) or Piece Count (Specials) */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        {/* Left: Auto-Filling Category Silhouette Tabs (Originals) or Piece Count (Specials) */}
         {activeCategory === 'originals' ? (
-          <div className="flex items-center gap-6 overflow-x-auto pb-1">
+          <div className="flex-1 min-w-0 flex flex-wrap sm:flex-nowrap items-stretch border border-[#E6E5E2] bg-white divide-y sm:divide-y-0 sm:divide-x divide-[#E6E5E2]">
             {SUBCATEGORIES.originals.map((sub) => {
               const isSub = selectedSubcategory === sub.id;
               return (
@@ -100,18 +100,13 @@ export default function ProductCatalog({
                     tactileAudio.playClick();
                     setSelectedSubcategory(sub.id);
                   }}
-                  className={`relative py-1.5 font-mono-luxury text-[10.5px] tracking-[0.2em] uppercase whitespace-nowrap transition-colors ${
+                  className={`flex-1 min-w-[110px] py-2.5 px-3 text-center font-mono-luxury text-[10.5px] tracking-[0.18em] uppercase whitespace-nowrap transition-colors ${
                     isSub
-                      ? 'text-[#111111] font-semibold'
-                      : 'text-[#787873] hover:text-[#111111]'
+                      ? 'bg-[#111111] text-white font-medium'
+                      : 'bg-white text-[#666662] hover:bg-[#F7F7F5] hover:text-[#111111]'
                   }`}
                 >
-                  <span>{sub.name}</span>
-                  <span
-                    className={`absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#111111] transition-transform duration-200 origin-left ${
-                      isSub ? 'scale-x-100' : 'scale-x-0'
-                    }`}
-                  />
+                  {sub.name}
                 </button>
               );
             })}
@@ -123,7 +118,7 @@ export default function ProductCatalog({
         )}
 
         {/* Right: Sort & Grid Density */}
-        <div className="flex items-center gap-4 ml-auto">
+        <div className="flex items-center gap-4 shrink-0 md:ml-2">
           <select
             value={sortBy}
             onChange={(e) => {
@@ -198,14 +193,14 @@ export default function ProductCatalog({
                   <img
                     src={product.primaryImage}
                     alt={product.name}
-                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    className="w-full h-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     loading="lazy"
                   />
-                  {product.secondaryImage && (
+                  {product.secondaryImage && product.secondaryImage !== product.primaryImage && (
                     <img
                       src={product.secondaryImage}
                       alt=""
-                      className="absolute inset-0 w-full h-full object-cover object-center opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                      className="absolute inset-0 w-full h-full object-contain opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                       loading="lazy"
                     />
                   )}

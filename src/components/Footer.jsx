@@ -9,6 +9,7 @@ export default function Footer({
   onOpenConcierge,
   onNavigateCategory,
   onNavigateView,
+  onReplayIntro,
 }) {
   const [dispatchEmail, setDispatchEmail] = useState('');
   const [dispatchSaved, setDispatchSaved] = useState(false);
@@ -46,7 +47,7 @@ export default function Footer({
           {dispatchSaved ? (
             <div className="px-5 py-3 bg-[#F7F7F5] border border-[#D4D3CE] text-[#111111] text-xs font-mono-luxury flex items-center gap-2">
               <Check size={14} className="text-[#111111]" />
-              <span>Coordinates registered with the Atelier Dispatch.</span>
+              <span>Coordinates registered with the House Dispatch.</span>
             </div>
           ) : (
             <form onSubmit={handleDispatchSubmit} className="w-full md:w-auto flex flex-col sm:flex-row gap-2">
@@ -74,12 +75,12 @@ export default function Footer({
           <div className="md:col-span-2 space-y-4">
             <BrandLogo size="lg" variant="horizontal" subtitle="For the Odd Ones" tone="dark" textColor="text-[#111111]" />
             <p className="font-serif-luxury text-sm text-[#4A4A48] leading-relaxed max-w-sm">
-              Crafted not for mass consumption, but for sensory weight and timeless drape.
-              Pure double-faced Biella cashmere, Kyoto unwashed raw Habotai silk, and wild Andean vicuña underfleece.
+              Crafted in India not for mass consumption, but for sensory weight and timeless drape.
+              Pure double-faced Kashmiri pashmina, Varanasi raw silk, and extra-long staple Suvin cotton.
             </p>
             <div className="text-[11px] text-[#4A4A48] flex items-center gap-2">
               <ShieldCheck size={14} className="text-[#111111]" />
-              <span>Certified Traceable Italian &amp; Japanese Looms</span>
+              <span>Certified Traceable Indian Handlooms</span>
             </div>
           </div>
 
@@ -127,7 +128,7 @@ export default function Footer({
                   onClick={() => onNavigateView('maison')}
                   className="hover:text-[#111111] transition-colors"
                 >
-                  The Maison &amp; Lineage
+                  About &amp; Lineage
                 </button>
               </li>
               <li>
@@ -209,16 +210,40 @@ export default function Footer({
         {/* Bottom Strip */}
         <div className="pt-8 border-t border-[#E6E5E2] flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] text-[#787873]">
           <div>
-            ODD ON≡ © MMXXVI · STRICT SINGLE-ALLOCATION COUTURE · ALL RIGHTS RESERVED
+            ODD ON≡ © MMXXVI · INDIA · ALL RIGHTS RESERVED
           </div>
 
-          <button
-            onClick={scrollToTop}
-            className="text-[#111111] hover:opacity-70 flex items-center gap-1.5 transition-opacity uppercase tracking-widest"
-          >
-            <span>Return to Top</span>
-            <ArrowUp size={12} />
-          </button>
+          <div className="flex items-center gap-6">
+            {onReplayIntro && (
+              <button
+                onClick={() => {
+                  tactileAudio.playClick();
+                  onReplayIntro();
+                }}
+                className="hover:text-[#111111] transition-colors uppercase tracking-widest"
+              >
+                Replay Promo
+              </button>
+            )}
+
+            <button
+              onClick={() => {
+                tactileAudio.playClick();
+                onNavigateView('privacy');
+              }}
+              className="hover:text-[#111111] transition-colors uppercase tracking-widest"
+            >
+              Privacy Policy
+            </button>
+
+            <button
+              onClick={scrollToTop}
+              className="text-[#111111] hover:opacity-70 flex items-center gap-1.5 transition-opacity uppercase tracking-widest"
+            >
+              <span>Return to Top</span>
+              <ArrowUp size={12} />
+            </button>
+          </div>
         </div>
       </div>
     </footer>

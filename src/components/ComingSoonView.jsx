@@ -11,9 +11,9 @@ export default function ComingSoonView({ onOpenConcierge }) {
       id: 'cycle-v-01',
       code: 'CYCLE V · 01',
       line: 'Odd Ones Specials',
-      title: 'The Vicuña Monolith Coat',
+      title: 'The Pashmina Monolith Coat',
       window: 'Autumn / Winter 2026',
-      material: '100% Unbleached Andean Vicuña · Double-Faced',
+      material: '100% Unbleached Kashmiri Pashmina · Double-Faced',
       allocation: '3 Pieces Worldwide',
       image:
         'https://images.unsplash.com/photo-1520975954732-35dd22299614?auto=format&fit=crop&w=1200&q=95',
@@ -22,9 +22,9 @@ export default function ComingSoonView({ onOpenConcierge }) {
       id: 'cycle-v-02',
       code: 'CYCLE V · 02',
       line: 'Odd Ones Originals',
-      title: 'Kyoto Raw Silk Overshirt',
+      title: 'Varanasi Raw Silk Overshirt',
       window: 'Autumn / Winter 2026',
-      material: 'Unwashed 32-Momme Habotai Mulberry Silk',
+      material: 'Unwashed Hand-Loomed Mulberry Silk',
       allocation: '8 Pieces Worldwide',
       image:
         'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=1200&q=95',
@@ -35,7 +35,7 @@ export default function ComingSoonView({ onOpenConcierge }) {
       line: 'Odd Ones Specials',
       title: 'The Sculpted Cashmere Cape',
       window: 'Winter 2026',
-      material: 'Biella Brushed Cashmere · Horn Hardware',
+      material: 'Pampore Brushed Cashmere · Horn Hardware',
       allocation: '5 Pieces Worldwide',
       image:
         'https://images.unsplash.com/photo-1570570134010-818fa41ebfeb?auto=format&fit=crop&w=1200&q=95',
@@ -52,10 +52,10 @@ export default function ComingSoonView({ onOpenConcierge }) {
   return (
     <section className="pt-32 pb-24 px-5 sm:px-10 max-w-7xl mx-auto w-full space-y-14 animate-fadeIn">
       <EditorialHeading
-        index="V"
+        index="the "
         kicker="ODD ON≡ · IN PRODUCTION"
         title="Coming Soon"
-        note="Upcoming single-batch loom cuttings currently resting on vintage shuttle looms in Biella and Kyoto."
+        note="Upcoming single-batch loom cuttings currently resting on handlooms in Kashmir, Varanasi, and Coimbatore."
       />
 
       {/* Upcoming Commissions Grid */}
@@ -103,11 +103,10 @@ export default function ComingSoonView({ onOpenConcierge }) {
               <div className="px-6 pb-6">
                 <button
                   onClick={() => handleToggleNotify(piece.id)}
-                  className={`w-full py-3 border font-mono-luxury text-[10px] tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2 ${
-                    isNotified
-                      ? 'bg-[#111111] border-[#111111] text-white'
-                      : 'bg-white border-[#D4D3CE] text-[#111111] hover:border-[#111111]'
-                  }`}
+                  className={`w-full py-3 border font-mono-luxury text-[10px] tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2 ${isNotified
+                    ? 'bg-[#111111] border-[#111111] text-white'
+                    : 'bg-white border-[#D4D3CE] text-[#111111] hover:border-[#111111]'
+                    }`}
                 >
                   {isNotified ? (
                     <>
@@ -137,7 +136,7 @@ export default function ComingSoonView({ onOpenConcierge }) {
             Request Pre-Release Cloth Swatches
           </h3>
           <p className="font-serif-luxury text-sm text-[#666662]">
-            Privé patrons may request physical fabric cuttings before the cycle opens.
+            Private circle members may request physical fabric cuttings before the cycle opens.
           </p>
         </div>
 

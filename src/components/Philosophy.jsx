@@ -8,7 +8,7 @@ export default function Philosophy() {
       code: '01',
       title: 'Zero Synthetic Fiber',
       spec: '100% Natural Origin',
-      detail: 'Biella cashmere, Como raw silk, and Giza cotton. Zero polyester or elastane.',
+      detail: 'Kashmiri pashmina, Varanasi raw silk, and Suvin cotton. Zero polyester or elastane.',
     },
     {
       code: '02',
@@ -19,14 +19,14 @@ export default function Philosophy() {
     {
       code: '03',
       title: 'Single-Digit Runs',
-      spec: 'Traceable Looms',
-      detail: 'Woven on slow vintage shuttle looms in Biella and Wakayama.',
+      spec: 'Traceable Handlooms',
+      detail: 'Woven on slow wooden pit-looms and heritage looms across Kashmir, Varanasi, and Coimbatore.',
     },
     {
       code: '04',
       title: 'Cedar Presentation',
-      spec: '48h Private Escort',
-      detail: 'Encased in archival muslin inside an engraved Spanish Cedar chest.',
+      spec: '48h Private Dispatch',
+      detail: 'Encased in archival muslin inside an engraved Himalayan Deodar cedar chest.',
     },
   ];
 

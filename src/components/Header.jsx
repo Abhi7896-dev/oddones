@@ -101,7 +101,7 @@ export default function Header({
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item)}
-                className={`group relative py-1.5 text-[11px] font-mono-luxury tracking-[0.2em] uppercase transition-colors duration-200 ${
+                className={`group relative py-1.5 text-[10.5px] font-crest-luxury tracking-[0.28em] uppercase transition-colors duration-200 ${
                   isActive
                     ? 'text-[#111111] font-semibold'
                     : 'text-[#787873] hover:text-[#111111]'
@@ -229,7 +229,7 @@ export default function Header({
             }`}
           >
             <Lock size={10} />
-            <span>{isVaultUnlocked ? 'Vault' : 'Privé'}</span>
+            <span>{isVaultUnlocked ? 'Vault' : 'Private'}</span>
           </button>
         </div>
       </div>
@@ -296,7 +296,7 @@ export default function Header({
               }}
               className="text-[11px] font-mono-luxury text-[#666662] uppercase tracking-widest"
             >
-              Privé Vault
+              Private Vault
             </button>
           </div>
         </div>

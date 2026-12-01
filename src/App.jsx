@@ -11,11 +11,15 @@ import Philosophy from './components/Philosophy';
 import Footer from './components/Footer';
 import MaisonView from './components/MaisonView';
 import ComingSoonView from './components/ComingSoonView';
+import PrivacyPolicyView from './components/PrivacyPolicyView';
+import PromoBurstIntro from './components/PromoBurstIntro';
 import OrderTrackingView from './components/OrderTrackingView';
 import PatronAccountView from './components/PatronAccountView';
 import BlackCardModal from './components/BlackCardModal';
 import PatronVault from './components/PatronVault';
 import ConciergeModal from './components/ConciergeModal';
+import BagConfirmationModal from './components/BagConfirmationModal';
+import OddyAssistant from './components/OddyAssistant';
 import DimensionalBackground from './components/DimensionalBackground';
 import OddOneCursor from './components/OddOneCursor';
 import HousePortals from './components/HousePortals';
@@ -28,6 +32,22 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState('all');
   const [currency, setCurrency] = useState('INR'); // 'INR' | 'USD' | 'EUR' | 'GBP'
   const [viewKey, setViewKey] = useState(0);
+  const [showIntro, setShowIntro] = useState(() => {
+    try {
+      return !sessionStorage.getItem('oddone_intro_seen');
+    } catch (e) {
+      return true;
+    }
+  });
+
+  const handleCompleteIntro = () => {
+    setShowIntro(false);
+    try {
+      sessionStorage.setItem('oddone_intro_seen', '1');
+    } catch (e) {
+      // ignore
+    }
+  };
 
   // Product Detail Modal state
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -44,7 +64,7 @@ export default function App() {
     return [
       {
         product: PRODUCTS[0], // The Monolith Cowl Hood
-        size: 'Taille II (Chest 44-46)',
+        size: 'Size II (Chest 44-46)',
         swatch: 'Smoked Basalt',
         quantity: 1,
         addedAt: Date.now(),
@@ -70,11 +90,12 @@ export default function App() {
 
   // Patron & Vault state
   const [isVaultUnlocked, setIsVaultUnlocked] = useState(false);
-  const [patronName, setPatronName] = useState('Alexander V. Vane');
+  const [patronName, setPatronName] = useState('Vikramaditya R. Rao');
   const [activeTier, setActiveTier] = useState('PRIVE');
   const [isCardModalOpen, setIsCardModalOpen] = useState(false);
   const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
   const [isConciergeModalOpen, setIsConciergeModalOpen] = useState(false);
+  const [bagAllocation, setBagAllocation] = useState(null);
 
   // Subtle mouse tracking for white-canvas kinetic background
   const [mousePos, setMousePos] = useState({ x: 600, y: 300 });
@@ -120,6 +141,7 @@ export default function App() {
         setIsCardModalOpen(false);
         setIsVaultModalOpen(false);
         setIsConciergeModalOpen(false);
+        setBagAllocation(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -151,6 +173,7 @@ export default function App() {
         },
       ];
     });
+    setBagAllocation({ product, size, swatch });
   };
 
   const handleUpdateQuantity = (index, newQty) => {
@@ -209,6 +232,9 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-white text-[#111111] overflow-x-hidden selection:bg-[#111111] selection:text-white">
+      {/* First-Visit 3D Cloud Burst Promo Intro */}
+      {showIntro && <PromoBurstIntro onComplete={handleCompleteIntro} />}
+
       {/* Custom ODD ON≡ Cursor & Scroll Progress Thread */}
       <OddOneCursor />
 
@@ -317,6 +343,18 @@ export default function App() {
             onOpenCardModal={() => setIsCardModalOpen(true)}
             onOpenVault={() => setIsVaultModalOpen(true)}
             onTrackOrder={() => navigateTo('tracking')}
+            wishlist={wishlist}
+            onToggleWishlist={handleToggleWishlist}
+            onSelectProduct={handleSelectProduct}
+            onAddToCart={handleAddToCart}
+            currency={currency}
+          />
+        )}
+        {/* VIEW 7: PRIVACY POLICY */}
+        {activeView === 'privacy' && (
+          <PrivacyPolicyView
+            onBack={() => navigateTo('home')}
+            onOpenConcierge={() => setIsConciergeModalOpen(true)}
           />
         )}
       </main>
@@ -328,6 +366,7 @@ export default function App() {
         onOpenConcierge={() => setIsConciergeModalOpen(true)}
         onNavigateCategory={handleCategoryNav}
         onNavigateView={(viewId) => navigateTo(viewId)}
+        onReplayIntro={() => setShowIntro(true)}
       />
 
       {/* ================= MODALS & SLIDE-OVERS ================= */}
@@ -410,6 +449,28 @@ export default function App() {
         isOpen={isConciergeModalOpen}
         onClose={() => setIsConciergeModalOpen(false)}
         patronName={patronName}
+      />
+
+      {/* ODD ON≡ Allocation Slip Dialogue on Add to Bag */}
+      <BagConfirmationModal
+        allocation={bagAllocation}
+        onClose={() => setBagAllocation(null)}
+        onOpenLedger={() => {
+          setIsProductModalOpen(false);
+          setIsWishlistOpen(false);
+          setIsCartOpen(true);
+        }}
+        currency={currency}
+        cartCount={totalCartCount}
+      />
+
+      {/* The Oddy — Bottom-Right Platform AI Assistant */}
+      <OddyAssistant
+        onNavigate={navigateTo}
+        onSelectProduct={handleSelectProduct}
+        onOpenCart={() => setIsCartOpen(true)}
+        onOpenConcierge={() => setIsConciergeModalOpen(true)}
+        currency={currency}
       />
     </div>
   );

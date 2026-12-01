@@ -15,8 +15,8 @@ export default function SearchModal({
     'Specials Hoodies',
     'Originals T-Shirts',
     'Raw Silk Shirt',
-    'Biella Cashmere',
-    'Wakayama Loopwheel',
+    'Kashmiri Pashmina',
+    'Suvin Cotton',
   ];
 
   const searchResults = useMemo(() => {
@@ -122,7 +122,7 @@ export default function SearchModal({
                 No pieces found matching "{query}".
               </p>
               <p className="text-xs font-mono-luxury text-[#787873]">
-                Try searching for "Cashmere", "Cowl", "Silk", or "Biella".
+                Try searching for "Pashmina", "Cowl", "Silk", or "Suvin".
               </p>
             </div>
           ) : (
