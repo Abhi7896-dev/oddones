@@ -1,187 +1,368 @@
 import React, { useState } from 'react';
 import {
   Search,
-  Package,
-  Plane,
-  ShieldCheck,
   CheckCircle2,
-  Clock,
-  Sparkles,
-  MapPin,
-  FileText,
-  UserCheck,
+  Circle,
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
+import EditorialHeading from './EditorialHeading';
+
+const SAMPLE_ORDERS = {
+  'OO-2026-8492': {
+    id: 'OO-2026-8492',
+    piece: 'The Monolith Cowl Hood · Taille II',
+    status: 'In Transit',
+    carrier: 'DHL Express · Waybill 8492 3104 77',
+    origin: 'Milan, IT',
+    destination: 'Mumbai, IN',
+    eta: 'Tue, 2 Dec 2026 · By 18:00',
+    activeCheckpoint: 2, // 0: MXP, 1: FRA, 2: BOM, 3: Residence
+    checkpoints: [
+      { code: 'MXP', city: 'Milan', date: '28 Nov' },
+      { code: 'FRA', city: 'Frankfurt', date: '29 Nov' },
+      { code: 'BOM', city: 'Mumbai', date: '1 Dec' },
+      { code: 'RES', city: 'Residence', date: '2 Dec' },
+    ],
+    steps: [
+      {
+        title: 'Arrived at Destination Customs',
+        location: 'Mumbai Chhatrapati Shivaji Hub, IN',
+        time: '1 Dec · 08:20 IST',
+        state: 'active',
+        note: 'Customs clearance in progress. Signature required upon delivery.',
+      },
+      {
+        title: 'Departed International Transit Hub',
+        location: 'Frankfurt am Main, DE',
+        time: '29 Nov · 22:15 CET',
+        state: 'done',
+        note: 'Loaded onto climate-controlled cargo flight.',
+      },
+      {
+        title: 'Collected by Courier',
+        location: 'Milan Malpensa Facility, IT',
+        time: '28 Nov · 14:40 CET',
+        state: 'done',
+        note: 'Handed over in sealed cedar presentation chest.',
+      },
+      {
+        title: 'Prepared & Inspected',
+        location: 'Odd One Atelier, Milan, IT',
+        time: '27 Nov · 11:10 CET',
+        state: 'done',
+        note: 'Final garment inspection and sizing verification completed.',
+      },
+    ],
+  },
+  'OO-2026-6124': {
+    id: 'OO-2026-6124',
+    piece: 'The Raw Silk Habotai Cowl · Taille II',
+    status: 'Delivered',
+    carrier: 'DHL Express · Waybill 6124 8821 09',
+    origin: 'Milan, IT',
+    destination: 'Mumbai, IN',
+    eta: 'Delivered · 18 Oct 2026',
+    activeCheckpoint: 3,
+    checkpoints: [
+      { code: 'MXP', city: 'Milan', date: '15 Oct' },
+      { code: 'FRA', city: 'Frankfurt', date: '16 Oct' },
+      { code: 'BOM', city: 'Mumbai', date: '17 Oct' },
+      { code: 'RES', city: 'Residence', date: '18 Oct' },
+    ],
+    steps: [
+      {
+        title: 'Delivered — Signed by Recipient',
+        location: 'Altamount Road, Mumbai, IN',
+        time: '18 Oct · 15:05 IST',
+        state: 'done',
+        note: 'Received and signed at residence.',
+      },
+      {
+        title: 'Out for Delivery',
+        location: 'Mumbai South Courier Depot, IN',
+        time: '18 Oct · 09:30 IST',
+        state: 'done',
+        note: 'Assigned to dedicated courier.',
+      },
+      {
+        title: 'Cleared Customs',
+        location: 'Mumbai Airport Hub, IN',
+        time: '17 Oct · 19:45 IST',
+        state: 'done',
+        note: 'Import duties settled.',
+      },
+      {
+        title: 'Dispatched from Atelier',
+        location: 'Milan, IT',
+        time: '15 Oct · 13:20 CET',
+        state: 'done',
+        note: 'Packed in archival muslin and Spanish cedar.',
+      },
+    ],
+  },
+};
 
 export default function OrderTrackingView({ onOpenConcierge }) {
-  const [orderQuery, setOrderQuery] = useState('OO-MMXXVI-8492-S');
-  const [activeTab, setActiveTab] = useState('tracking'); // 'tracking' | 'faq'
+  const [orderQuery, setOrderQuery] = useState('OO-2026-8492');
+  const [activeOrderId, setActiveOrderId] = useState('OO-2026-8492');
   const [expandedFaq, setExpandedFaq] = useState(null);
 
-  const trackingSteps = [
-    {
-      title: 'Loom Allocation & Hand-Cutting',
-      location: 'Lanificio di Biella, Piedmont, Italy',
-      time: '24 Nov 2026, 09:30 CET',
-      status: 'completed',
-      details: 'Fabric bolt inspected under polarized light. Zero surface flaws verified.',
-    },
-    {
-      title: 'Sartorial Architecture & Hand-Stitching',
-      location: 'Odd One Atelier Chambers, Milan',
-      time: '26 Nov 2026, 14:15 CET',
-      status: 'completed',
-      details: 'French seams sewn at 22 stitches per inch. Horn buttons attached with lily shank.',
-    },
-    {
-      title: 'Cedar Chest Encapsulation & Wax Sealing',
-      location: 'Vault Packing Facility, Geneva',
-      time: '28 Nov 2026, 11:00 CET',
-      status: 'completed',
-      details: 'Solid Spanish Cedar chest engraved with patron nameplate. Sealed with red sealing wax.',
-    },
-    {
-      title: 'Bonded Courier Flight Escort En Route',
-      location: 'Transit Flight OO-742 (Geneva to Mumbai)',
-      time: 'In Flight • Estimated Handover 48 Hours',
-      status: 'active',
-      details: 'Transported in pressurized, climate-controlled cabin (18°C, 45% relative humidity).',
-    },
-    {
-      title: 'White-Glove Residence Handover',
-      location: 'Patron Private Residence',
-      time: 'Scheduled: 1 Dec 2026',
-      status: 'pending',
-      details: 'Personal escort handover with complimentary tailor fitting upon unboxing.',
-    },
-  ];
+  const currentOrder =
+    SAMPLE_ORDERS[activeOrderId.trim().toUpperCase()] || SAMPLE_ORDERS['OO-2026-8492'];
+
+  const handleTrack = (e) => {
+    e?.preventDefault();
+    tactileAudio.playClick();
+    const key = orderQuery.trim().toUpperCase();
+    setActiveOrderId(SAMPLE_ORDERS[key] ? key : 'OO-2026-8492');
+  };
 
   const faqs = [
     {
-      q: 'How is the Spanish Cedar chest delivered and preserved?',
-      a: 'Each piece arrives inside a hand-built Spanish Cedar chest. The cedar naturally repels moths, absorbs excess moisture, and imparts a refined woody aroma. A personalized brass plaque bearing your name and allocation serial is affixed to the lid.',
+      q: 'Is a signature required upon delivery?',
+      a: 'Yes. All shipments are insured and require an adult signature at the delivery address.',
     },
     {
-      q: 'What if the garment requires minor waist or length adjustments?',
-      a: 'Every piece comes with complimentary travelling tailor alterations. Simply inform your private concierge liaison, and our travelling tailor will visit your residence or hotel room to make precise bespoke adjustments.',
+      q: 'Can I reschedule my delivery window?',
+      a: 'You can adjust the delivery date or address up to 12 hours before arrival through our concierge.',
     },
     {
-      q: 'How should raw mulberry silk and double-faced Biella cashmere be cleaned?',
-      a: 'We provide specialized virgin cedar hanger sets and organic garment bags. Because our natural fibers are naturally odor-resistant and breathable, dry cleaning should be done at most once per annum at an accredited luxury heritage cleaner.',
+      q: 'What if I need sleeve or length adjustments after delivery?',
+      a: 'Complimentary tailoring adjustments are included with every commission. Contact our concierge to arrange a fitting.',
     },
   ];
 
   return (
-    <div className="pt-32 pb-24 px-6 sm:px-12 max-w-6xl mx-auto space-y-16 animate-fadeIn">
-      {/* Title */}
-      <div className="space-y-4 max-w-2xl">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#ddd6cb]/30 bg-[#ddd6cb]/10 text-[#ddd6cb] text-[11px] font-mono-luxury tracking-[0.25em] uppercase">
-          <Plane size={12} />
-          <span>Client Services &amp; Escort</span>
+    <div className="pt-32 pb-24 px-5 sm:px-10 max-w-4xl mx-auto space-y-12 animate-fadeIn">
+      {/* Architectural Header */}
+      <EditorialHeading
+        index="IV"
+        kicker="DISPATCH & DELIVERY"
+        title="Order Tracking"
+        note="Enter your order reference to view live transit milestones and delivery estimates."
+      />
+
+      {/* Search Bar + Sample Switcher */}
+      <div className="space-y-3">
+        <form onSubmit={handleTrack} className="flex flex-col sm:flex-row gap-2.5">
+          <div className="relative flex-1">
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#787873]" />
+            <input
+              type="text"
+              value={orderQuery}
+              onChange={(e) => setOrderQuery(e.target.value)}
+              placeholder="Order ID (e.g. OO-2026-8492)"
+              className="w-full pl-10 pr-4 py-3 bg-[#F7F7F5] border border-[#D4D3CE] text-[#111111] font-mono-luxury text-xs tracking-wider uppercase focus:outline-none focus:border-[#111111]"
+            />
+          </div>
+          <button
+            type="submit"
+            className="px-7 py-3 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-xs uppercase tracking-[0.2em] transition-colors shrink-0"
+          >
+            Track
+          </button>
+        </form>
+
+        <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono-luxury text-[#787873]">
+          <span>Recent:</span>
+          {Object.keys(SAMPLE_ORDERS).map((id) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                tactileAudio.playClick();
+                setOrderQuery(id);
+                setActiveOrderId(id);
+              }}
+              className={`px-2.5 py-1 border transition-colors ${
+                currentOrder.id === id
+                  ? 'border-[#111111] bg-[#111111] text-white'
+                  : 'border-[#E6E5E2] bg-white text-[#4A4A48] hover:border-[#111111]'
+              }`}
+            >
+              {id} ({SAMPLE_ORDERS[id].status})
+            </button>
+          ))}
         </div>
-        <h1 className="font-display-luxury text-3xl sm:text-5xl text-[#f2ede4] font-light">
-          White-Glove Courier <br />
-          <span className="italic font-serif-luxury text-[#ddd6cb]">Flight Tracking</span>.
-        </h1>
-        <p className="font-serif-luxury text-sm sm:text-base text-[#b8afa0]">
-          Enter your serialized allocation order ID to track the real-time location and environmental conditions of your wardrobe chest.
-        </p>
       </div>
 
-      {/* Search Input Bar */}
-      <div className="p-4 sm:p-6 rounded-2xl bg-[#0b0b0d] border border-white/10 flex flex-col sm:flex-row items-center gap-3 shadow-xl">
-        <div className="relative flex-1 w-full">
-          <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#ddd6cb]" />
-          <input
-            type="text"
-            value={orderQuery}
-            onChange={(e) => setOrderQuery(e.target.value)}
-            placeholder="Enter Order ID (e.g. OO-MMXXVI-8492-S)..."
-            className="w-full pl-11 pr-4 py-3 rounded-xl bg-white/[0.03] border border-white/10 text-white font-mono-luxury text-xs tracking-widest uppercase focus:outline-none focus:border-[#ddd6cb]"
-          />
-        </div>
-        <button
-          onClick={() => {
-            tactileAudio.playClick();
-          }}
-          className="w-full sm:w-auto px-8 py-3 rounded-xl bg-[#ddd6cb] text-[#060607] font-mono-luxury text-xs font-bold uppercase tracking-wider hover:bg-[#ece6dc] transition-colors"
-        >
-          Track Dispatch
-        </button>
-      </div>
-
-      {/* Courier Escort Manifest Card */}
-      <div className="p-6 sm:p-8 rounded-2xl bg-[#0e0d0c] border border-[#ddd6cb]/30 grid grid-cols-1 md:grid-cols-4 gap-6 text-xs font-mono-luxury">
-        <div className="space-y-1">
-          <span className="text-[10px] text-[#8c867d] uppercase tracking-wider">Order Serial ID</span>
-          <div className="text-[#ddd6cb] font-bold text-sm">{orderQuery}</div>
-          <span className="text-[10px] text-emerald-400 flex items-center gap-1">
-            <ShieldCheck size={11} /> Bonded &amp; Insured
+      {/* Clean Shipment Summary */}
+      <div className="bg-[#F7F7F5] border border-[#E6E5E2] p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-5 border-b border-[#E6E5E2]">
+          <div>
+            <span className="font-mono-luxury text-[10px] uppercase tracking-[0.2em] text-[#787873] block">
+              {currentOrder.id}
+            </span>
+            <h2 className="font-display-luxury text-xl text-[#111111] mt-0.5">
+              {currentOrder.piece}
+            </h2>
+          </div>
+          <span
+            className={`font-mono-luxury text-[10.5px] uppercase tracking-[0.2em] font-medium ${
+              currentOrder.status === 'Delivered' ? 'text-emerald-700' : 'text-[#111111]'
+            }`}
+          >
+            {currentOrder.status}
           </span>
         </div>
 
-        <div className="space-y-1">
-          <span className="text-[10px] text-[#8c867d] uppercase tracking-wider">Courier Liaison</span>
-          <div className="text-white font-semibold">Officer Marcus Sterling</div>
-          <span className="text-[10px] text-white/40">Credential: CH-8849-V</span>
+        {/* Curved Route Path with Checkpoints */}
+        <div className="py-2">
+          <div className="relative w-full">
+            <svg
+              viewBox="0 0 600 96"
+              fill="none"
+              className="w-full h-20 sm:h-24 overflow-visible"
+              aria-label="Shipment route checkpoints"
+            >
+              {/* Full Subtle Dashed Arc */}
+              <path
+                d="M 48 68 Q 300 4 552 68"
+                stroke="#D4D3CE"
+                strokeWidth="1.5"
+                strokeDasharray="4 4"
+                fill="none"
+              />
+
+              {/* Active Completed Arc Segments */}
+              {currentOrder.activeCheckpoint >= 1 && (
+                <path
+                  d="M 48 68 Q 130 40 216 42"
+                  stroke="#111111"
+                  strokeWidth="1.5"
+                  fill="none"
+                />
+              )}
+              {currentOrder.activeCheckpoint >= 2 && (
+                <path
+                  d="M 216 42 Q 300 28 384 42"
+                  stroke="#111111"
+                  strokeWidth="1.5"
+                  fill="none"
+                />
+              )}
+              {currentOrder.activeCheckpoint >= 3 && (
+                <path
+                  d="M 384 42 Q 470 40 552 68"
+                  stroke="#111111"
+                  strokeWidth="1.5"
+                  fill="none"
+                />
+              )}
+
+              {/* Checkpoint Nodes */}
+              {[
+                { x: 48, y: 68 },
+                { x: 216, y: 42 },
+                { x: 384, y: 42 },
+                { x: 552, y: 68 },
+              ].map((pt, idx) => {
+                const isDone = idx < currentOrder.activeCheckpoint || currentOrder.status === 'Delivered';
+                const isCurrent = idx === currentOrder.activeCheckpoint && currentOrder.status !== 'Delivered';
+                return (
+                  <g key={idx}>
+                    {isCurrent && (
+                      <circle
+                        cx={pt.x}
+                        cy={pt.y}
+                        r="11"
+                        fill="rgba(17,17,17,0.08)"
+                      />
+                    )}
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={isCurrent ? '5.5' : '4.5'}
+                      fill={isDone || isCurrent ? '#111111' : '#FFFFFF'}
+                      stroke={isDone || isCurrent ? '#111111' : '#C4C3BE'}
+                      strokeWidth="1.5"
+                    />
+                  </g>
+                );
+              })}
+            </svg>
+
+            {/* Checkpoint Labels */}
+            <div className="grid grid-cols-4 gap-2 text-center pt-1">
+              {currentOrder.checkpoints.map((cp, idx) => {
+                const isReached = idx <= currentOrder.activeCheckpoint;
+                return (
+                  <div key={cp.code} className="space-y-0.5">
+                    <div
+                      className={`font-mono-luxury text-[10.5px] tracking-[0.18em] uppercase ${
+                        isReached ? 'text-[#111111] font-semibold' : 'text-[#8A8A85]'
+                      }`}
+                    >
+                      {cp.code}
+                    </div>
+                    <div className="font-serif-luxury text-xs text-[#4A4A48]">
+                      {cp.city}
+                    </div>
+                    <div className="font-mono-luxury text-[9.5px] text-[#787873]">
+                      {cp.date}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
-        <div className="space-y-1">
-          <span className="text-[10px] text-[#8c867d] uppercase tracking-wider">Vault Atmosphere</span>
-          <div className="text-white font-semibold">18.2°C • 44% Humidity</div>
-          <span className="text-[10px] text-[#8c867d]">Optimum Fiber State</span>
-        </div>
-
-        <div className="space-y-1">
-          <span className="text-[10px] text-[#8c867d] uppercase tracking-wider">Estimated Handover</span>
-          <div className="text-emerald-400 font-bold text-sm">Within 48 Hours</div>
-          <span className="text-[10px] text-white/40">Signature Required</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 font-mono-luxury text-xs">
+          <div>
+            <span className="text-[9.5px] uppercase tracking-wider text-[#787873] block mb-0.5">
+              Carrier
+            </span>
+            <span className="text-[#111111]">{currentOrder.carrier}</span>
+          </div>
+          <div>
+            <span className="text-[9.5px] uppercase tracking-wider text-[#787873] block mb-0.5">
+              Estimated Arrival
+            </span>
+            <span className="text-[#111111]">{currentOrder.eta}</span>
+          </div>
         </div>
       </div>
 
-      {/* Progress Timeline */}
-      <div className="space-y-8">
-        <h3 className="font-display-luxury text-xl sm:text-2xl text-[#f2ede4]">
-          Real-Time Transit Timeline
+      {/* Simple Vertical Timeline */}
+      <div className="space-y-5">
+        <h3 className="font-display-luxury text-xl text-[#111111]">
+          Shipment History
         </h3>
 
-        <div className="relative pl-6 sm:pl-8 space-y-8 before:absolute before:left-2 sm:before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-white/10">
-          {trackingSteps.map((step, idx) => {
-            const isCompleted = step.status === 'completed';
-            const isActive = step.status === 'active';
-
+        <div className="divide-y divide-[#E6E5E2] border-t border-b border-[#E6E5E2]">
+          {currentOrder.steps.map((step, idx) => {
+            const isActive = step.state === 'active';
+            const isDone = step.state === 'done';
             return (
-              <div key={idx} className="relative group">
-                {/* Node icon */}
-                <div
-                  className={`absolute -left-[27px] sm:-left-[31px] top-0 w-6 h-6 rounded-full flex items-center justify-center border transition-all ${
-                    isCompleted
-                      ? 'bg-[#ddd6cb] border-[#ddd6cb] text-[#060607] shadow-[0_0_12px_rgba(221,214,203,0.5)]'
-                      : isActive
-                      ? 'bg-black border-emerald-400 text-emerald-400 animate-pulse'
-                      : 'bg-black border-white/20 text-white/30'
-                  }`}
-                >
-                  {isCompleted ? (
-                    <CheckCircle2 size={13} />
+              <div key={idx} className="py-5 flex items-start gap-4">
+                <div className="pt-0.5 shrink-0">
+                  {isDone ? (
+                    <CheckCircle2 size={16} className="text-[#111111]" />
                   ) : isActive ? (
-                    <Plane size={12} />
+                    <Circle size={16} className="text-[#111111] fill-[#111111]/15" />
                   ) : (
-                    <Clock size={11} />
+                    <Circle size={16} className="text-[#D4D3CE]" />
                   )}
                 </div>
 
-                <div className="p-4 sm:p-5 rounded-xl bg-white/[0.02] border border-white/10 hover:border-white/20 transition-all space-y-1">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs font-mono-luxury gap-1">
-                    <span className="text-white font-semibold text-sm">{step.title}</span>
-                    <span className="text-[#8c867d]">{step.time}</span>
+                <div className="flex-1 min-w-0 space-y-1">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                    <span className="font-mono-luxury text-xs font-medium text-[#111111]">
+                      {step.title}
+                    </span>
+                    <span className="font-mono-luxury text-[10.5px] text-[#787873] shrink-0">
+                      {step.time}
+                    </span>
                   </div>
-                  <div className="text-[11px] font-mono-luxury text-[#ddd6cb] flex items-center gap-1">
-                    <MapPin size={11} /> {step.location}
+                  <div className="font-mono-luxury text-[10.5px] text-[#666662]">
+                    {step.location}
                   </div>
-                  <p className="text-xs font-serif-luxury text-[#9e9587] pt-1">{step.details}</p>
+                  <p className="font-serif-luxury text-sm text-[#4A4A48]">
+                    {step.note}
+                  </p>
                 </div>
               </div>
             );
@@ -189,25 +370,38 @@ export default function OrderTrackingView({ onOpenConcierge }) {
         </div>
       </div>
 
-      {/* FAQs */}
-      <div className="space-y-6 pt-8 border-t border-white/10">
-        <h3 className="font-display-luxury text-xl sm:text-2xl text-[#f2ede4]">
-          Patron Care &amp; Alteration Concierge
-        </h3>
+      {/* Minimal Care & Concierge */}
+      <div className="space-y-4 pt-2">
+        <div className="flex items-center justify-between">
+          <h3 className="font-display-luxury text-xl text-[#111111]">
+            Delivery Questions
+          </h3>
+          {onOpenConcierge && (
+            <button
+              onClick={() => {
+                tactileAudio.playClick();
+                onOpenConcierge();
+              }}
+              className="font-mono-luxury text-[10.5px] uppercase tracking-[0.18em] text-[#111111] underline underline-offset-4 hover:opacity-70"
+            >
+              Contact Concierge
+            </button>
+          )}
+        </div>
 
-        <div className="space-y-3">
+        <div className="divide-y divide-[#E6E5E2] border-t border-b border-[#E6E5E2]">
           {faqs.map((faq, idx) => (
             <div
               key={idx}
-              className="p-4 sm:p-5 rounded-xl bg-white/[0.02] border border-white/10 cursor-pointer"
+              className="py-4 cursor-pointer"
               onClick={() => setExpandedFaq(expandedFaq === idx ? null : idx)}
             >
-              <div className="flex items-center justify-between font-mono-luxury text-xs text-[#f2ede4]">
+              <div className="flex items-center justify-between font-mono-luxury text-xs text-[#111111]">
                 <span>{faq.q}</span>
-                {expandedFaq === idx ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                {expandedFaq === idx ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
               </div>
               {expandedFaq === idx && (
-                <p className="text-xs font-serif-luxury text-[#9e9587] leading-relaxed pt-3 animate-fadeIn">
+                <p className="text-sm font-serif-luxury text-[#4A4A48] leading-relaxed pt-2.5 animate-fadeIn">
                   {faq.a}
                 </p>
               )}

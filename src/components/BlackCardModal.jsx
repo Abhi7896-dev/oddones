@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { X, RotateCw, Shield, Sparkles, Check, Key, Lock, ArrowRight, UserCheck } from 'lucide-react';
+import { X, RotateCw, Check } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
 import { PATRON_TIERS } from '../data/garments';
 import BrandLogo from './BrandLogo';
@@ -11,7 +11,6 @@ export default function BlackCardModal({
   setPatronName,
   activeTier,
   setActiveTier,
-  isVaultUnlocked,
   setIsVaultUnlocked,
 }) {
   const [isFlipped, setIsFlipped] = useState(false);
@@ -46,99 +45,90 @@ export default function BlackCardModal({
   };
 
   const currentTierData = PATRON_TIERS[activeTier] || PATRON_TIERS.PRIVE;
-
-  const rotateX = mousePos.y * -18;
-  const rotateY = mousePos.x * 22;
+  const rotateX = mousePos.y * -16;
+  const rotateY = mousePos.x * 20;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-2xl transition-all duration-500 overflow-y-auto animate-fadeIn">
-      <div className="relative w-full max-w-2xl bg-gradient-to-b from-[#14120f]/95 via-[#0e0c0a]/95 to-[#060607]/95 backdrop-blur-2xl border border-white/[0.14] p-6 sm:p-10 shadow-[0_35px_100px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.12)] my-8">
-        {/* Top Specular Edge */}
-        <div className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-[#ddd6cb]/60 to-transparent" />
-
-        {/* Close Button */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/25 backdrop-blur-sm transition-all overflow-y-auto animate-fadeIn">
+      <div className="relative w-full max-w-2xl bg-white border border-[#E6E5E2] p-6 sm:p-10 shadow-[0_24px_60px_rgba(0,0,0,0.12)] my-8">
         <button
           onClick={() => {
             tactileAudio.playClick();
             onClose();
           }}
-          className="absolute top-6 right-6 p-2 border border-white/15 text-[#9e9587] hover:text-white hover:border-[#ddd6cb] transition-colors"
+          className="absolute top-6 right-6 p-2 text-[#666662] hover:text-[#111111] transition-colors"
         >
           <X size={16} />
         </button>
 
         {/* Modal Header */}
         <div className="text-center mb-8 space-y-1.5">
-          <span className="font-mono-luxury text-[10px] tracking-[0.32em] uppercase text-[#ddd6cb] block">
-            Personalized Patron Pass &amp; Ledger
+          <span className="font-mono-luxury text-[10px] tracking-[0.28em] uppercase text-[#787873] block">
+            Personalized Patron Pass
           </span>
-          <h3 className="font-display-luxury text-2xl sm:text-3xl font-light uppercase tracking-wider text-[#f2ede4]">
+          <h3 className="font-display-luxury text-2xl sm:text-3xl font-normal uppercase tracking-wider text-[#111111]">
             The Odd One Titanium Pass
           </h3>
-          <p className="font-serif-luxury text-sm italic text-[#9e9587] max-w-md mx-auto">
-            Cryptographic gateway to singular allocations, private fitting salons, and archival drops.
+          <p className="font-serif-luxury text-sm italic text-[#666662] max-w-md mx-auto">
+            Gateway to singular allocations, private fitting salons, and archival drops.
           </p>
         </div>
 
-        {/* 3D Interactive Card Canvas Container */}
+        {/* 3D Interactive Card Canvas */}
         <div
-          className="flex flex-col items-center justify-center py-4 perspective-1000 cursor-pointer select-none"
+          className="flex flex-col items-center justify-center py-2 cursor-pointer select-none"
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
           onClick={handleFlip}
         >
           <div
             ref={cardRef}
-            className="w-full max-w-md aspect-[1.586/1] rounded-2xl relative transition-transform duration-200 ease-out shadow-[0_25px_60px_rgba(0,0,0,0.95)] border border-[#4d402f]/60 overflow-hidden sheen-effect"
+            className="w-full max-w-md aspect-[1.586/1] rounded-2xl relative transition-transform duration-200 ease-out shadow-[0_20px_50px_rgba(0,0,0,0.22)] border border-[#2a2723] overflow-hidden"
             style={{
               transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY + (isFlipped ? 180 : 0)}deg)`,
               transformStyle: 'preserve-3d',
               background:
                 activeTier === 'SOVEREIGN'
-                  ? 'radial-gradient(circle at 50% 0%, #302414 0%, #15100a 60%, #0a0806 100%)'
-                  : 'radial-gradient(circle at 50% 0%, #26211a 0%, #15130f 60%, #0a0907 100%)',
+                  ? 'radial-gradient(circle at 50% 0%, #2a241c 0%, #14120f 65%, #0a0908 100%)'
+                  : 'radial-gradient(circle at 50% 0%, #22201d 0%, #141311 65%, #0b0b0a 100%)',
             }}
           >
             {/* Front of Card */}
             <div
-              className={`absolute inset-0 p-6 sm:p-8 flex flex-col justify-between backface-hidden ${
+              className={`absolute inset-0 p-6 sm:p-8 flex flex-col justify-between ${
                 isFlipped ? 'opacity-0 pointer-events-none' : 'opacity-100'
               }`}
             >
-              {/* Card Top: Microchip & Brand with Acoustic 3-line E */}
               <div className="flex items-start justify-between">
                 <div>
-                  <BrandLogo size="card" subtitle="For the Odd Ones" textColor="text-[#f2ede4]" />
-                  <span className="font-mono-luxury text-[8px] uppercase tracking-[0.4em] text-[#f2ede4] block mt-0.5">
+                  <BrandLogo size="card" subtitle="For the Odd Ones" tone="light" textColor="text-[#f2ede4]" />
+                  <span className="font-mono-luxury text-[8px] uppercase tracking-[0.38em] text-[#ddd6cb] block mt-0.5">
                     {currentTierData.name}
                   </span>
                 </div>
 
-                {/* EMV Microchip Representation in Brushed Gold */}
-                <div className="w-11 h-9 rounded bg-gradient-to-tr from-amber-200 via-[#ddd6cb] to-amber-600 border border-yellow-200/50 p-1 flex flex-col justify-between shadow-inner">
-                  <div className="w-full h-0.5 bg-black/25"></div>
-                  <div className="w-full h-0.5 bg-black/25"></div>
-                  <div className="w-full h-0.5 bg-black/25"></div>
+                <div className="w-11 h-8 rounded bg-gradient-to-tr from-amber-200 via-[#ddd6cb] to-amber-600 border border-yellow-200/40 p-1 flex flex-col justify-between">
+                  <div className="w-full h-0.5 bg-black/25" />
+                  <div className="w-full h-0.5 bg-black/25" />
+                  <div className="w-full h-0.5 bg-black/25" />
                 </div>
               </div>
 
-              {/* Card Middle: Serial Number & Hologram */}
               <div className="my-auto py-2">
                 <span className="font-mono-luxury text-sm sm:text-base tracking-[0.35em] text-[#f2ede4] font-medium block">
-                  № 0084 • 4912 • 8820
+                  № 0084 · 4912 · 8820
                 </span>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                   <span className="font-mono-luxury text-[9px] uppercase tracking-widest text-[#9e9382]">
                     STATUS: ALLOCATED ACTIVE
                   </span>
                 </div>
               </div>
 
-              {/* Card Bottom: Holder Name & Expiry */}
-              <div className="flex items-end justify-between border-t border-[#383025] pt-3">
+              <div className="flex items-end justify-between border-t border-white/10 pt-3">
                 <div>
-                  <span className="font-mono-luxury text-[7px] uppercase tracking-[0.3em] text-[#7d7364] block">
+                  <span className="font-mono-luxury text-[7px] uppercase tracking-[0.3em] text-[#8c867d] block">
                     CARDHOLDER / PATRON
                   </span>
                   <span className="font-serif-luxury text-sm sm:text-base text-[#f2ede4] tracking-widest uppercase font-medium">
@@ -146,7 +136,7 @@ export default function BlackCardModal({
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="font-mono-luxury text-[7px] uppercase tracking-[0.3em] text-[#7d7364] block">
+                  <span className="font-mono-luxury text-[7px] uppercase tracking-[0.3em] text-[#8c867d] block">
                     CYCLE LIMIT
                   </span>
                   <span className="font-mono-luxury text-[10px] text-[#f2ede4] tracking-widest font-semibold">
@@ -158,20 +148,18 @@ export default function BlackCardModal({
 
             {/* Back of Card */}
             <div
-              className={`absolute inset-0 p-6 sm:p-8 flex flex-col justify-between backface-hidden ${
+              className={`absolute inset-0 p-6 sm:p-8 flex flex-col justify-between ${
                 isFlipped ? 'opacity-100' : 'opacity-0 pointer-events-none'
               }`}
               style={{ transform: 'rotateY(180deg)' }}
             >
-              {/* Magnetic Stripe */}
-              <div className="w-full h-10 bg-[#060607] border-y border-[#362e24] -mx-6 sm:-mx-8 px-6 flex items-center">
-                <span className="font-mono-luxury text-[8px] text-[#6d6355] tracking-[0.4em] uppercase">
-                  CRYPTOGRAPHIC LOOM RECORD • ODD-ONE-HOODED
+              <div className="w-full h-10 bg-[#060607] border-y border-white/10 -mx-6 sm:-mx-8 px-6 flex items-center">
+                <span className="font-mono-luxury text-[8px] text-[#8c867d] tracking-[0.35em] uppercase">
+                  CRYPTOGRAPHIC LOOM RECORD · ODD-ONE-HOODED
                 </span>
               </div>
 
-              {/* Signature Strip */}
-              <div className="bg-[#f2ede4] rounded px-4 py-2 flex items-center justify-between text-[#060607] shadow-inner">
+              <div className="bg-[#f2ede4] rounded px-4 py-2 flex items-center justify-between text-[#060607]">
                 <span className="font-serif-luxury italic text-sm tracking-wide">
                   {patronName || 'Alexander Vane'}
                 </span>
@@ -180,42 +168,37 @@ export default function BlackCardModal({
                 </span>
               </div>
 
-              {/* Salon Hotlines */}
               <div className="text-[9px] font-mono-luxury text-[#9e9382] space-y-1">
-                <p>PRIVATE CONCIERGE: +39 02 8904 011 • MILAN SALON</p>
+                <p>PRIVATE CONCIERGE: +39 02 8904 011 · MILAN SALON</p>
                 <p>PATRON CIPHER: SHA-256-AUTHENTICATED-0084</p>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 mt-4 text-[11px] font-mono-luxury text-[#8a8070]">
+          <div className="flex items-center gap-2 mt-4 text-[11px] font-mono-luxury text-[#787873]">
             <RotateCw size={12} />
-            <span>Click card to inspect reverse side • Move cursor to tilt</span>
+            <span>Click card to flip · Move cursor to tilt</span>
           </div>
         </div>
 
         {/* Personalization & Tier Controls */}
-        <div className="mt-6 pt-6 border-t border-[#2d261e] space-y-6">
-          {/* Real-time Patron Name Input */}
+        <div className="mt-6 pt-6 border-t border-[#E6E5E2] space-y-5">
           <div>
-            <label className="block font-mono-luxury text-[10px] uppercase tracking-widest text-[#8a8070] mb-2">
-              Engrave Patron Identity On Card:
+            <label className="block font-mono-luxury text-[10px] uppercase tracking-widest text-[#787873] mb-2">
+              Engrave Patron Identity
             </label>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={patronName}
-                onChange={(e) => setPatronName(e.target.value)}
-                placeholder="Enter Your Name / Moniker"
-                className="w-full bg-[#14120f] border border-white/15 px-4 py-2.5 text-sm font-serif-luxury text-[#f2ede4] focus:outline-none focus:border-[#ddd6cb]"
-              />
-            </div>
+            <input
+              type="text"
+              value={patronName}
+              onChange={(e) => setPatronName(e.target.value)}
+              placeholder="Enter Your Name"
+              className="w-full bg-[#F7F7F5] border border-[#D4D3CE] px-4 py-2.5 text-sm font-serif-luxury text-[#111111] focus:outline-none focus:border-[#111111]"
+            />
           </div>
 
-          {/* Tier Switcher */}
           <div>
-            <label className="block font-mono-luxury text-[10px] uppercase tracking-widest text-[#8a8070] mb-2">
-              Select Membership Level:
+            <label className="block font-mono-luxury text-[10px] uppercase tracking-widest text-[#787873] mb-2">
+              Membership Level
             </label>
             <div className="grid grid-cols-3 gap-2">
               {Object.keys(PATRON_TIERS).map((key) => {
@@ -225,16 +208,16 @@ export default function BlackCardModal({
                   <button
                     key={key}
                     onClick={() => handleTierChange(key)}
-                    className={`p-3 rounded-xl border text-left transition-all ${
+                    className={`p-3 border text-left transition-colors ${
                       isSelected
-                        ? 'border-[#ddd6cb] bg-[#ddd6cb]/15 shadow-sm'
-                        : 'border-[#2d261e] bg-[#14120f]/60 hover:border-[#42392c]'
+                        ? 'border-[#111111] bg-[#111111] text-white'
+                        : 'border-[#E6E5E2] bg-[#F7F7F5] text-[#111111] hover:border-[#111111]/40'
                     }`}
                   >
-                    <span className="font-display-luxury text-xs text-[#f2ede4] block font-medium">
+                    <span className="font-display-luxury text-xs block font-medium">
                       {tier.name}
                     </span>
-                    <span className="font-mono-luxury text-[9px] text-[#f2ede4] block mt-0.5">
+                    <span className={`font-mono-luxury text-[9px] block mt-0.5 ${isSelected ? 'text-white/75' : 'text-[#787873]'}`}>
                       {tier.code}
                     </span>
                   </button>
@@ -243,15 +226,14 @@ export default function BlackCardModal({
             </div>
           </div>
 
-          {/* Tier Privileges Summary */}
-          <div className="bg-[#14120f]/80 border border-[#2b251e] rounded-xl p-4">
-            <span className="font-mono-luxury text-[10px] uppercase tracking-widest text-[#ddd6cb] block mb-2">
-              {currentTierData.name} Allocation Privileges:
+          <div className="bg-[#F7F7F5] border border-[#E6E5E2] p-4">
+            <span className="font-mono-luxury text-[10px] uppercase tracking-widest text-[#111111] block mb-2">
+              {currentTierData.name} Privileges
             </span>
             <ul className="space-y-1.5">
               {currentTierData.privileges.map((priv, i) => (
-                <li key={i} className="flex items-center gap-2 text-xs font-serif-luxury text-[#cac0af]">
-                  <Check size={12} className="text-[#ddd6cb] shrink-0" />
+                <li key={i} className="flex items-center gap-2 text-xs font-serif-luxury text-[#4A4A48]">
+                  <Check size={12} className="text-[#111111] shrink-0" />
                   <span>{priv}</span>
                 </li>
               ))}

@@ -6,12 +6,11 @@ import {
   Check,
   Ruler,
   Sparkles,
-  ArrowRight,
-  Calculator,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   ZoomIn,
-  ShieldCheck,
 } from 'lucide-react';
 import { PRODUCTS, CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
@@ -27,15 +26,12 @@ export default function ProductDetailModal({
   onToggleWishlist,
   onSelectProduct,
 }) {
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState('Standard');
   const [selectedSwatch, setSelectedSwatch] = useState('Standard');
-  const [chapter, setChapter] = useState('overview'); // 'overview' | 'craft' | 'fit'
   const [sizeUnit, setSizeUnit] = useState('in');
   const [addedSuccess, setAddedSuccess] = useState(false);
-
-  // Interactive Weave Loupe
-  const [isZoomed, setIsZoomed] = useState(false);
+  const [openSection, setOpenSection] = useState('craft'); // 'craft' | 'fit' | null
+  const [zoomedIdx, setZoomedIdx] = useState(null);
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
 
   const [calcHeight, setCalcHeight] = useState('180');
@@ -44,29 +40,13 @@ export default function ProductDetailModal({
 
   useEffect(() => {
     if (!product) return;
-    setActiveImageIndex(0);
     setSelectedSize(product.sizes?.[0]?.size || 'Standard');
     setSelectedSwatch(product.swatches?.[0]?.name || 'Standard');
     setAddedSuccess(false);
     setFitRecommendation('');
-    setChapter('overview');
-    setIsZoomed(false);
+    setOpenSection('craft');
+    setZoomedIdx(null);
   }, [product]);
-
-  // Keyboard plate navigation
-  useEffect(() => {
-    if (!isOpen || !product) return;
-    const imgs = [product.primaryImage, product.secondaryImage, product.detailImage].filter(Boolean);
-    const onKey = (e) => {
-      if (e.key === 'ArrowRight' && imgs.length > 1) {
-        setActiveImageIndex((i) => (i + 1) % imgs.length);
-      } else if (e.key === 'ArrowLeft' && imgs.length > 1) {
-        setActiveImageIndex((i) => (i - 1 + imgs.length) % imgs.length);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, product]);
 
   if (!isOpen || !product) return null;
 
@@ -76,7 +56,7 @@ export default function ProductDetailModal({
     product.detailImage,
   ].filter(Boolean);
 
-  const plateLabels = ['SILHOUETTE', 'DRAPE', 'WEAVE'];
+  const plateLabels = ['Silhouette', 'Drape', 'Weave Detail'];
 
   const sameLineProducts = PRODUCTS.filter((p) => p.category === product.category);
   const currentLineIndex = sameLineProducts.findIndex((p) => p.id === product.id);
@@ -135,8 +115,8 @@ export default function ProductDetailModal({
     { size: 'Bespoke', chestIn: 'Custom', chestCm: 'Custom', shoulderIn: 'Custom', shoulderCm: 'Custom', lengthIn: 'Custom', lengthCm: 'Custom' },
   ];
 
-  const handleImageMouseMove = (e) => {
-    if (!isZoomed) return;
+  const handleImageMouseMove = (idx, e) => {
+    if (zoomedIdx !== idx) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
@@ -144,502 +124,237 @@ export default function ProductDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#060607] text-[#f2ede4] flex flex-col animate-modal-slide">
-      {/* ── 1. Unified Top Escort Bar (Identity + Chapters + Actions) ── */}
-      <header className="border-b border-white/[0.06] bg-[#060607]/95 backdrop-blur-xl shrink-0">
-        <div className="h-16 px-5 sm:px-10 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 font-mono-luxury text-[10px] tracking-[0.28em] uppercase min-w-0">
-            <span className="text-[#ddd6cb] shrink-0">ODD ON≡</span>
-            <span className="text-white/20 shrink-0 hidden sm:inline">/</span>
-            <span className="text-[#f2ede4] truncate hidden sm:inline">{product.name}</span>
-          </div>
+    <div className="fixed inset-0 z-50 bg-white text-[#111111] overflow-y-auto animate-modal-slide">
+      {/* ── Minimal Sticky Top Bar ── */}
+      <header className="sticky top-0 z-20 h-16 px-5 sm:px-10 bg-white/95 backdrop-blur-md border-b border-[#E6E5E2] flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5 font-mono-luxury text-[10.5px] tracking-[0.2em] uppercase min-w-0">
+          <span className="text-[#111111] font-semibold shrink-0">ODD ON≡</span>
+          <span className="text-[#D4D3CE] shrink-0">/</span>
+          <span className="text-[#787873] shrink-0">
+            {product.category === 'specials' ? 'Specials' : 'Originals'}
+          </span>
+          <span className="text-[#D4D3CE] hidden sm:inline">/</span>
+          <span className="text-[#111111] truncate hidden sm:inline">{product.name}</span>
+        </div>
 
-          {/* Unified Chapter Navigation (Desktop Center) */}
-          <nav className="hidden lg:flex items-center gap-1 border border-white/[0.08] bg-white/[0.02] p-0.5">
-            {[
-              { id: 'overview', label: '01 · Overview' },
-              { id: 'craft', label: '02 · Craft & Origin' },
-              { id: 'fit', label: '03 · Fit & Pairings' },
-            ].map((tab) => (
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {sameLineProducts.length > 1 && (
+            <div className="hidden sm:flex items-center border border-[#E6E5E2]">
               <button
-                key={tab.id}
-                onClick={() => {
-                  tactileAudio.playClick();
-                  setChapter(tab.id);
-                }}
-                className={`px-4 py-1.5 font-mono-luxury text-[9.5px] tracking-[0.18em] uppercase transition-all ${
-                  chapter === tab.id
-                    ? 'bg-[#ddd6cb] text-[#060607] font-bold'
-                    : 'text-[#8c867d] hover:text-white'
-                }`}
+                onClick={() => handleStepCommission(-1)}
+                className="p-2 text-[#666662] hover:text-[#111111] transition-colors"
+                title="Previous Piece"
               >
-                {tab.label}
+                <ChevronLeft size={14} />
               </button>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {sameLineProducts.length > 1 && (
-              <div className="hidden sm:flex items-center border border-white/10">
-                <button
-                  onClick={() => handleStepCommission(-1)}
-                  className="p-2 text-[#9e9587] hover:text-[#ddd6cb] transition-colors"
-                  title="Previous in Line"
-                >
-                  <ChevronLeft size={14} />
-                </button>
-                <span className="px-2 font-mono-luxury text-[9.5px] tracking-widest text-[#7a756d]">
-                  {String(currentLineIndex + 1).padStart(2, '0')} / {String(sameLineProducts.length).padStart(2, '0')}
-                </span>
-                <button
-                  onClick={() => handleStepCommission(1)}
-                  className="p-2 text-[#9e9587] hover:text-[#ddd6cb] transition-colors"
-                  title="Next in Line"
-                >
-                  <ChevronRight size={14} />
-                </button>
-              </div>
-            )}
-
-            <button
-              onClick={() => {
-                tactileAudio.playCardFlip();
-                onToggleWishlist(product.id);
-              }}
-              className={`px-3 py-2 border font-mono-luxury text-[10px] tracking-[0.2em] uppercase flex items-center gap-2 transition-all ${
-                isWishlisted
-                  ? 'border-[#ddd6cb] bg-[#ddd6cb]/15 text-[#ddd6cb]'
-                  : 'border-white/10 text-[#9e9587] hover:text-white hover:border-white/25'
-              }`}
-            >
-              <Heart size={12} className={isWishlisted ? 'fill-[#ddd6cb]' : ''} />
-              <span className="hidden sm:inline">{isWishlisted ? 'Saved' : 'Save'}</span>
-            </button>
-
-            <button
-              onClick={onClose}
-              className="px-3.5 py-2 border border-white/15 text-[#f2ede4] hover:border-[#ddd6cb] hover:text-[#ddd6cb] font-mono-luxury text-[10px] tracking-[0.22em] uppercase flex items-center gap-2 transition-colors"
-            >
-              <span>Exit</span>
-              <X size={14} />
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Chapter Bar */}
-        <div className="lg:hidden flex items-center border-t border-white/[0.06] divide-x divide-white/[0.06]">
-          {[
-            { id: 'overview', label: '01 · Overview' },
-            { id: 'craft', label: '02 · Craft' },
-            { id: 'fit', label: '03 · Fit' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => {
-                tactileAudio.playClick();
-                setChapter(tab.id);
-              }}
-              className={`flex-1 py-2.5 font-mono-luxury text-[9.5px] tracking-[0.18em] uppercase transition-all ${
-                chapter === tab.id
-                  ? 'bg-[#ddd6cb] text-[#060607] font-bold'
-                  : 'text-[#8c867d]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </header>
-
-      {/* ── 2. Center Interactive Stage (Viewport-Locked, Zero Old-School Scroll Wall) ── */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-y-auto lg:overflow-hidden">
-        {/* LEFT: Vertical Plate Rail + Kinetic Canvas (7 cols) */}
-        <div className="lg:col-span-7 flex flex-col sm:flex-row bg-[#070605] border-b lg:border-b-0 lg:border-r border-white/[0.06] min-h-[440px] lg:min-h-0">
-          {/* Vertical Plate Filmstrip Rail */}
-          {images.length > 1 && (
-            <div className="sm:w-24 p-4 sm:py-8 sm:px-4 flex sm:flex-col items-center justify-center gap-3 border-b sm:border-b-0 sm:border-r border-white/[0.06] shrink-0">
-              {images.map((img, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => {
-                    tactileAudio.playClick();
-                    setActiveImageIndex(idx);
-                    setIsZoomed(false);
-                  }}
-                  className={`group relative w-14 sm:w-full aspect-[3/4] overflow-hidden border transition-all duration-300 ${
-                    activeImageIndex === idx
-                      ? 'border-[#ddd6cb] scale-105 shadow-[0_0_20px_rgba(221,214,203,0.25)]'
-                      : 'border-white/10 opacity-40 hover:opacity-85'
-                  }`}
-                >
-                  <img src={img} alt="" className="w-full h-full object-cover" />
-                  <span className="absolute bottom-1 right-1 font-mono-luxury text-[8px] px-1 bg-black/80 text-[#ddd6cb]">
-                    0{idx + 1}
-                  </span>
-                </button>
-              ))}
+              <span className="px-2 font-mono-luxury text-[9.5px] tracking-widest text-[#787873]">
+                {String(currentLineIndex + 1).padStart(2, '0')} / {String(sameLineProducts.length).padStart(2, '0')}
+              </span>
+              <button
+                onClick={() => handleStepCommission(1)}
+                className="p-2 text-[#666662] hover:text-[#111111] transition-colors"
+                title="Next Piece"
+              >
+                <ChevronRight size={14} />
+              </button>
             </div>
           )}
 
-          {/* Main Interactive Plate */}
-          <div
+          <button
             onClick={() => {
-              tactileAudio.playClick();
-              setIsZoomed((z) => !z);
+              tactileAudio.playCardFlip();
+              onToggleWishlist(product.id);
             }}
-            onMouseMove={handleImageMouseMove}
-            onMouseLeave={() => setIsZoomed(false)}
-            className={`relative flex-1 overflow-hidden ${
-              isZoomed ? 'cursor-zoom-out' : 'cursor-zoom-in'
+            className={`px-3 py-2 border font-mono-luxury text-[10px] tracking-[0.18em] uppercase flex items-center gap-2 transition-colors ${
+              isWishlisted
+                ? 'border-[#111111] bg-[#111111] text-white'
+                : 'border-[#D4D3CE] text-[#4A4A48] hover:text-[#111111] hover:border-[#111111]'
             }`}
           >
-            <img
-              key={images[activeImageIndex]}
-              src={images[activeImageIndex] || product.primaryImage}
-              alt={product.name}
-              className="w-full h-full object-cover object-center transition-transform duration-300 ease-out animate-fadeIn"
-              style={{
-                transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
-                transform: isZoomed ? 'scale(1.85)' : 'scale(1)',
-              }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#060607] via-transparent to-[#060607]/30 pointer-events-none" />
+            <Heart size={12} className={isWishlisted ? 'fill-white' : ''} />
+            <span className="hidden sm:inline">{isWishlisted ? 'Saved' : 'Save'}</span>
+          </button>
 
-            {/* Floating Plate Badges */}
-            <div className="absolute top-6 left-6 right-6 flex items-center justify-between pointer-events-none">
-              <span className="px-3 py-1 bg-[#060607]/80 backdrop-blur-md border border-[#ddd6cb]/35 text-[#ddd6cb] font-mono-luxury text-[9.5px] tracking-[0.26em] uppercase">
-                {product.edition || 'ATELIER RUN'}
-              </span>
-              <span className="px-3 py-1 bg-[#060607]/80 backdrop-blur-md border border-white/15 text-[#b5aea3] font-mono-luxury text-[9px] tracking-[0.22em] uppercase flex items-center gap-1.5">
-                <ZoomIn size={11} className="text-[#ddd6cb]" />
-                {isZoomed ? '1.85x Loupe Active' : 'Click to Inspect Weave'}
-              </span>
-            </div>
+          <button
+            onClick={onClose}
+            className="px-3.5 py-2 border border-[#D4D3CE] text-[#111111] hover:border-[#111111] font-mono-luxury text-[10px] tracking-[0.2em] uppercase flex items-center gap-2 transition-colors"
+          >
+            <span>Close</span>
+            <X size={14} />
+          </button>
+        </div>
+      </header>
 
-            {/* Bottom Floating Plate Caption */}
-            <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between gap-4 pointer-events-none">
-              <div>
-                <span className="font-mono-luxury text-[9px] tracking-[0.3em] uppercase text-[#ddd6cb] block">
-                  Plate 0{activeImageIndex + 1} · {plateLabels[activeImageIndex] || 'DETAIL'}
-                </span>
-                <span className="font-serif-luxury text-sm text-[#b5aea3]">
-                  {product.mill}
-                </span>
+      {/* ── Main Two-Column Editorial Dossier ── */}
+      <div className="max-w-7xl mx-auto px-5 sm:px-10 py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        {/* LEFT: Vertical Editorial Plate Stack (7 cols) */}
+        <div className="lg:col-span-7 space-y-6">
+          {images.map((img, idx) => {
+            const isZoomed = zoomedIdx === idx;
+            return (
+              <div key={idx} className="space-y-2">
+                <div
+                  onClick={() => {
+                    tactileAudio.playClick();
+                    setZoomedIdx(isZoomed ? null : idx);
+                  }}
+                  onMouseMove={(e) => handleImageMouseMove(idx, e)}
+                  onMouseLeave={() => setZoomedIdx(null)}
+                  className={`relative aspect-[4/5] w-full overflow-hidden bg-[#F7F7F5] ${
+                    isZoomed ? 'cursor-zoom-out' : 'cursor-zoom-in'
+                  }`}
+                >
+                  <img
+                    src={img}
+                    alt={`${product.name} — ${plateLabels[idx] || 'Plate'}`}
+                    className="w-full h-full object-cover object-center transition-transform duration-300 ease-out"
+                    style={{
+                      transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+                      transform: isZoomed ? 'scale(1.85)' : 'scale(1)',
+                    }}
+                  />
+
+                  <span className="absolute top-4 right-4 px-2.5 py-1 bg-white/90 border border-[#E6E5E2] text-[#4A4A48] font-mono-luxury text-[9px] tracking-[0.18em] uppercase flex items-center gap-1.5 pointer-events-none">
+                    <ZoomIn size={11} className="text-[#111111]" />
+                    {isZoomed ? '1.85x Zoom' : 'Inspect'}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between font-mono-luxury text-[9.5px] tracking-[0.2em] uppercase text-[#787873] pt-0.5">
+                  <span>
+                    Plate 0{idx + 1} · {plateLabels[idx] || 'Detail'}
+                  </span>
+                  {idx === 0 && <span>{product.edition || 'Atelier Run'}</span>}
+                </div>
               </div>
-              <span className="font-mono-luxury text-[10px] tracking-widest text-[#ddd6cb] uppercase">
-                {product.weight}
-              </span>
-            </div>
-          </div>
+            );
+          })}
         </div>
 
-        {/* RIGHT: Kinetic 3-Chapter Dossier Panel (5 cols) */}
-        <div className="lg:col-span-5 flex flex-col justify-between p-6 sm:p-10 lg:p-12 overflow-y-auto">
-          <div className="space-y-7">
-            {/* CHAPTER 1: OVERVIEW & CLAIM */}
-            {chapter === 'overview' && (
-              <div className="space-y-7 animate-fadeIn">
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono-luxury text-[10px] tracking-[0.28em] uppercase text-[#ddd6cb]">
-                      {product.category === 'specials'
-                        ? 'Odd Ones Specials · Hooded'
-                        : `Odd Ones Originals · ${product.garmentType}`}
-                    </span>
-                    <span className="font-mono-luxury text-[9.5px] tracking-[0.2em] uppercase text-[#8c867d] flex items-center gap-1">
-                      <ShieldCheck size={12} className="text-[#ddd6cb]" />
-                      Verified
-                    </span>
-                  </div>
+        {/* RIGHT: Sticky Minimalist Dossier & Purchase Column (5 cols) */}
+        <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-7 pb-12">
+          {/* Title & Price */}
+          <div className="space-y-3 pb-6 border-b border-[#E6E5E2]">
+            <div className="flex items-center justify-between font-mono-luxury text-[10px] tracking-[0.24em] uppercase text-[#787873]">
+              <span>
+                {product.category === 'specials'
+                  ? 'Odd Ones Specials'
+                  : `Odd Ones Originals · ${product.garmentType}`}
+              </span>
+              <span>{totalStock > 0 ? `${totalStock} Available` : 'Vault'}</span>
+            </div>
 
-                  <h1 className="font-display-luxury text-3xl sm:text-4xl font-light text-[#f2ede4] leading-[1.12]">
-                    {product.name}
-                  </h1>
-                  <p className="font-serif-luxury text-sm italic text-[#9e9587]">
-                    {product.subtitle}
-                  </p>
-                </div>
+            <h1 className="font-display-luxury text-3xl sm:text-4xl font-normal text-[#111111] leading-[1.12]">
+              {product.name}
+            </h1>
 
-                {/* Price + Remaining Units */}
-                <div className="flex items-baseline justify-between py-4 border-y border-white/[0.06]">
-                  <span className="font-mono-luxury text-2xl font-semibold text-[#f2ede4]">
-                    {formatPrice(product)}
-                  </span>
-                  <span className="font-mono-luxury text-[10px] tracking-[0.2em] uppercase text-[#ddd6cb]">
-                    {totalStock > 0 ? `${totalStock} Units Left` : 'Vault Allocation'}
-                  </span>
-                </div>
+            <p className="font-serif-luxury text-base italic text-[#666662]">
+              {product.subtitle}
+            </p>
 
-                {/* Finish Selector */}
-                {product.swatches && (
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between font-mono-luxury text-[10px] tracking-[0.22em] uppercase">
-                      <span className="text-[#7a756d]">Finish</span>
-                      <span className="text-[#f2ede4]">{selectedSwatch}</span>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {product.swatches.map((swatch) => (
-                        <button
-                          key={swatch.name}
-                          onClick={() => {
-                            tactileAudio.playClick();
-                            setSelectedSwatch(swatch.name);
-                          }}
-                          className={`flex items-center gap-2 px-3 py-2 border font-mono-luxury text-[10px] transition-all ${
-                            selectedSwatch === swatch.name
-                              ? 'border-[#ddd6cb] bg-[#ddd6cb]/15 text-white'
-                              : 'border-white/10 text-[#9e9587] hover:border-white/25 hover:text-white'
-                          }`}
-                        >
-                          <span
-                            className="w-2.5 h-2.5 rounded-full border border-white/20"
-                            style={{ backgroundColor: swatch.hex }}
-                          />
-                          <span>{swatch.name}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Size Allocation */}
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between font-mono-luxury text-[10px] tracking-[0.22em] uppercase">
-                    <span className="text-[#7a756d]">Size Allocation</span>
-                    <button
-                      onClick={() => {
-                        tactileAudio.playClick();
-                        setChapter('fit');
-                      }}
-                      className="text-[#ddd6cb] hover:text-white flex items-center gap-1 transition-colors"
-                    >
-                      <Ruler size={11} />
-                      <span>Fit Guide</span>
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    {product.sizes?.map((sizeObj) => {
-                      const isSelected = selectedSize === sizeObj.size;
-                      return (
-                        <button
-                          key={sizeObj.size}
-                          onClick={() => {
-                            tactileAudio.playClick();
-                            setSelectedSize(sizeObj.size);
-                          }}
-                          className={`p-3 border text-left transition-all ${
-                            isSelected
-                              ? 'border-[#ddd6cb] bg-[#ddd6cb]/15 text-[#f2ede4]'
-                              : 'border-white/10 text-[#8c867d] hover:border-white/25 hover:text-white'
-                          }`}
-                        >
-                          <div className="font-mono-luxury text-[11px] font-bold uppercase truncate">
-                            {sizeObj.size.replace(' (Chest ', ' · ').replace(')', '')}
-                          </div>
-                          <div className={`font-mono-luxury text-[9.5px] mt-0.5 ${sizeObj.stock <= 2 ? 'text-[#ddd6cb]' : 'text-white/35'}`}>
-                            {sizeObj.stock} available
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* CHAPTER 2: CRAFT & ORIGIN */}
-            {chapter === 'craft' && (
-              <div className="space-y-6 animate-fadeIn">
-                <p className="font-serif-luxury text-base text-[#b5aea3] leading-relaxed">
-                  {product.description}
-                </p>
-
-                <div className="grid grid-cols-1 gap-3 border border-white/[0.08] divide-y divide-white/[0.08]">
-                  <div className="p-4 flex justify-between gap-4">
-                    <span className="font-mono-luxury text-[9.5px] tracking-[0.22em] uppercase text-[#7a756d]">
-                      Composition
-                    </span>
-                    <span className="font-serif-luxury text-sm text-[#f2ede4] text-right">
-                      {product.fabric}
-                    </span>
-                  </div>
-                  <div className="p-4 flex justify-between gap-4">
-                    <span className="font-mono-luxury text-[9.5px] tracking-[0.22em] uppercase text-[#7a756d]">
-                      Silhouette
-                    </span>
-                    <span className="font-serif-luxury text-sm text-[#f2ede4] text-right">
-                      {product.cut}
-                    </span>
-                  </div>
-                  <div className="p-4 flex justify-between gap-4">
-                    <span className="font-mono-luxury text-[9.5px] tracking-[0.22em] uppercase text-[#7a756d]">
-                      Presentation
-                    </span>
-                    <span className="font-serif-luxury text-sm text-[#ddd6cb] text-right">
-                      Spanish Cedar Chest · 48h Escort
-                    </span>
-                  </div>
-                </div>
-
-                {product.sartorialDetails && (
-                  <div className="space-y-2.5 pt-2">
-                    <span className="font-mono-luxury text-[9.5px] tracking-[0.25em] uppercase text-[#ddd6cb] block">
-                      Sartorial Architecture
-                    </span>
-                    <ul className="space-y-2 font-serif-luxury text-sm text-[#a89e90]">
-                      {product.sartorialDetails.map((detail, idx) => (
-                        <li key={idx} className="flex items-start gap-2.5">
-                          <span className="text-[#ddd6cb]">·</span>
-                          <span>{detail}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* CHAPTER 3: FIT & PAIRINGS */}
-            {chapter === 'fit' && (
-              <div className="space-y-6 animate-fadeIn">
-                {/* Fit Predictor */}
-                <div className="p-4 border border-[#ddd6cb]/30 bg-white/[0.02] space-y-3">
-                  <span className="font-mono-luxury text-[10px] tracking-[0.22em] uppercase text-[#ddd6cb] flex items-center gap-2">
-                    <Calculator size={12} /> Biella Fit Calibration
-                  </span>
-                  <form onSubmit={handleCalculateFit} className="grid grid-cols-2 gap-3 font-mono-luxury text-xs">
-                    <div>
-                      <label className="text-[9.5px] text-[#7a756d] block mb-1">Height (cm)</label>
-                      <input
-                        type="number"
-                        value={calcHeight}
-                        onChange={(e) => setCalcHeight(e.target.value)}
-                        className="w-full p-2 bg-black/50 border border-white/10 text-white"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[9.5px] text-[#7a756d] block mb-1">Weight (kg)</label>
-                      <input
-                        type="number"
-                        value={calcWeight}
-                        onChange={(e) => setCalcWeight(e.target.value)}
-                        className="w-full p-2 bg-black/50 border border-white/10 text-white"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      className="col-span-2 py-2 bg-[#ddd6cb] text-[#060607] font-bold uppercase tracking-[0.2em] text-[10px]"
-                    >
-                      Calculate Size
-                    </button>
-                  </form>
-                  {fitRecommendation && (
-                    <p className="font-serif-luxury text-xs italic text-emerald-400">
-                      {fitRecommendation}
-                    </p>
-                  )}
-                </div>
-
-                {/* Measurements Table */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono-luxury text-[10px] tracking-[0.22em] uppercase text-[#8c867d]">
-                      Sovereign Cut Matrix
-                    </span>
-                    <div className="flex gap-1 font-mono-luxury text-[9.5px]">
-                      <button
-                        onClick={() => setSizeUnit('in')}
-                        className={`px-2 py-0.5 border ${sizeUnit === 'in' ? 'border-[#ddd6cb] text-[#ddd6cb]' : 'border-white/10 text-white/50'}`}
-                      >
-                        IN
-                      </button>
-                      <button
-                        onClick={() => setSizeUnit('cm')}
-                        className={`px-2 py-0.5 border ${sizeUnit === 'cm' ? 'border-[#ddd6cb] text-[#ddd6cb]' : 'border-white/10 text-white/50'}`}
-                      >
-                        CM
-                      </button>
-                    </div>
-                  </div>
-                  <table className="w-full text-left font-mono-luxury text-[10.5px]">
-                    <thead>
-                      <tr className="border-b border-white/10 text-[#7a756d] text-[9px] uppercase">
-                        <th className="pb-2">Size</th>
-                        <th className="pb-2">Chest</th>
-                        <th className="pb-2">Shoulder</th>
-                        <th className="pb-2">Length</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/[0.05] text-[#b5aea3]">
-                      {sizeGuideTable.map((row) => (
-                        <tr key={row.size}>
-                          <td className="py-2 text-[#f2ede4]">{row.size}</td>
-                          <td className="py-2">{sizeUnit === 'in' ? row.chestIn : row.chestCm}</td>
-                          <td className="py-2">{sizeUnit === 'in' ? row.shoulderIn : row.shoulderCm}</td>
-                          <td className="py-2">{sizeUnit === 'in' ? row.lengthIn : row.lengthCm}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Paired Same-Line Commissions */}
-                {pairedGarments.length > 0 && (
-                  <div className="space-y-3 pt-2">
-                    <span className="font-mono-luxury text-[9.5px] tracking-[0.26em] uppercase text-[#ddd6cb] block">
-                      Pair Within {product.category === 'specials' ? 'Specials' : 'Originals'}
-                    </span>
-                    <div className="grid grid-cols-2 gap-3">
-                      {pairedGarments.slice(0, 2).map((pair) => (
-                        <div
-                          key={pair.id}
-                          onClick={() => {
-                            tactileAudio.playClick();
-                            onSelectProduct(pair);
-                          }}
-                          className="group cursor-pointer flex items-center gap-3 p-2 border border-white/[0.08] hover:border-[#ddd6cb]/40 transition-colors"
-                        >
-                          <img
-                            src={pair.primaryImage}
-                            alt={pair.name}
-                            className="w-12 aspect-[3/4] object-cover shrink-0"
-                          />
-                          <div className="min-w-0">
-                            <div className="font-display-luxury text-xs text-[#f2ede4] truncate group-hover:text-[#ddd6cb]">
-                              {pair.name}
-                            </div>
-                            <div className="font-mono-luxury text-[10px] text-[#7a756d]">
-                              {formatPrice(pair)}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
+            <div className="pt-2 font-mono-luxury text-xl font-medium text-[#111111]">
+              {formatPrice(product)}
+            </div>
           </div>
 
-          {/* Persistent Bottom Action Dock */}
-          <div className="pt-6 mt-6 border-t border-white/[0.06] space-y-2.5 shrink-0">
+          {/* Finish Swatches */}
+          {product.swatches && (
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between font-mono-luxury text-[10px] tracking-[0.2em] uppercase">
+                <span className="text-[#787873]">Finish</span>
+                <span className="text-[#111111] font-medium">{selectedSwatch}</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {product.swatches.map((swatch) => (
+                  <button
+                    key={swatch.name}
+                    onClick={() => {
+                      tactileAudio.playClick();
+                      setSelectedSwatch(swatch.name);
+                    }}
+                    className={`flex items-center gap-2 px-3 py-2 border font-mono-luxury text-[10px] transition-colors ${
+                      selectedSwatch === swatch.name
+                        ? 'border-[#111111] bg-[#111111] text-white'
+                        : 'border-[#D4D3CE] text-[#4A4A48] hover:border-[#111111] hover:text-[#111111]'
+                    }`}
+                  >
+                    <span
+                      className="w-2.5 h-2.5 rounded-full border border-black/15"
+                      style={{ backgroundColor: swatch.hex }}
+                    />
+                    <span>{swatch.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Size Selection */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between font-mono-luxury text-[10px] tracking-[0.2em] uppercase">
+              <span className="text-[#787873]">Size</span>
+              <button
+                onClick={() => {
+                  tactileAudio.playClick();
+                  setOpenSection(openSection === 'fit' ? null : 'fit');
+                }}
+                className="text-[#111111] hover:opacity-70 flex items-center gap-1 underline underline-offset-4"
+              >
+                <Ruler size={11} />
+                <span>Size Guide</span>
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {product.sizes?.map((sizeObj) => {
+                const isSelected = selectedSize === sizeObj.size;
+                return (
+                  <button
+                    key={sizeObj.size}
+                    onClick={() => {
+                      tactileAudio.playClick();
+                      setSelectedSize(sizeObj.size);
+                    }}
+                    className={`p-3 border text-left transition-colors ${
+                      isSelected
+                        ? 'border-[#111111] bg-[#111111] text-white'
+                        : 'border-[#D4D3CE] text-[#4A4A48] hover:border-[#111111] hover:text-[#111111]'
+                    }`}
+                  >
+                    <div className="font-mono-luxury text-[11px] font-medium uppercase truncate">
+                      {sizeObj.size.replace(' (Chest ', ' · ').replace(')', '')}
+                    </div>
+                    <div
+                      className={`font-mono-luxury text-[9.5px] mt-0.5 ${
+                        isSelected ? 'text-white/75' : 'text-[#787873]'
+                      }`}
+                    >
+                      {sizeObj.stock} available
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Primary Actions */}
+          <div className="space-y-2.5 pt-1">
             <button
               onClick={handleAdd}
-              className={`w-full py-4 font-mono-luxury text-[11px] font-bold tracking-[0.24em] uppercase transition-all flex items-center justify-center gap-3 ${
+              className={`w-full py-4 font-mono-luxury text-[11px] font-medium tracking-[0.22em] uppercase transition-colors flex items-center justify-center gap-3 ${
                 addedSuccess
-                  ? 'bg-emerald-500 text-[#060607]'
-                  : 'bg-[#ddd6cb] hover:bg-[#ece6dc] text-[#060607]'
+                  ? 'bg-emerald-700 text-white'
+                  : 'bg-[#111111] hover:bg-[#2B2B29] text-white'
               }`}
             >
               {addedSuccess ? (
                 <>
                   <Check size={15} />
-                  <span>Allocated to Atelier Bag</span>
+                  <span>Added to Bag</span>
                 </>
               ) : (
                 <>
                   <ShoppingBag size={15} />
-                  <span>Claim Allocation · {selectedSize}</span>
+                  <span>Add to Bag · {selectedSize}</span>
                 </>
               )}
             </button>
@@ -649,12 +364,210 @@ export default function ProductDetailModal({
                 tactileAudio.playCardFlip();
                 onOpenConcierge();
               }}
-              className="w-full py-3 border border-white/15 hover:border-[#ddd6cb]/60 text-[#e0a96d] font-mono-luxury text-[10px] tracking-[0.22em] uppercase transition-colors flex items-center justify-center gap-2"
+              className="w-full py-3 border border-[#D4D3CE] hover:border-[#111111] text-[#4A4A48] hover:text-[#111111] font-mono-luxury text-[10px] tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2"
             >
               <Sparkles size={12} />
-              <span>Request Private Fitting Escort</span>
+              <span>Request Private Fitting</span>
             </button>
           </div>
+
+          {/* Clean Accordion Dossier Sections */}
+          <div className="border-t border-[#E6E5E2] divide-y divide-[#E6E5E2]">
+            {/* 1. Craft & Provenance */}
+            <div>
+              <button
+                onClick={() => setOpenSection(openSection === 'craft' ? null : 'craft')}
+                className="w-full py-4 flex items-center justify-between font-mono-luxury text-[10.5px] tracking-[0.2em] uppercase text-[#111111]"
+              >
+                <span>Craft &amp; Provenance</span>
+                {openSection === 'craft' ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+
+              {openSection === 'craft' && (
+                <div className="pb-5 space-y-4 animate-fadeIn">
+                  <p className="font-serif-luxury text-sm text-[#4A4A48] leading-relaxed">
+                    {product.description}
+                  </p>
+
+                  <div className="border border-[#E6E5E2] divide-y divide-[#E6E5E2] text-xs">
+                    <div className="p-3 flex justify-between gap-4">
+                      <span className="font-mono-luxury text-[9.5px] uppercase tracking-wider text-[#787873]">
+                        Mill
+                      </span>
+                      <span className="font-serif-luxury text-[#111111] text-right">
+                        {product.mill}
+                      </span>
+                    </div>
+                    <div className="p-3 flex justify-between gap-4">
+                      <span className="font-mono-luxury text-[9.5px] uppercase tracking-wider text-[#787873]">
+                        Composition
+                      </span>
+                      <span className="font-serif-luxury text-[#111111] text-right">
+                        {product.fabric}
+                      </span>
+                    </div>
+                    <div className="p-3 flex justify-between gap-4">
+                      <span className="font-mono-luxury text-[9.5px] uppercase tracking-wider text-[#787873]">
+                        Silhouette
+                      </span>
+                      <span className="font-serif-luxury text-[#111111] text-right">
+                        {product.cut}
+                      </span>
+                    </div>
+                    <div className="p-3 flex justify-between gap-4">
+                      <span className="font-mono-luxury text-[9.5px] uppercase tracking-wider text-[#787873]">
+                        Weight
+                      </span>
+                      <span className="font-serif-luxury text-[#111111] text-right">
+                        {product.weight}
+                      </span>
+                    </div>
+                  </div>
+
+                  {product.sartorialDetails && (
+                    <ul className="space-y-1.5 font-serif-luxury text-sm text-[#4A4A48]">
+                      {product.sartorialDetails.map((detail, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <span className="text-[#111111]">·</span>
+                          <span>{detail}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* 2. Size Guide & Fit Calibration */}
+            <div>
+              <button
+                onClick={() => setOpenSection(openSection === 'fit' ? null : 'fit')}
+                className="w-full py-4 flex items-center justify-between font-mono-luxury text-[10.5px] tracking-[0.2em] uppercase text-[#111111]"
+              >
+                <span>Fit &amp; Measurements</span>
+                {openSection === 'fit' ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+
+              {openSection === 'fit' && (
+                <div className="pb-5 space-y-5 animate-fadeIn">
+                  <div className="p-4 bg-[#F7F7F5] border border-[#E6E5E2] space-y-3">
+                    <span className="font-mono-luxury text-[9.5px] tracking-[0.2em] uppercase text-[#111111] block">
+                      Fit Calibration
+                    </span>
+                    <form onSubmit={handleCalculateFit} className="grid grid-cols-2 gap-2.5 font-mono-luxury text-xs">
+                      <div>
+                        <label className="text-[9px] text-[#787873] block mb-1">Height (cm)</label>
+                        <input
+                          type="number"
+                          value={calcHeight}
+                          onChange={(e) => setCalcHeight(e.target.value)}
+                          className="w-full p-2 bg-white border border-[#D4D3CE] text-[#111111]"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[9px] text-[#787873] block mb-1">Weight (kg)</label>
+                        <input
+                          type="number"
+                          value={calcWeight}
+                          onChange={(e) => setCalcWeight(e.target.value)}
+                          className="w-full p-2 bg-white border border-[#D4D3CE] text-[#111111]"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="col-span-2 py-2 bg-[#111111] text-white uppercase tracking-[0.2em] text-[10px]"
+                      >
+                        Calculate Size
+                      </button>
+                    </form>
+                    {fitRecommendation && (
+                      <p className="font-serif-luxury text-xs italic text-emerald-700">
+                        {fitRecommendation}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono-luxury text-[9.5px] tracking-[0.2em] uppercase text-[#787873]">
+                        Cut Matrix
+                      </span>
+                      <div className="flex gap-1 font-mono-luxury text-[9px]">
+                        <button
+                          onClick={() => setSizeUnit('in')}
+                          className={`px-2 py-0.5 border ${sizeUnit === 'in' ? 'border-[#111111] bg-[#111111] text-white' : 'border-[#D4D3CE] text-[#666662]'}`}
+                        >
+                          IN
+                        </button>
+                        <button
+                          onClick={() => setSizeUnit('cm')}
+                          className={`px-2 py-0.5 border ${sizeUnit === 'cm' ? 'border-[#111111] bg-[#111111] text-white' : 'border-[#D4D3CE] text-[#666662]'}`}
+                        >
+                          CM
+                        </button>
+                      </div>
+                    </div>
+
+                    <table className="w-full text-left font-mono-luxury text-[10px]">
+                      <thead>
+                        <tr className="border-b border-[#E6E5E2] text-[#787873] text-[9px] uppercase">
+                          <th className="pb-2">Size</th>
+                          <th className="pb-2">Chest</th>
+                          <th className="pb-2">Shoulder</th>
+                          <th className="pb-2">Length</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#F0EFEC] text-[#4A4A48]">
+                        {sizeGuideTable.map((row) => (
+                          <tr key={row.size}>
+                            <td className="py-2 text-[#111111] font-medium">{row.size}</td>
+                            <td className="py-2">{sizeUnit === 'in' ? row.chestIn : row.chestCm}</td>
+                            <td className="py-2">{sizeUnit === 'in' ? row.shoulderIn : row.shoulderCm}</td>
+                            <td className="py-2">{sizeUnit === 'in' ? row.lengthIn : row.lengthCm}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Paired Pieces */}
+          {pairedGarments.length > 0 && (
+            <div className="space-y-3 pt-2">
+              <span className="font-mono-luxury text-[9.5px] tracking-[0.22em] uppercase text-[#787873] block">
+                Pair Within {product.category === 'specials' ? 'Specials' : 'Originals'}
+              </span>
+              <div className="grid grid-cols-2 gap-3">
+                {pairedGarments.slice(0, 2).map((pair) => (
+                  <div
+                    key={pair.id}
+                    onClick={() => {
+                      tactileAudio.playClick();
+                      onSelectProduct(pair);
+                    }}
+                    className="group cursor-pointer flex items-center gap-3 p-2.5 border border-[#E6E5E2] hover:border-[#111111] transition-colors"
+                  >
+                    <img
+                      src={pair.primaryImage}
+                      alt={pair.name}
+                      className="w-12 aspect-[3/4] object-cover shrink-0 bg-[#F7F7F5]"
+                    />
+                    <div className="min-w-0">
+                      <div className="font-display-luxury text-xs text-[#111111] truncate">
+                        {pair.name}
+                      </div>
+                      <div className="font-mono-luxury text-[10px] text-[#666662]">
+                        {formatPrice(pair)}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -2,13 +2,13 @@ import React, { useId } from 'react';
 
 /**
  * Sculptural O1 Monogram & Wordmark for ODD ON≡
- * Faithfully derived from the brushed champagne-silver O1 crest on matte obsidian:
- * - Interlocking split 'O' crescents pierced vertically by a chiseled serifed '1'
- * - Wide-tracked extended geometric wordmark with signature 3-bar '≡'
+ * Supports both light-canvas (ink) and dark-card (platinum) tones.
  */
-export function OddOneMonogram({ className = 'w-10 h-10', glow = false }) {
+export function OddOneMonogram({ className = 'w-10 h-10', glow = false, tone = 'dark' }) {
   const gradId = useId();
   const shadowId = useId();
+
+  const isLightTone = tone === 'light';
 
   return (
     <svg
@@ -20,13 +20,22 @@ export function OddOneMonogram({ className = 'w-10 h-10', glow = false }) {
     >
       <defs>
         <linearGradient id={gradId} x1="15%" y1="10%" x2="85%" y2="90%">
-          <stop offset="0%" stopColor="#F5F1EA" />
-          <stop offset="35%" stopColor="#DDD6CB" />
-          <stop offset="68%" stopColor="#A69F94" />
-          <stop offset="100%" stopColor="#E6DFD4" />
+          {isLightTone ? (
+            <>
+              <stop offset="0%" stopColor="#F5F1EA" />
+              <stop offset="50%" stopColor="#DDD6CB" />
+              <stop offset="100%" stopColor="#E6DFD4" />
+            </>
+          ) : (
+            <>
+              <stop offset="0%" stopColor="#111111" />
+              <stop offset="50%" stopColor="#2B2B29" />
+              <stop offset="100%" stopColor="#111111" />
+            </>
+          )}
         </linearGradient>
         <filter id={shadowId} x="-15%" y="-15%" width="130%" height="130%">
-          <feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="#000000" floodOpacity="0.65" />
+          <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor="#000000" floodOpacity={isLightTone ? '0.45' : '0.12'} />
         </filter>
       </defs>
 
@@ -57,31 +66,32 @@ export default function BrandLogo({
   size = 'md',
   variant = 'horizontal', // 'horizontal' | 'stacked' | 'monogram' | 'wordmark'
   className = '',
-  textColor = 'text-[#f2ede4]',
+  textColor = 'text-[#111111]',
+  tone = 'dark', // 'dark' = dark ink on white bg, 'light' = light ink on dark card
   isAcoustic = false,
   subtitle = '',
 }) {
   const sizeConfigs = {
     sm: {
       monogram: 'w-6 h-6',
-      textClass: 'text-[13px] tracking-[0.36em]',
+      textClass: 'text-[13px] tracking-[0.34em]',
       svgWidth: 10,
       svgHeight: 11,
       strokeWidth: 1.7,
     },
     md: {
-      monogram: 'w-8 h-8',
-      textClass: 'text-base sm:text-lg tracking-[0.38em]',
-      svgWidth: 13,
-      svgHeight: 14,
-      strokeWidth: 2.0,
+      monogram: 'w-7 h-7',
+      textClass: 'text-sm sm:text-base tracking-[0.36em]',
+      svgWidth: 12,
+      svgHeight: 13,
+      strokeWidth: 1.9,
     },
     lg: {
-      monogram: 'w-11 h-11',
-      textClass: 'text-xl sm:text-2xl tracking-[0.4em]',
-      svgWidth: 16,
-      svgHeight: 17,
-      strokeWidth: 2.3,
+      monogram: 'w-10 h-10',
+      textClass: 'text-lg sm:text-xl tracking-[0.38em]',
+      svgWidth: 15,
+      svgHeight: 16,
+      strokeWidth: 2.1,
     },
     card: {
       monogram: 'w-9 h-9',
@@ -92,17 +102,17 @@ export default function BrandLogo({
     },
     hero: {
       monogram: 'w-20 h-20 sm:w-24 sm:h-24',
-      textClass: 'text-2xl sm:text-4xl md:text-5xl tracking-[0.46em]',
+      textClass: 'text-2xl sm:text-4xl md:text-5xl tracking-[0.44em]',
       svgWidth: 28,
       svgHeight: 30,
-      strokeWidth: 3.4,
+      strokeWidth: 3.2,
     },
   };
 
   const config = sizeConfigs[size] || sizeConfigs.md;
 
   if (variant === 'monogram') {
-    return <OddOneMonogram className={`${config.monogram} ${className}`} glow />;
+    return <OddOneMonogram className={`${config.monogram} ${className}`} tone={tone} />;
   }
 
   const Wordmark = (
@@ -160,10 +170,14 @@ export default function BrandLogo({
   if (variant === 'stacked') {
     return (
       <div className={`inline-flex flex-col items-center text-center ${className}`}>
-        <OddOneMonogram className={`${config.monogram} mb-3`} glow />
+        <OddOneMonogram className={`${config.monogram} mb-3`} tone={tone} />
         {Wordmark}
         {subtitle && (
-          <span className="text-[9px] font-mono-luxury tracking-[0.44em] text-[#9e978d] uppercase mt-2.5 font-medium">
+          <span
+            className={`text-[9px] font-mono-luxury tracking-[0.4em] uppercase mt-2 font-medium ${
+              tone === 'light' ? 'text-[#9e978d]' : 'text-[#787873]'
+            }`}
+          >
             {subtitle}
           </span>
         )}
@@ -173,11 +187,15 @@ export default function BrandLogo({
 
   return (
     <div className={`inline-flex items-center gap-3 ${className}`}>
-      {variant !== 'wordmark' && <OddOneMonogram className={config.monogram} />}
+      {variant !== 'wordmark' && <OddOneMonogram className={config.monogram} tone={tone} />}
       <div className="flex flex-col">
         {Wordmark}
         {subtitle && (
-          <span className="text-[8.5px] font-mono-luxury tracking-[0.38em] text-[#8f887e] uppercase mt-1 font-medium">
+          <span
+            className={`text-[8.5px] font-mono-luxury tracking-[0.36em] uppercase mt-1 font-medium ${
+              tone === 'light' ? 'text-[#9e978d]' : 'text-[#787873]'
+            }`}
+          >
             {subtitle}
           </span>
         )}

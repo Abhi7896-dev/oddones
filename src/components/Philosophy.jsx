@@ -1,4 +1,6 @@
 import React from 'react';
+import EditorialHeading from './EditorialHeading';
+import ScrollReveal from './ScrollReveal';
 
 export default function Philosophy() {
   const standards = [
@@ -29,47 +31,34 @@ export default function Philosophy() {
   ];
 
   return (
-    <section className="py-20 px-5 sm:px-10 max-w-7xl mx-auto border-t border-[#ddd6cb]/[0.08]">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-[#ddd6cb]/[0.08]">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#ddd6cb]" />
-            <span className="font-mono-luxury text-[10px] tracking-[0.32em] uppercase text-[#ddd6cb]">
-              House Authenticity
-            </span>
-          </div>
-          <h2 className="font-display-luxury text-3xl sm:text-4xl font-light text-[#f2ede4] tracking-tight">
-            The Standard of Oddness
-          </h2>
-        </div>
+    <section className="py-20 px-5 sm:px-10 max-w-7xl mx-auto border-t border-[#E6E5E2] space-y-10">
+      <EditorialHeading
+        index="03"
+        kicker="HOUSE AUTHENTICITY"
+        title="Standard of Oddness"
+        note={`"True luxury is quiet. The rest is noise."`}
+      />
 
-        <p className="font-serif-luxury text-sm italic text-[#9e978d]">
-          "True luxury is quiet. The rest is noise."
-        </p>
-      </div>
-
-      <div className="pt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-        {standards.map((item) => (
-          <div
-            key={item.code}
-            className="group relative p-6 sm:p-7 space-y-4 bg-gradient-to-b from-white/[0.045] via-white/[0.02] to-[#08080a]/70 backdrop-blur-2xl border border-[#ddd6cb]/12 shadow-[0_16px_45px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.1)] hover:border-[#ddd6cb]/45 hover:from-[#ddd6cb]/[0.08] hover:via-white/[0.04] hover:shadow-[0_22px_55px_rgba(0,0,0,0.75),0_0_28px_rgba(221,214,203,0.08),inset_0_1px_0_rgba(242,237,228,0.22)] hover:-translate-y-1 transition-all duration-500"
-          >
-            {/* Subtle Top Specular Edge */}
-            <div className="absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-transparent via-[#ddd6cb]/40 to-transparent opacity-60 group-hover:opacity-100 transition-opacity" />
-
-            <div className="flex items-center justify-between font-mono-luxury text-[9.5px] tracking-[0.24em] uppercase">
-              <span className="text-[#ddd6cb] font-semibold">{item.code}</span>
-              <span className="text-[#8c867d]">{item.spec}</span>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {standards.map((item, idx) => (
+          <ScrollReveal key={item.code} delay={idx * 90}>
+            <div
+              className="h-full p-6 sm:p-7 space-y-4 bg-[#F7F7F5] border border-[#E6E5E2] hover:border-[#111111]/30 transition-colors duration-300"
+            >
+            <div className="flex items-center justify-between font-mono-luxury text-[9.5px] tracking-[0.22em] uppercase">
+              <span className="text-[#111111] font-semibold">{item.code}</span>
+              <span className="text-[#787873]">{item.spec}</span>
             </div>
 
-            <h3 className="font-display-luxury text-lg font-light text-[#f2ede4] group-hover:text-white transition-colors">
+            <h3 className="font-display-luxury text-lg font-normal text-[#111111]">
               {item.title}
             </h3>
 
-            <p className="font-serif-luxury text-xs sm:text-[13px] text-[#b5aea3] leading-relaxed">
+            <p className="font-serif-luxury text-sm text-[#4A4A48] leading-relaxed">
               {item.detail}
             </p>
           </div>
+          </ScrollReveal>
         ))}
       </div>
     </section>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { PRODUCTS, CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
+import EditorialHeading from './EditorialHeading';
 
 export default function LookbookSection({
   onSelectProduct,
@@ -63,69 +64,60 @@ export default function LookbookSection({
   return (
     <section
       id="lookbook-section"
-      className="py-20 px-5 sm:px-10 max-w-7xl mx-auto w-full border-t border-[#ddd6cb]/[0.08]"
+      className="py-20 px-5 sm:px-10 max-w-7xl mx-auto w-full border-t border-[#E6E5E2] space-y-10"
     >
-      {/* Minimal Header & 3-Plate Index */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#ddd6cb]/[0.08]">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#ddd6cb]" />
-            <span className="font-mono-luxury text-[10px] tracking-[0.34em] uppercase text-[#ddd6cb]">
-              ODD ON≡ · Escort Lookbook
-            </span>
+      {/* Architectural Editorial Header & 3-Plate Switcher */}
+      <EditorialHeading
+        index="02"
+        kicker="ODD ON≡ · LOOKBOOK"
+        title="For the Odd Ones"
+        rightSlot={
+          <div className="flex items-center gap-2">
+            {plates.map((plate, idx) => (
+              <button
+                key={plate.id}
+                onClick={() => {
+                  tactileAudio.playClick();
+                  setActivePlateIndex(idx);
+                }}
+                className={`px-4 py-2 font-mono-luxury text-[10px] tracking-[0.2em] uppercase border transition-colors ${
+                  activePlateIndex === idx
+                    ? 'bg-[#111111] text-white border-[#111111] font-medium'
+                    : 'bg-white text-[#666662] border-[#D4D3CE] hover:text-[#111111] hover:border-[#111111]'
+                }`}
+              >
+                Plate {plate.roman}
+              </button>
+            ))}
           </div>
-          <h2 className="font-display-luxury text-3xl sm:text-4xl font-light text-[#f2ede4] tracking-tight">
-            For the Odd Ones
-          </h2>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {plates.map((plate, idx) => (
-            <button
-              key={plate.id}
-              onClick={() => {
-                tactileAudio.playClick();
-                setActivePlateIndex(idx);
-              }}
-              className={`px-4 py-2 font-mono-luxury text-[10px] tracking-[0.22em] uppercase border transition-all ${
-                activePlateIndex === idx
-                  ? 'bg-[#ddd6cb] text-[#060607] border-[#ddd6cb] font-bold'
-                  : 'bg-white/[0.02] text-[#8c867d] border-[#ddd6cb]/12 hover:text-[#f2ede4]'
-              }`}
-            >
-              Plate {plate.roman}
-            </button>
-          ))}
-        </div>
-      </div>
+        }
+      />
 
       {/* Minimal Two-Column Plate */}
       <div
         key={currentPlate.id}
-        className="pt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center animate-fadeIn"
+        className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center animate-fadeIn"
       >
         {/* Single Minimalist Editorial Plate */}
-        <div className="lg:col-span-7 relative aspect-[4/5] max-h-[680px] w-full overflow-hidden bg-[#0e0e11] border border-[#ddd6cb]/15">
-          <img
-            src={currentPlate.image}
-            alt={currentPlate.title}
-            className="w-full h-full object-cover object-center transition-transform duration-1000 hover:scale-[1.03]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#060607]/90 via-[#060607]/15 to-transparent pointer-events-none" />
-
-          {/* ODD ON≡ Brand Watermark */}
-          <div className="absolute top-5 left-6 font-mono-luxury text-[9.5px] tracking-[0.38em] uppercase text-[#ddd6cb]/85">
-            ODD ON≡ · PLATE {currentPlate.roman}
+        <div className="lg:col-span-7 space-y-4">
+          <div className="relative aspect-[4/5] max-h-[640px] w-full overflow-hidden bg-[#F7F7F5]">
+            <img
+              src={currentPlate.image}
+              alt={currentPlate.title}
+              className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-[1.02]"
+            />
           </div>
 
-          <div className="absolute bottom-7 left-7 right-7 space-y-1.5">
-            <span className="font-mono-luxury text-[10px] tracking-[0.28em] uppercase text-[#ddd6cb]">
-              {currentPlate.line}
-            </span>
-            <h3 className="font-display-luxury text-2xl sm:text-3xl font-light text-[#f2ede4]">
-              {currentPlate.title}
-            </h3>
-            <p className="font-serif-luxury text-sm italic text-[#b5aea3] max-w-md">
+          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pt-1">
+            <div>
+              <span className="font-mono-luxury text-[10px] tracking-[0.24em] uppercase text-[#787873]">
+                Plate {currentPlate.roman} · {currentPlate.line}
+              </span>
+              <h3 className="font-display-luxury text-2xl font-normal text-[#111111] mt-0.5">
+                {currentPlate.title}
+              </h3>
+            </div>
+            <p className="font-serif-luxury text-sm italic text-[#666662] max-w-xs">
               {currentPlate.note}
             </p>
           </div>
@@ -133,16 +125,16 @@ export default function LookbookSection({
 
         {/* Right: Minimal Piece Escort List */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="space-y-1 pb-4 border-b border-[#ddd6cb]/[0.08]">
-            <span className="font-mono-luxury text-[9.5px] tracking-[0.28em] uppercase text-[#ddd6cb]">
+          <div className="space-y-1 pb-4 border-b border-[#E6E5E2]">
+            <span className="font-mono-luxury text-[10px] tracking-[0.24em] uppercase text-[#111111]">
               Featured in Plate {currentPlate.roman}
             </span>
-            <p className="font-serif-luxury text-sm text-[#9e978d]">
-              Select a piece to enter its private viewing dossier.
+            <p className="font-serif-luxury text-sm text-[#666662]">
+              Select a piece to view its specifications and sizing.
             </p>
           </div>
 
-          <div className="divide-y divide-[#ddd6cb]/[0.08] border-b border-[#ddd6cb]/[0.08]">
+          <div className="divide-y divide-[#E6E5E2] border-b border-[#E6E5E2]">
             {plateGarments.map((garment, i) => (
               <div
                 key={garment.id}
@@ -150,32 +142,32 @@ export default function LookbookSection({
                   tactileAudio.playClick();
                   onSelectProduct(garment);
                 }}
-                className="group py-5 flex items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.02] px-2 transition-colors"
+                className="group py-5 flex items-center justify-between gap-4 cursor-pointer hover:bg-[#F7F7F5] px-3 -mx-3 transition-colors"
               >
                 <div className="flex items-center gap-4 min-w-0">
-                  <div className="w-14 aspect-[3/4] overflow-hidden bg-[#0e0e11] border border-[#ddd6cb]/15 shrink-0">
+                  <div className="w-16 aspect-[3/4] overflow-hidden bg-[#F7F7F5] shrink-0">
                     <img
                       src={garment.primaryImage}
                       alt={garment.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>
-                  <div className="min-w-0">
-                    <span className="font-mono-luxury text-[9px] tracking-[0.24em] uppercase text-[#7a756d]">
+                  <div className="min-w-0 space-y-1">
+                    <span className="font-mono-luxury text-[9.5px] tracking-[0.2em] uppercase text-[#787873] block">
                       0{i + 1} · {garment.category === 'specials' ? 'Specials' : 'Originals'}
                     </span>
-                    <h4 className="font-display-luxury text-base text-[#f2ede4] group-hover:text-[#ddd6cb] transition-colors truncate">
+                    <h4 className="font-display-luxury text-base text-[#111111] truncate">
                       {garment.name}
                     </h4>
-                    <span className="font-mono-luxury text-xs text-[#9e978d]">
+                    <span className="font-mono-luxury text-xs text-[#4A4A48] block">
                       {formatPrice(garment)}
                     </span>
                   </div>
                 </div>
 
                 <ArrowRight
-                  size={14}
-                  className="text-[#7a756d] group-hover:text-[#f2ede4] group-hover:translate-x-1 transition-all shrink-0"
+                  size={15}
+                  className="text-[#8A8A85] group-hover:text-[#111111] group-hover:translate-x-1 transition-all shrink-0"
                 />
               </div>
             ))}

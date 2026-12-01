@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import BrandLogo from './BrandLogo';
-import { Sparkles, ShieldCheck, ArrowUp, Check } from 'lucide-react';
+import { ShieldCheck, ArrowUp, Check } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
 
 export default function Footer({
@@ -27,25 +27,25 @@ export default function Footer({
   };
 
   return (
-    <footer className="border-t border-[#ddd6cb]/10 bg-[#050506] pt-20 pb-14 px-6 sm:px-12 text-[#8c867d] font-mono-luxury text-xs">
-      <div className="max-w-7xl mx-auto space-y-16">
-        {/* Top Newsletter / Concierge Sign-up Banner */}
-        <div className="p-8 sm:p-10 rounded-2xl bg-[#0b0b0d] border border-[#ddd6cb]/12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <footer className="relative z-10 border-t border-[#E6E5E2] bg-[#F7F7F5] pt-16 pb-12 px-6 sm:px-10 text-[#666662] font-mono-luxury text-xs">
+      <div className="max-w-7xl mx-auto space-y-14">
+        {/* Top Minimal Dispatch Banner */}
+        <div className="p-7 sm:p-9 bg-white border border-[#D4D3CE] shadow-[0_6px_24px_rgba(17,17,17,0.04)] flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-1.5 max-w-md">
-            <span className="text-[10px] text-[#ddd6cb] uppercase tracking-[0.25em] flex items-center gap-1.5 font-bold">
-              <Sparkles size={12} /> The Solitary Dispatch
+            <span className="text-[10px] text-[#787873] uppercase tracking-[0.24em] block">
+              The Solitary Dispatch
             </span>
-            <h3 className="font-display-luxury text-xl sm:text-2xl text-[#f2ede4]">
+            <h3 className="font-display-luxury text-xl sm:text-2xl text-[#111111]">
               Receive Private Allocation Notices
             </h3>
-            <p className="font-serif-luxury text-xs text-[#9e978d]">
-              We do not publish marketing emails. Only 4 seasonal telegrams per annum announcing single-batch loom cuttings.
+            <p className="font-serif-luxury text-sm text-[#666662]">
+              Only 4 seasonal dispatches per annum announcing single-batch loom cuttings.
             </p>
           </div>
 
           {dispatchSaved ? (
-            <div className="px-5 py-3.5 rounded-xl bg-[#ddd6cb]/10 border border-[#ddd6cb]/30 text-[#f2ede4] text-xs font-mono-luxury flex items-center gap-2">
-              <Check size={14} className="text-[#ddd6cb]" />
+            <div className="px-5 py-3 bg-[#F7F7F5] border border-[#D4D3CE] text-[#111111] text-xs font-mono-luxury flex items-center gap-2">
+              <Check size={14} className="text-[#111111]" />
               <span>Coordinates registered with the Atelier Dispatch.</span>
             </div>
           ) : (
@@ -54,13 +54,13 @@ export default function Footer({
                 type="email"
                 value={dispatchEmail}
                 onChange={(e) => setDispatchEmail(e.target.value)}
-                placeholder="Enter patron email..."
+                placeholder="Enter email address..."
                 required
-                className="px-4 py-3 rounded-xl bg-white/[0.03] border border-[#ddd6cb]/15 text-[#f2ede4] placeholder:text-[#7a756d] text-xs font-mono-luxury tracking-wider focus:outline-none focus:border-[#ddd6cb] sm:w-72"
+                className="px-4 py-3 bg-[#F7F7F5] border border-[#D4D3CE] text-[#111111] placeholder:text-[#8A8A85] text-xs font-mono-luxury focus:outline-none focus:border-[#111111] sm:w-72"
               />
               <button
                 type="submit"
-                className="px-6 py-3 rounded-xl bg-[#ddd6cb] hover:bg-[#f2ede4] text-[#060607] font-mono-luxury text-xs font-bold uppercase tracking-widest transition-colors shrink-0"
+                className="px-6 py-3 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-[11px] font-medium uppercase tracking-[0.2em] transition-colors shrink-0"
               >
                 Request Entry
               </button>
@@ -72,27 +72,27 @@ export default function Footer({
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-10">
           {/* Brand Col */}
           <div className="md:col-span-2 space-y-4">
-            <BrandLogo size="lg" variant="horizontal" subtitle="For the Odd Ones" textColor="text-[#f2ede4]" />
-            <p className="font-serif-luxury text-sm text-[#9e978d] leading-relaxed max-w-sm">
+            <BrandLogo size="lg" variant="horizontal" subtitle="For the Odd Ones" tone="dark" textColor="text-[#111111]" />
+            <p className="font-serif-luxury text-sm text-[#4A4A48] leading-relaxed max-w-sm">
               Crafted not for mass consumption, but for sensory weight and timeless drape.
               Pure double-faced Biella cashmere, Kyoto unwashed raw Habotai silk, and wild Andean vicuña underfleece.
             </p>
-            <div className="text-[11px] text-[#ddd6cb] flex items-center gap-2">
-              <ShieldCheck size={14} />
+            <div className="text-[11px] text-[#4A4A48] flex items-center gap-2">
+              <ShieldCheck size={14} className="text-[#111111]" />
               <span>Certified Traceable Italian &amp; Japanese Looms</span>
             </div>
           </div>
 
-          {/* Sizing & Wardrobe */}
+          {/* Commissions */}
           <div className="space-y-3">
-            <span className="text-[#f2ede4] text-[11px] font-bold uppercase tracking-widest block">
+            <span className="text-[#111111] text-[10.5px] font-semibold uppercase tracking-[0.2em] block">
               Commissions
             </span>
-            <ul className="space-y-2 text-[#8c867d]">
+            <ul className="space-y-2.5 text-[#666662]">
               <li>
                 <button
                   onClick={() => onNavigateCategory('all')}
-                  className="hover:text-[#f2ede4] transition-colors"
+                  className="hover:text-[#111111] transition-colors"
                 >
                   All Commissions
                 </button>
@@ -100,15 +100,15 @@ export default function Footer({
               <li>
                 <button
                   onClick={() => onNavigateCategory('specials')}
-                  className="hover:text-[#f2ede4] transition-colors"
+                  className="hover:text-[#111111] transition-colors"
                 >
-                  Odd Ones Specials (Hoodies)
+                  Odd Ones Specials
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => onNavigateCategory('originals')}
-                  className="hover:text-[#f2ede4] transition-colors"
+                  className="hover:text-[#111111] transition-colors"
                 >
                   Odd Ones Originals
                 </button>
@@ -116,16 +116,16 @@ export default function Footer({
             </ul>
           </div>
 
-          {/* Patron Services */}
+          {/* Maison & Services */}
           <div className="space-y-3">
-            <span className="text-[#f2ede4] text-[11px] font-bold uppercase tracking-widest block">
+            <span className="text-[#111111] text-[10.5px] font-semibold uppercase tracking-[0.2em] block">
               Maison &amp; Services
             </span>
-            <ul className="space-y-2 text-[#8c867d]">
+            <ul className="space-y-2.5 text-[#666662]">
               <li>
                 <button
                   onClick={() => onNavigateView('maison')}
-                  className="hover:text-[#f2ede4] transition-colors uppercase tracking-wider"
+                  className="hover:text-[#111111] transition-colors"
                 >
                   The Maison &amp; Lineage
                 </button>
@@ -133,7 +133,7 @@ export default function Footer({
               <li>
                 <button
                   onClick={() => onNavigateView('lookbook')}
-                  className="hover:text-[#f2ede4] transition-colors uppercase tracking-wider"
+                  className="hover:text-[#111111] transition-colors"
                 >
                   Campaign Lookbook
                 </button>
@@ -141,7 +141,7 @@ export default function Footer({
               <li>
                 <button
                   onClick={() => onNavigateView('tracking')}
-                  className="hover:text-[#f2ede4] transition-colors uppercase tracking-wider"
+                  className="hover:text-[#111111] transition-colors"
                 >
                   Courier Flight Escort
                 </button>
@@ -149,15 +149,15 @@ export default function Footer({
               <li>
                 <button
                   onClick={() => onNavigateView('account')}
-                  className="hover:text-[#f2ede4] transition-colors uppercase tracking-wider"
+                  className="hover:text-[#111111] transition-colors"
                 >
-                  Patron Lounge &amp; Specs
+                  Patron Lounge
                 </button>
               </li>
               <li>
                 <button
                   onClick={onOpenCard}
-                  className="hover:text-[#f2ede4] transition-colors uppercase tracking-wider"
+                  className="hover:text-[#111111] transition-colors"
                 >
                   Black Titanium Card
                 </button>
@@ -165,7 +165,7 @@ export default function Footer({
               <li>
                 <button
                   onClick={onOpenVault}
-                  className="hover:text-[#f2ede4] transition-colors uppercase tracking-wider"
+                  className="hover:text-[#111111] transition-colors"
                 >
                   The Solitary Vault
                 </button>
@@ -173,7 +173,7 @@ export default function Footer({
               <li>
                 <button
                   onClick={onOpenConcierge}
-                  className="hover:text-[#f2ede4] transition-colors uppercase tracking-wider"
+                  className="hover:text-[#111111] transition-colors"
                 >
                   Travelling Tailor
                 </button>
@@ -181,24 +181,24 @@ export default function Footer({
             </ul>
           </div>
 
-          {/* Private Escort & Tailor */}
+          {/* Private Escort */}
           <div className="space-y-3">
-            <span className="text-[#f2ede4] text-[11px] font-bold uppercase tracking-widest block">
+            <span className="text-[#111111] text-[10.5px] font-semibold uppercase tracking-[0.2em] block">
               Private Escort
             </span>
-            <div className="space-y-2 text-[#8c867d] text-[11px] font-serif-luxury">
+            <div className="space-y-2.5 text-[#666662] text-xs font-serif-luxury">
               <p>
-                <strong className="text-[#f2ede4] font-mono-luxury text-xs">Residence Fitting:</strong>
+                <strong className="text-[#111111] font-mono-luxury text-[11px] font-medium">Residence Fitting:</strong>
                 <br />
                 Traveling Master Tailor Liaison
               </p>
               <p>
-                <strong className="text-[#f2ede4] font-mono-luxury text-xs">Courier Flight:</strong>
+                <strong className="text-[#111111] font-mono-luxury text-[11px] font-medium">Courier Flight:</strong>
                 <br />
                 Hand-Carried Spanish Cedar Chest
               </p>
               <p>
-                <strong className="text-[#f2ede4] font-mono-luxury text-xs">Zero Public Stores:</strong>
+                <strong className="text-[#111111] font-mono-luxury text-[11px] font-medium">Zero Public Stores:</strong>
                 <br />
                 Confidential Single Allocations
               </p>
@@ -207,20 +207,18 @@ export default function Footer({
         </div>
 
         {/* Bottom Strip */}
-        <div className="pt-8 border-t border-[#ddd6cb]/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] text-[#7a756d]">
+        <div className="pt-8 border-t border-[#E6E5E2] flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] text-[#787873]">
           <div>
-            ODD ON≡ © MMXXVI • STRICT SINGLE-ALLOCATION COUTURE • ALL RIGHTS RESERVED
+            ODD ON≡ © MMXXVI · STRICT SINGLE-ALLOCATION COUTURE · ALL RIGHTS RESERVED
           </div>
 
-          <div className="flex items-center gap-6">
-            <button
-              onClick={scrollToTop}
-              className="text-[#ddd6cb] hover:text-white flex items-center gap-1.5 transition-colors"
-            >
-              <span>Return to Top</span>
-              <ArrowUp size={12} />
-            </button>
-          </div>
+          <button
+            onClick={scrollToTop}
+            className="text-[#111111] hover:opacity-70 flex items-center gap-1.5 transition-opacity uppercase tracking-widest"
+          >
+            <span>Return to Top</span>
+            <ArrowUp size={12} />
+          </button>
         </div>
       </div>
     </footer>

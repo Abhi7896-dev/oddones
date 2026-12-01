@@ -1,28 +1,12 @@
 import React, { useState } from 'react';
-import {
-  User,
-  ShieldCheck,
-  CreditCard,
-  Ruler,
-  Check,
-  Sparkles,
-  Download,
-  Clock,
-  Compass,
-  ArrowRight,
-  Lock,
-} from 'lucide-react';
+import { CreditCard, Ruler, Check } from 'lucide-react';
 import { PATRON_TIERS } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
 
 export default function PatronAccountView({
   patronName,
-  setPatronName,
   activeTier,
-  setActiveTier,
-  isVaultUnlocked,
   onOpenCardModal,
-  onOpenVault,
   onTrackOrder,
 }) {
   const [isEditingMeasurements, setIsEditingMeasurements] = useState(false);
@@ -50,7 +34,7 @@ export default function PatronAccountView({
     {
       id: 'OO-MMXXVI-8492-S',
       piece: 'The Monolith Cowl Hood',
-      edition: 'Edition 01 • Batch IV',
+      edition: 'Edition 01 · Batch IV',
       date: '24 Nov 2026',
       status: 'In Flight via Bonded Courier',
       value: '₹3,15,000 / $3,800',
@@ -66,61 +50,55 @@ export default function PatronAccountView({
   ];
 
   return (
-    <div className="pt-32 pb-24 px-6 sm:px-12 max-w-6xl mx-auto space-y-16 animate-fadeIn">
+    <div className="pt-32 pb-24 px-6 sm:px-10 max-w-6xl mx-auto space-y-14 animate-fadeIn">
       {/* Header Profile Banner */}
-      <div className="p-8 sm:p-10 rounded-3xl bg-[#0d0c0a] border border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-2xl">
+      <div className="p-8 sm:p-10 bg-[#F7F7F5] border border-[#E6E5E2] flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="flex items-center gap-5">
-          <div className="w-16 h-16 rounded-2xl bg-[#ddd6cb]/15 border border-[#ddd6cb]/30 flex items-center justify-center text-[#ddd6cb] text-2xl font-display-luxury font-bold">
+          <div className="w-16 h-16 bg-[#111111] text-white flex items-center justify-center text-2xl font-display-luxury font-normal">
             {patronName ? patronName.charAt(0) : 'P'}
           </div>
 
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono-luxury uppercase tracking-[0.25em] text-[#ddd6cb] font-bold">
-                {tierData.name} • {tierData.code}
+              <span className="text-[10px] font-mono-luxury uppercase tracking-[0.24em] text-[#666662]">
+                {tierData.name} · {tierData.code}
               </span>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
             </div>
 
-            <h1 className="font-display-luxury text-2xl sm:text-3xl text-[#f2ede4]">
+            <h1 className="font-display-luxury text-2xl sm:text-3xl text-[#111111]">
               {patronName}
             </h1>
-            <p className="font-serif-luxury text-xs text-[#9e9587]">
-              Patron Record #AT-2026-9921 • Altamount Road Chambers
+            <p className="font-serif-luxury text-xs text-[#666662]">
+              Patron Record #AT-2026-9921 · Altamount Road Chambers
             </p>
           </div>
         </div>
 
-        {/* Card CTA */}
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => {
-              tactileAudio.playCardFlip();
-              onOpenCardModal();
-            }}
-            className="px-5 py-3 rounded-xl bg-gradient-to-r from-[#ddd6cb] to-[#ece6dc] text-[#060607] font-mono-luxury text-xs font-bold uppercase tracking-wider hover:scale-105 transition-transform flex items-center gap-2 shadow-xl"
-          >
-            <CreditCard size={14} />
-            <span>View Titanium Black Card</span>
-          </button>
-        </div>
+        <button
+          onClick={() => {
+            tactileAudio.playCardFlip();
+            onOpenCardModal();
+          }}
+          className="px-5 py-3 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-xs uppercase tracking-wider transition-colors flex items-center gap-2"
+        >
+          <CreditCard size={14} />
+          <span>View Titanium Pass</span>
+        </button>
       </div>
 
       {/* Privileges Grid */}
       <div className="space-y-4">
-        <h3 className="font-display-luxury text-xl sm:text-2xl text-[#f2ede4]">
-          Your Sovereign Privileges
+        <h3 className="font-display-luxury text-xl sm:text-2xl text-[#111111]">
+          Sovereign Privileges
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {tierData.privileges.map((priv, idx) => (
-            <div
-              key={idx}
-              className="p-4 rounded-xl bg-white/[0.02] border border-white/10 space-y-2"
-            >
-              <div className="w-7 h-7 rounded-lg bg-[#ddd6cb]/10 text-[#ddd6cb] flex items-center justify-center text-xs font-mono-luxury font-bold">
+            <div key={idx} className="p-5 bg-white border border-[#E6E5E2] space-y-2.5">
+              <div className="text-xs font-mono-luxury font-semibold text-[#111111]">
                 0{idx + 1}
               </div>
-              <p className="font-serif-luxury text-xs text-[#b5aea3] leading-relaxed">
+              <p className="font-serif-luxury text-sm text-[#4A4A48] leading-relaxed">
                 {priv}
               </p>
             </div>
@@ -129,19 +107,19 @@ export default function PatronAccountView({
       </div>
 
       {/* Bespoke Measurement Profile */}
-      <div className="p-8 rounded-2xl bg-[#0b0b0d] border border-white/10 space-y-6">
+      <div className="p-8 bg-white border border-[#E6E5E2] space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-[#ddd6cb]">
-              <Ruler size={16} />
-              <span className="font-mono-luxury text-xs uppercase tracking-widest font-bold">
+            <div className="flex items-center gap-2 text-[#111111]">
+              <Ruler size={15} />
+              <span className="font-mono-luxury text-[10px] uppercase tracking-[0.22em]">
                 Atelier Calibration Matrix
               </span>
             </div>
-            <h3 className="font-display-luxury text-xl text-[#f2ede4]">
+            <h3 className="font-display-luxury text-xl text-[#111111]">
               Personal Anatomy Specifications
             </h3>
-            <p className="font-serif-luxury text-xs text-[#8c867d]">
+            <p className="font-serif-luxury text-xs text-[#666662]">
               Our traveling tailors reference these values when preparing your garments before dispatch.
             </p>
           </div>
@@ -151,22 +129,22 @@ export default function PatronAccountView({
               tactileAudio.playClick();
               setIsEditingMeasurements(!isEditingMeasurements);
             }}
-            className="px-4 py-2 rounded-lg border border-white/15 hover:border-[#ddd6cb] text-xs font-mono-luxury uppercase tracking-wider text-white transition-colors"
+            className="px-4 py-2 border border-[#D4D3CE] hover:border-[#111111] text-xs font-mono-luxury uppercase tracking-wider text-[#111111] transition-colors"
           >
             {isEditingMeasurements ? 'Cancel' : 'Edit Measurements'}
           </button>
         </div>
 
         {saveSuccess && (
-          <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono-luxury flex items-center gap-2">
-            <Check size={14} /> Measurements updated in the Atelier Loom Registry.
+          <div className="p-3 bg-[#F7F7F5] border border-emerald-700/30 text-emerald-700 text-xs font-mono-luxury flex items-center gap-2">
+            <Check size={14} /> Measurements updated in the Atelier Registry.
           </div>
         )}
 
         <form onSubmit={handleSaveMeasurements} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
           {Object.entries(measurements).map(([key, val]) => (
-            <div key={key} className="p-3.5 rounded-xl bg-white/[0.02] border border-white/10 space-y-1">
-              <span className="text-[10px] font-mono-luxury uppercase tracking-widest text-[#8c867d] block">
+            <div key={key} className="p-3.5 bg-[#F7F7F5] border border-[#E6E5E2] space-y-1">
+              <span className="text-[10px] font-mono-luxury uppercase tracking-widest text-[#787873] block">
                 {key}
               </span>
               {isEditingMeasurements ? (
@@ -174,10 +152,10 @@ export default function PatronAccountView({
                   type="text"
                   value={val}
                   onChange={(e) => setMeasurements({ ...measurements, [key]: e.target.value })}
-                  className="w-full bg-black/60 border border-[#ddd6cb] rounded p-1 text-xs font-mono-luxury text-white"
+                  className="w-full bg-white border border-[#111111] p-1 text-xs font-mono-luxury text-[#111111]"
                 />
               ) : (
-                <div className="text-sm font-mono-luxury font-bold text-white">{val}</div>
+                <div className="text-sm font-mono-luxury font-semibold text-[#111111]">{val}</div>
               )}
             </div>
           ))}
@@ -186,7 +164,7 @@ export default function PatronAccountView({
             <div className="col-span-full pt-2">
               <button
                 type="submit"
-                className="px-6 py-2.5 rounded-lg bg-[#ddd6cb] text-[#060607] font-mono-luxury text-xs font-bold uppercase tracking-wider"
+                className="px-6 py-2.5 bg-[#111111] text-white font-mono-luxury text-xs uppercase tracking-wider"
               >
                 Save Atelier Specs
               </button>
@@ -196,36 +174,36 @@ export default function PatronAccountView({
       </div>
 
       {/* Allocation Order History */}
-      <div className="space-y-6">
-        <h3 className="font-display-luxury text-xl sm:text-2xl text-[#f2ede4]">
+      <div className="space-y-5">
+        <h3 className="font-display-luxury text-xl sm:text-2xl text-[#111111]">
           Wardrobe Allocation Ledger
         </h3>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           {orderHistory.map((order) => (
             <div
               key={order.id}
-              className="p-5 sm:p-6 rounded-2xl bg-white/[0.02] border border-white/10 hover:border-white/20 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+              className="p-5 sm:p-6 bg-white border border-[#E6E5E2] flex flex-col md:flex-row md:items-center justify-between gap-4"
             >
               <div className="space-y-1">
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-mono-luxury font-bold text-[#ddd6cb]">
+                  <span className="text-sm font-mono-luxury font-semibold text-[#111111]">
                     {order.id}
                   </span>
-                  <span className="text-[11px] font-mono-luxury text-white/40">
+                  <span className="text-[11px] font-mono-luxury text-[#787873]">
                     Allocated on {order.date}
                   </span>
                 </div>
-                <h4 className="font-display-luxury text-base sm:text-lg text-[#f2ede4]">
+                <h4 className="font-display-luxury text-base sm:text-lg text-[#111111]">
                   {order.piece}
                 </h4>
-                <div className="text-xs font-serif-luxury text-[#9e9587]">
-                  {order.edition} • Value: <strong className="text-white">{order.value}</strong>
+                <div className="text-xs font-serif-luxury text-[#666662]">
+                  {order.edition} · Value: <strong className="text-[#111111]">{order.value}</strong>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <div className="px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-mono-luxury uppercase tracking-wider font-semibold">
+                <div className="px-3 py-1.5 bg-[#F7F7F5] border border-[#E6E5E2] text-emerald-700 text-[10px] font-mono-luxury uppercase tracking-wider font-medium">
                   {order.status}
                 </div>
 
@@ -234,7 +212,7 @@ export default function PatronAccountView({
                     tactileAudio.playClick();
                     onTrackOrder(order.id);
                   }}
-                  className="px-4 py-2 rounded-lg bg-white/10 hover:bg-[#ddd6cb] hover:text-[#060607] text-white font-mono-luxury text-xs uppercase tracking-wider transition-colors"
+                  className="px-4 py-2 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-xs uppercase tracking-wider transition-colors"
                 >
                   Track Escort
                 </button>

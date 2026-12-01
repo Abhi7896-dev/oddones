@@ -9,25 +9,21 @@
     --font-mono: 'Space Mono', monospace;
     --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
 
-    /* Obsidian & Brushed Champagne-Silver Palette */
-    --bg-obsidian: #060607;
-    --bg-charcoal: #0b0b0d;
-    --bg-surface: #121215;
-    --bg-elevated: #18181c;
-    --text-ivory: #f2ede4;
-    --text-platinum: #ddd6cb;
-    --text-silver: #b5aea3;
-    --text-muted: #7a756d;
-    --accent-platinum: #ddd6cb;
-    --accent-champagne: #e8e1d5;
-    --border-hairline: rgba(221, 214, 203, 0.08);
-    --border-platinum: rgba(221, 214, 203, 0.25);
+    /* Minimalist Gallery White & Obsidian Ink Palette */
+    --bg-canvas: #ffffff;
+    --bg-surface: #f7f7f5;
+    --bg-elevated: #f0efec;
+    --text-ink: #111111;
+    --text-secondary: #4a4a48;
+    --text-muted: #787873;
+    --border-hairline: rgba(17, 17, 17, 0.08);
+    --border-strong: rgba(17, 17, 17, 0.18);
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: var(--bg-obsidian);
-    color: var(--text-ivory);
+    background-color: var(--bg-canvas);
+    color: var(--text-ink);
     overflow-x: hidden;
   }
 }
@@ -48,84 +44,15 @@
   font-family: var(--font-mono);
 }
 
-/* Subtle Matte Obsidian Grain */
-.luxury-noise {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
-}
-
-/* Brushed Platinum Text Gradient */
-.text-platinum-gradient {
-  background: linear-gradient(135deg, #f6f2eb 0%, #d8d1c5 45%, #a8a196 75%, #ece6dc 100%);
+/* Crisp Editorial Gradient Text */
+.text-ink-gradient {
+  background: linear-gradient(135deg, #111111 0%, #3a3a38 60%, #111111 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* Atmospheric Drifting Silver Silk Orbs */
-@keyframes auroraDriftOne {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.4;
-  }
-  50% {
-    transform: translate3d(6%, 4%, 0) scale(1.1);
-    opacity: 0.65;
-  }
-}
-
-@keyframes auroraDriftTwo {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1.05);
-    opacity: 0.3;
-  }
-  50% {
-    transform: translate3d(-5%, -6%, 0) scale(0.95);
-    opacity: 0.55;
-  }
-}
-
-.animate-aurora-1 {
-  animation: auroraDriftOne 24s ease-in-out infinite;
-}
-
-.animate-aurora-2 {
-  animation: auroraDriftTwo 30s ease-in-out infinite;
-}
-
 /* Ultra-Fluid Page & Modal Entrances */
 @keyframes luxuryEnter {
-  0% {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes sceneEnter {
-  0% {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes modalSlide {
-  0% {
-    opacity: 0;
-    transform: translateY(28px) scale(0.985);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes fadeIn {
   0% {
     opacity: 0;
     transform: translateY(8px);
@@ -136,62 +63,51 @@
   }
 }
 
-.animate-luxury-enter {
-  animation: luxuryEnter 0.42s var(--ease-luxury) both;
+@keyframes modalSlide {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-.animate-scene-enter {
-  animation: sceneEnter 0.55s var(--ease-luxury) both;
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-luxury-enter {
+  animation: luxuryEnter 0.35s var(--ease-luxury) both;
 }
 
 .animate-modal-slide {
-  animation: modalSlide 0.45s var(--ease-luxury) both;
+  animation: modalSlide 0.35s var(--ease-luxury) both;
 }
 
 .animate-fadeIn {
-  animation: fadeIn 0.38s var(--ease-luxury) both;
+  animation: fadeIn 0.28s var(--ease-luxury) both;
 }
 
-/* Shimmer for Titanium Card & Crest */
-@keyframes cardSheen {
-  0% { transform: translateX(-150%) rotate(25deg); }
-  50%, 100% { transform: translateX(250%) rotate(25deg); }
-}
-
-.sheen-effect {
-  position: relative;
-  overflow: hidden;
-}
-
-.sheen-effect::after {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(
-    60deg,
-    rgba(255, 255, 255, 0) 30%,
-    rgba(221, 214, 203, 0.14) 50%,
-    rgba(255, 255, 255, 0) 70%
-  );
-  transform: rotate(25deg);
-  animation: cardSheen 8s infinite cubic-bezier(0.4, 0, 0.2, 1);
-  pointer-events: none;
-}
-
-/* Custom Scrollbar */
+/* Minimalist Scrollbar */
 ::-webkit-scrollbar {
-  width: 3px;
+  width: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: #060607;
+  background: #ffffff;
 }
 ::-webkit-scrollbar-thumb {
-  background: #232328;
-  border-radius: 1px;
+  background: #d4d3ce;
+  border-radius: 2px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #ddd6cb;
+  background: #111111;
 }

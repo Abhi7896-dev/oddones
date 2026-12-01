@@ -10,12 +10,14 @@ import LookbookSection from './components/LookbookSection';
 import Philosophy from './components/Philosophy';
 import Footer from './components/Footer';
 import MaisonView from './components/MaisonView';
+import ComingSoonView from './components/ComingSoonView';
 import OrderTrackingView from './components/OrderTrackingView';
 import PatronAccountView from './components/PatronAccountView';
 import BlackCardModal from './components/BlackCardModal';
 import PatronVault from './components/PatronVault';
 import ConciergeModal from './components/ConciergeModal';
 import DimensionalBackground from './components/DimensionalBackground';
+import OddOneCursor from './components/OddOneCursor';
 import HousePortals from './components/HousePortals';
 import { PRODUCTS } from './data/garments';
 import { tactileAudio } from './utils/audio';
@@ -74,7 +76,7 @@ export default function App() {
   const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
   const [isConciergeModalOpen, setIsConciergeModalOpen] = useState(false);
 
-  // Mouse tracking for ambient museum spotlight
+  // Subtle mouse tracking for white-canvas kinetic background
   const [mousePos, setMousePos] = useState({ x: 600, y: 300 });
 
   useEffect(() => {
@@ -206,48 +208,16 @@ export default function App() {
   const totalCartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-b from-[#060607] via-[#0a0a0c] to-[#050506] text-[#f2ede4] luxury-noise overflow-x-hidden selection:bg-[#ddd6cb] selection:text-[#060607]">
-      {/* Multi-layered Atmospheric Obsidian & Brushed Platinum Aurora Background */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        {/* Drifting Brushed Platinum Silk Orb */}
-        <div
-          className="absolute -top-[15%] -left-[10%] w-[75vw] h-[75vw] max-w-[950px] max-h-[950px] rounded-full blur-[160px] animate-aurora-1"
-          style={{
-            background: 'radial-gradient(circle, rgba(221,214,203,0.065) 0%, rgba(140,134,125,0.025) 45%, transparent 70%)',
-          }}
-        />
-        {/* Drifting Deep Graphite / Champagne-Silver Mist Orb */}
-        <div
-          className="absolute -bottom-[20%] -right-[10%] w-[70vw] h-[70vw] max-w-[900px] max-h-[900px] rounded-full blur-[180px] animate-aurora-2"
-          style={{
-            background: 'radial-gradient(circle, rgba(232,225,213,0.05) 0%, rgba(80,78,74,0.03) 50%, transparent 75%)',
-          }}
-        />
-        {/* Architectural Hairline Vertical Grid */}
-        <div className="max-w-7xl mx-auto h-full px-6 sm:px-12 grid grid-cols-4 opacity-[0.03]">
-          <div className="border-l border-[#ddd6cb] h-full" />
-          <div className="border-l border-[#ddd6cb] h-full" />
-          <div className="border-l border-[#ddd6cb] h-full" />
-          <div className="border-l border-r border-[#ddd6cb] h-full" />
-        </div>
-      </div>
+    <div className="relative min-h-screen bg-white text-[#111111] overflow-x-hidden selection:bg-[#111111] selection:text-white">
+      {/* Custom ODD ON≡ Cursor & Scroll Progress Thread */}
+      <OddOneCursor />
 
-      {/* Dynamic 3D Dimensional Architectural Background (Morphs on Navbar / Category Switch) */}
+      {/* Subtle White-Canvas 3D Motion Graphics */}
       <DimensionalBackground
         activeView={activeView}
         activeCategory={activeCategory}
         mousePos={mousePos}
       />
-
-      {/* Interactive Museum Gallery Spotlight following the cursor */}
-      <div
-        className="fixed inset-0 pointer-events-none z-0 transition-opacity duration-1000"
-        style={{
-          background: `radial-gradient(900px circle at ${mousePos.x}px ${mousePos.y}px, rgba(221, 214, 203, 0.055), transparent 70%)`,
-        }}
-      />
-
-      {/* no transition veil — pure CSS page enter */}
 
       {/* Minimal Couture Sticky Header */}
       <Header
@@ -307,7 +277,12 @@ export default function App() {
           </div>
         )}
 
-        {/* VIEW 3: CAMPAIGN LOOKBOOK */}
+        {/* VIEW 3: COMING SOON */}
+        {activeView === 'coming-soon' && (
+          <ComingSoonView onOpenConcierge={() => setIsConciergeModalOpen(true)} />
+        )}
+
+        {/* VIEW 4: CAMPAIGN LOOKBOOK */}
         {activeView === 'lookbook' && (
           <div className="pt-16">
             <LookbookSection
