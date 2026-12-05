@@ -83,7 +83,7 @@ export default function PatronVault({
               Private Salon Gate
             </span>
             <h3 className="font-display-luxury text-2xl sm:text-3xl uppercase tracking-wider text-[#111111] mb-3">
-              The Patron Vault
+              The Member Vault
             </h3>
             <p className="font-serif-luxury text-base text-[#4A4A48] mb-7 max-w-md mx-auto leading-relaxed">
               Entry is reserved for Odd One Privé and Sovereign Circle cardholders. Unlocks unlisted allocations and priority concierge appointments.
@@ -94,7 +94,7 @@ export default function PatronVault({
                 type="text"
                 value={passkeyInput}
                 onChange={(e) => setPasskeyInput(e.target.value)}
-                placeholder="ENTER PATRON CIPHER OR TOKEN"
+                placeholder="ENTER MEMBER CIPHER OR TOKEN"
                 className="w-full bg-[#F7F7F5] border border-[#D4D3CE] px-4 py-3.5 text-center font-mono-luxury text-xs tracking-[0.22em] text-[#111111] placeholder:text-[#8A8A85] focus:outline-none focus:border-[#111111] uppercase"
               />
 
@@ -133,7 +133,7 @@ export default function PatronVault({
                 </div>
                 <div>
                   <span className="font-mono-luxury text-[9.5px] uppercase tracking-widest text-emerald-700 block">
-                    Patron Authenticated · Privé Level I
+                    Member Authenticated · Privé Level I
                   </span>
                   <h4 className="font-display-luxury text-lg text-[#111111]">
                     {patronName || 'Alexander Vane'}
@@ -187,7 +187,7 @@ export default function PatronVault({
                 </span>
               </div>
               <p className="font-serif-luxury text-sm text-[#4A4A48] leading-relaxed">
-                As a verified patron, schedule a private one-on-one consultation with our master atelier liaison.
+                As a verified member, schedule a private one-on-one consultation with our master atelier liaison.
               </p>
 
               {salonBooked ? (

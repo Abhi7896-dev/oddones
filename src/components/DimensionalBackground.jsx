@@ -12,8 +12,12 @@ export default function DimensionalBackground({
   const mouseRef = useRef(mousePos);
 
   useEffect(() => {
-    mouseRef.current = mousePos;
-  }, [mousePos]);
+    const onMove = (e) => {
+      mouseRef.current = { x: e.clientX, y: e.clientY };
+    };
+    window.addEventListener('mousemove', onMove, { passive: true });
+    return () => window.removeEventListener('mousemove', onMove);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -51,27 +55,27 @@ export default function DimensionalBackground({
 
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Primary Warm Alabaster Daylight Wash (slowly drifting)
+      // 1. Soft Warm Cream-Peach Daylight Wash (slowly drifting)
       const x1 = width * (0.28 + Math.sin(t * 0.7) * 0.08) + (smoothMx - 0.5) * 40;
       const y1 = height * (0.25 + Math.cos(t * 0.5) * 0.08) + (smoothMy - 0.5) * 30;
-      const r1 = Math.max(width, height) * 0.55;
+      const r1 = Math.max(width, height) * 0.58;
 
       const grad1 = ctx.createRadialGradient(x1, y1, 0, x1, y1, r1);
-      grad1.addColorStop(0, 'rgba(241, 238, 232, 0.85)');
-      grad1.addColorStop(0.5, 'rgba(247, 245, 241, 0.45)');
-      grad1.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      grad1.addColorStop(0, 'rgba(246, 224, 207, 0.62)');
+      grad1.addColorStop(0.5, 'rgba(249, 236, 225, 0.34)');
+      grad1.addColorStop(1, 'rgba(246, 243, 238, 0)');
       ctx.fillStyle = grad1;
       ctx.fillRect(0, 0, width, height);
 
-      // 2. Secondary Soft Pearl Shadow Wash (counter-drifting)
+      // 2. Secondary Light Dove-Grey Stone Wash (counter-drifting)
       const x2 = width * (0.75 + Math.cos(t * 0.6) * 0.08) - (smoothMx - 0.5) * 30;
       const y2 = height * (0.72 + Math.sin(t * 0.8) * 0.08) - (smoothMy - 0.5) * 25;
-      const r2 = Math.max(width, height) * 0.5;
+      const r2 = Math.max(width, height) * 0.54;
 
       const grad2 = ctx.createRadialGradient(x2, y2, 0, x2, y2, r2);
-      grad2.addColorStop(0, 'rgba(236, 233, 226, 0.65)');
-      grad2.addColorStop(0.55, 'rgba(246, 245, 242, 0.3)');
-      grad2.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      grad2.addColorStop(0, 'rgba(222, 222, 220, 0.65)');
+      grad2.addColorStop(0.55, 'rgba(235, 233, 229, 0.32)');
+      grad2.addColorStop(1, 'rgba(246, 243, 238, 0)');
       ctx.fillStyle = grad2;
       ctx.fillRect(0, 0, width, height);
 

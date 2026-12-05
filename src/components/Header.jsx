@@ -16,8 +16,6 @@ import { CURRENCIES } from '../data/garments';
 export default function Header({
   activeView = 'home',
   onNavigate,
-  isVaultUnlocked,
-  setIsVaultModalOpen,
   setIsCardModalOpen,
   cartCount = 0,
   onOpenCart,
@@ -43,7 +41,6 @@ export default function Header({
     { id: 'specials', label: 'Specials', view: 'collection', categoryId: 'specials' },
     { id: 'originals', label: 'Originals', view: 'collection', categoryId: 'originals' },
     { id: 'coming-soon', label: 'Coming Soon', view: 'coming-soon' },
-    { id: 'lookbook', label: 'Lookbook', view: 'lookbook' },
     { id: 'about', label: 'About', view: 'maison' },
   ];
 
@@ -57,8 +54,8 @@ export default function Header({
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         isScrolled
-          ? 'bg-white/95 backdrop-blur-xl border-b border-[#E6E5E2] py-3.5'
-          : 'bg-white/85 backdrop-blur-md border-b border-transparent py-4'
+          ? 'bg-[#F6F3EE]/95 backdrop-blur-xl border-b border-[#E3DDD5] py-3.5'
+          : 'bg-[#F6F3EE]/82 backdrop-blur-md border-b border-transparent py-4'
       }`}
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-10 flex items-center justify-between gap-4">
@@ -101,10 +98,10 @@ export default function Header({
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item)}
-                className={`group relative py-1.5 text-[10.5px] font-crest-luxury tracking-[0.28em] uppercase transition-colors duration-200 ${
+                className={`group relative py-1.5 text-[11.5px] font-sans tracking-[0.16em] uppercase transition-colors duration-200 ${
                   isActive
                     ? 'text-[#111111] font-semibold'
-                    : 'text-[#787873] hover:text-[#111111]'
+                    : 'text-[#4A4A48] hover:text-[#111111] font-medium'
                 }`}
               >
                 <span>{item.label}</span>
@@ -162,8 +159,8 @@ export default function Header({
               onOpenSearch();
             }}
             className="p-2 text-[#555552] hover:text-[#111111] transition-colors rounded-md hover:bg-[#F7F7F5]"
-            title="Search Archive (Cmd + K)"
-            aria-label="Search Archive"
+            title="Search Products (Cmd + K)"
+            aria-label="Search Products"
           >
             <Search size={16} strokeWidth={1.75} />
           </button>
@@ -192,8 +189,8 @@ export default function Header({
             className={`p-2 transition-colors rounded-md hover:bg-[#F7F7F5] ${
               activeView === 'account' ? 'text-[#111111] bg-[#F7F7F5]' : 'text-[#555552] hover:text-[#111111]'
             }`}
-            title="Patron Account"
-            aria-label="Patron Account"
+            title="Account"
+            aria-label="Account"
           >
             <User size={16} strokeWidth={1.75} />
           </button>
@@ -214,22 +211,6 @@ export default function Header({
                 {cartCount}
               </span>
             )}
-          </button>
-
-          {/* Vault Key */}
-          <button
-            onClick={() => {
-              tactileAudio.playCardFlip();
-              setIsVaultModalOpen(true);
-            }}
-            className={`hidden md:flex items-center gap-1.5 ml-1 px-3.5 py-1.5 text-[10px] font-mono-luxury tracking-[0.2em] uppercase transition-all duration-200 border ${
-              isVaultUnlocked
-                ? 'border-[#111111] bg-[#111111] text-white'
-                : 'border-[#D4D3CE] bg-white text-[#4A4A48] hover:text-[#111111] hover:border-[#111111]'
-            }`}
-          >
-            <Lock size={10} />
-            <span>{isVaultUnlocked ? 'Vault' : 'Private'}</span>
           </button>
         </div>
       </div>
@@ -263,7 +244,7 @@ export default function Header({
               }}
               className="w-full text-left py-3 text-xs font-mono-luxury uppercase tracking-[0.22em] text-[#787873] border-b border-[#F0EFEC]"
             >
-              Patron Lounge
+              Account
             </button>
             <button
               onClick={() => {
@@ -277,27 +258,38 @@ export default function Header({
             </button>
           </div>
 
-          <div className="pt-3 border-t border-[#E6E5E2] flex items-center justify-between">
-            <button
-              onClick={() => {
-                tactileAudio.playCardFlip();
-                setIsCardModalOpen(true);
-                setIsMobileMenuOpen(false);
-              }}
-              className="text-[11px] font-mono-luxury text-[#111111] uppercase tracking-widest"
-            >
-              Titanium Pass
-            </button>
-            <button
-              onClick={() => {
-                tactileAudio.playCardFlip();
-                setIsVaultModalOpen(true);
-                setIsMobileMenuOpen(false);
-              }}
-              className="text-[11px] font-mono-luxury text-[#666662] uppercase tracking-widest"
-            >
-              Private Vault
-            </button>
+          <div className="pt-3 border-t border-[#E6E5E2] flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5">
+              {Object.keys(CURRENCIES).map((cKey) => (
+                <button
+                  key={cKey}
+                  onClick={() => {
+                    tactileAudio.playClick();
+                    setCurrency(cKey);
+                  }}
+                  className={`px-2.5 py-1 text-[10px] font-mono-luxury border transition-colors ${
+                    currency === cKey
+                      ? 'border-[#111111] bg-[#111111] text-white font-semibold'
+                      : 'border-[#D4D3CE] text-[#666662]'
+                  }`}
+                >
+                  {cKey}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => {
+                  tactileAudio.playCardFlip();
+                  setIsCardModalOpen(true);
+                  setIsMobileMenuOpen(false);
+                }}
+                className="text-[11px] font-mono-luxury text-[#111111] uppercase tracking-widest"
+              >
+                The Odd Pass
+              </button>
+            </div>
           </div>
         </div>
       )}

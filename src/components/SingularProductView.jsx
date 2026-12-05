@@ -169,7 +169,7 @@ export default function SingularProductView({
             </div>
 
             <p className="font-serif-luxury text-xs text-white/40 italic pt-1">
-              Limit strictly enforced: One allocation per patron. Patterns decommissioned permanently upon 11th claim.
+              Limit strictly enforced: One allocation per member. Patterns decommissioned permanently upon 11th claim.
             </p>
           </div>
 

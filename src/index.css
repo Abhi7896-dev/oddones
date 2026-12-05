@@ -2,31 +2,41 @@
 
 @layer base {
   :root {
-    --font-serif: 'Cormorant Garamond', Georgia, serif;
-    --font-display: 'Syne', 'Cinzel', sans-serif;
+    --font-serif: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-crest: 'Cinzel', serif;
-    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'Space Mono', monospace;
+    --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'DM Mono', monospace;
     --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
 
-    /* Minimalist Gallery White & Obsidian Ink Palette */
-    --bg-canvas: #ffffff;
-    --bg-surface: #f7f7f5;
-    --bg-elevated: #f0efec;
+    /* Warm Light Grey, Cream & Soft Peach Editorial Palette */
+    --bg-canvas: #f6f3ee;
+    --bg-surface: #efece6;
+    --bg-elevated: #fbf8f4;
     --text-ink: #111111;
     --text-secondary: #4a4a48;
     --text-muted: #787873;
-    --border-hairline: rgba(17, 17, 17, 0.08);
+    --border-hairline: rgba(17, 17, 17, 0.09);
     --border-strong: rgba(17, 17, 17, 0.18);
   }
 
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
   body {
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
     background-color: var(--bg-canvas);
     color: var(--text-ink);
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
-    letter-spacing: 0.01em;
+    line-height: 1.6;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
   }
 }
 
@@ -36,6 +46,7 @@
 
 .font-display-luxury {
   font-family: var(--font-display);
+  letter-spacing: -0.03em;
 }
 
 .font-crest-luxury {
@@ -59,6 +70,7 @@
     opacity: 0;
     transform: translateY(8px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -70,6 +82,7 @@
     opacity: 0;
     transform: translateY(16px) scale(0.99);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -81,6 +94,7 @@
     opacity: 0;
     transform: translateY(6px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -89,6 +103,22 @@
 
 .animate-luxury-enter {
   animation: luxuryEnter 0.35s var(--ease-luxury) both;
+}
+
+@keyframes oddEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.994);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-odd-enter {
+  animation: oddEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-modal-slide {
@@ -100,9 +130,12 @@
 }
 
 @keyframes floatGentle {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translate3d(0, 0, 0) rotate(-1.5deg);
   }
+
   50% {
     transform: translate3d(0, -10px, 0) rotate(0.8deg);
   }
@@ -116,13 +149,1785 @@
 ::-webkit-scrollbar {
   width: 5px;
 }
+
 ::-webkit-scrollbar-track {
-  background: #ffffff;
+  background: #f6f3ee;
 }
+
 ::-webkit-scrollbar-thumb {
   background: #d4d3ce;
   border-radius: 2px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: #111111;
+}
+
+/* =========================================================
+   ODD ONE Pre-order Landing Dashboard (Reference Layout)
+   ========================================================= */
+.odd-landing {
+  --paper: #eeede8;
+  --ink: #080808;
+  --muted: #77766f;
+  --line: #d1cfc8;
+  --mono: "DM Mono", monospace;
+  --sans: "Manrope", Arial, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+
+.odd-landing .odd-micro {
+  font: 9.5px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.odd-landing .odd-topbar {
+  height: 32px;
+  background: #050505;
+  color: #f5f4ef;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5vw;
+}
+
+.odd-landing .odd-topbar span:last-child {
+  opacity: 0.7;
+}
+
+.odd-landing .odd-hero {
+  height: min(650px, calc(100svh - 106px));
+  min-height: 500px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 0 5vw;
+  border-bottom: 1px solid var(--line);
+}
+
+.odd-landing .odd-hero-title {
+  position: absolute;
+  left: 4vw;
+  right: 4vw;
+  top: 48%;
+  transform: translateY(-50%);
+  font-size: clamp(78px, 16.5vw, 240px);
+  line-height: 0.76;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.odd-landing .odd-hero-e {
+  color: #f5f4ef;
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: baseline;
+  margin-left: 0.02em;
+}
+
+.odd-landing .odd-hero-bars {
+  width: 0.56em;
+  height: 0.71em;
+  display: block;
+}
+
+.odd-landing .odd-hero-model {
+  position: absolute;
+  height: 94%;
+  max-width: 44%;
+  right: 1%;
+  bottom: 0;
+  object-fit: contain;
+  object-position: right bottom;
+  mix-blend-mode: multiply;
+  filter: grayscale(1) contrast(1.12);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.odd-landing .odd-hero-kicker {
+  position: absolute;
+  left: 8%;
+  top: 21%;
+  line-height: 2;
+  z-index: 2;
+}
+
+.odd-landing .odd-hero-kicker::after {
+  content: "";
+  display: block;
+  width: 30px;
+  height: 1px;
+  background: #111;
+  margin-top: 12px;
+}
+
+.odd-landing .odd-hero-note {
+  position: absolute;
+  right: 6%;
+  top: 16%;
+  line-height: 2;
+  text-align: right;
+  z-index: 4;
+}
+
+.odd-landing .odd-hero-actions {
+  position: absolute;
+  left: 8%;
+  bottom: 12%;
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  z-index: 2;
+}
+
+.odd-landing .odd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #050505;
+  color: #fff;
+  border: 1px solid #050505;
+  padding: 15px 22px;
+  font: 9.5px var(--mono);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transition: background-color 0.22s ease, color 0.22s ease, transform 0.15s ease;
+  cursor: pointer;
+}
+
+.odd-landing .odd-btn:hover {
+  background: transparent;
+  color: #050505;
+}
+
+.odd-landing .odd-btn:active {
+  transform: scale(0.98);
+}
+
+.odd-landing .odd-underlink {
+  font: 9.5px var(--mono);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border-bottom: 1px solid #111;
+  padding-bottom: 6px;
+  cursor: pointer;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.odd-landing .odd-underlink:hover {
+  opacity: 0.65;
+}
+
+.odd-landing .odd-category-intro {
+  padding: 62px 7vw 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.odd-landing .odd-category-intro h2 {
+  font-size: clamp(34px, 5vw, 62px);
+  letter-spacing: -0.08em;
+  line-height: 0.9;
+  margin: 14px 0 0;
+  font-weight: 600;
+}
+
+.odd-landing .odd-category-intro p {
+  max-width: 310px;
+  color: #5e5d56;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.odd-landing .odd-categories {
+  padding: 0 7vw 82px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.odd-landing .odd-category-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--t-surface, #f7f6f2);
+  border: 1px solid var(--t-border, #d1cfc8);
+  transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.odd-landing .odd-category-card:hover {
+  border-color: var(--t-accent, #080808);
+  transform: translateY(-2px);
+  box-shadow: 0 18px 42px rgba(8, 8, 8, 0.08);
+}
+
+.odd-landing .odd-category-media {
+  position: relative;
+  aspect-ratio: 4 / 4.2;
+  width: 100%;
+  overflow: hidden;
+  background: #dcdad4;
+}
+
+.odd-landing .odd-category-card.is-color .odd-category-media {
+  background: #171213;
+}
+
+.odd-landing .odd-category-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.odd-landing .odd-category-card.is-color .odd-category-media img {
+  filter: contrast(1.04);
+  object-fit: contain;
+  object-position: center;
+}
+
+.odd-landing .odd-category-card:hover .odd-category-media img {
+  transform: scale(1.035);
+}
+
+.odd-landing .odd-category-copy {
+  padding: 26px 28px 28px;
+  border-top: 1px solid var(--t-border, #d1cfc8);
+  color: var(--t-ink, #080808);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.odd-landing .odd-category-kicker {
+  color: var(--t-muted, #696861);
+}
+
+.odd-landing .odd-category-copy h3 {
+  font-size: clamp(26px, 2.9vw, 40px);
+  letter-spacing: -0.05em;
+  margin: 2px 0 0;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.odd-landing .odd-category-prefix {
+  font-weight: 300;
+  color: var(--t-muted, #696861);
+}
+
+.odd-landing .odd-category-copy p {
+  font-size: 13px;
+  color: var(--t-muted, #5e5d56);
+  line-height: 1.65;
+  max-width: 420px;
+  margin: 0 0 8px;
+}
+
+.odd-landing .odd-category-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  padding-top: 8px;
+}
+
+.odd-landing .odd-category-copy button,
+.odd-landing .odd-category-copy a {
+  display: inline-block;
+  border-bottom: 1px solid var(--t-accent, #080808);
+  padding-bottom: 6px;
+  font: 9.5px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--t-ink, #080808);
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.odd-landing .odd-category-copy button:hover,
+.odd-landing .odd-category-copy a:hover {
+  opacity: 0.65;
+}
+
+.odd-landing .odd-statement {
+  background: #080808;
+  color: #f2f0e9;
+  padding: 80px 7vw;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8vw;
+  align-items: center;
+}
+
+.odd-landing .odd-statement h2 {
+  font-size: clamp(40px, 6vw, 78px);
+  line-height: 0.88;
+  letter-spacing: -0.09em;
+  margin: 18px 0 0;
+  font-weight: 700;
+}
+
+.odd-landing .odd-statement h2 em {
+  font-style: normal;
+  color: #aaa69d;
+  font-weight: 300;
+}
+
+.odd-landing .odd-statement-copy p {
+  max-width: 440px;
+  font-size: 14px;
+  line-height: 1.85;
+  color: #c2bfb8;
+}
+
+.odd-landing .odd-statement-copy p+p {
+  margin-top: 14px;
+}
+
+.odd-landing .odd-statement-copy .odd-micro {
+  color: #aaa69d;
+}
+
+.odd-landing .odd-statement-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.odd-landing .odd-statement-metrics span {
+  display: block;
+  color: #8f8c84;
+  margin-bottom: 4px;
+}
+
+.odd-landing .odd-statement-metrics strong {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #f2f0e9;
+  font-weight: 600;
+}
+
+.odd-landing .odd-hero-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.odd-landing .odd-showcase {
+  padding: 20px 7vw 82px;
+}
+
+.odd-landing .odd-showcase-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+  margin-bottom: 24px;
+}
+
+.odd-landing .odd-showcase-head h3 {
+  font-size: clamp(24px, 3vw, 38px);
+  letter-spacing: -0.06em;
+  margin: 8px 0 0;
+  font-weight: 700;
+}
+
+.odd-landing .odd-showcase-tabs {
+  display: inline-flex;
+  border: 1px solid #bdbab2;
+  background: #e6e4dd;
+}
+
+.odd-landing .odd-showcase-tab {
+  padding: 11px 16px;
+  font: 9.5px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5e5d56;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.odd-landing .odd-showcase-tab.is-active {
+  background: #080808;
+  color: #f5f4ef;
+}
+
+.odd-landing .odd-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.odd-landing .odd-showcase-card {
+  background: #f5f4ef;
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  transition: border-color 0.25s ease, transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.odd-landing .odd-showcase-card:hover {
+  border-color: #080808;
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgba(8, 8, 8, 0.08);
+}
+
+.odd-landing .odd-showcase-img {
+  aspect-ratio: 4 / 5;
+  background: #dcdad4;
+  overflow: hidden;
+  position: relative;
+}
+
+.odd-landing .odd-showcase-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.25);
+  transition: transform 0.6s ease, filter 0.4s ease;
+}
+
+.odd-landing .odd-showcase-card:hover .odd-showcase-img img {
+  transform: scale(1.04);
+  filter: grayscale(0);
+}
+
+.odd-landing .odd-showcase-tag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  padding: 5px 10px;
+  background: var(--t-accent-bg, #080808);
+  color: var(--t-accent-ink, #f5f4ef);
+  border: 1px solid var(--t-accent, #080808);
+  letter-spacing: 0.16em;
+}
+
+html[data-theme="vice"] .odd-landing .odd-showcase-card {
+  box-shadow: 0 12px 34px rgba(255, 46, 136, 0.08);
+}
+
+html[data-theme="acid"] .odd-landing .odd-showcase-card:hover {
+  box-shadow: 0 14px 36px rgba(216, 255, 42, 0.14);
+}
+
+.odd-landing .odd-craft-strip {
+  padding: 10px 7vw 82px;
+}
+
+.odd-landing .odd-craft-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 22px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.odd-landing .odd-craft-head h3 {
+  font-size: clamp(22px, 2.8vw, 34px);
+  letter-spacing: -0.06em;
+  margin: 8px 0 0;
+  font-weight: 700;
+}
+
+.odd-landing .odd-craft-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 17px;
+}
+
+.odd-landing .odd-craft-card {
+  background: #e5e3dc;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.25s ease, transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.odd-landing .odd-craft-card:hover {
+  border-color: #080808;
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgba(8, 8, 8, 0.08);
+}
+
+.odd-landing .odd-craft-img-wrap {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #dcdad4;
+}
+
+.odd-landing .odd-craft-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+  transition: transform 0.6s ease;
+}
+
+.odd-landing .odd-craft-card:hover .odd-craft-img-wrap img {
+  transform: scale(1.05);
+}
+
+.odd-landing .odd-craft-meta {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.odd-landing .odd-craft-meta strong {
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  margin-top: 4px;
+}
+
+.odd-landing .odd-craft-meta span:last-child {
+  font-size: 12px;
+  color: #5e5d56;
+}
+
+.odd-landing .odd-card-spotlight {
+  padding: 72px 7vw 0;
+}
+
+.odd-landing .odd-card-spotlight-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.25fr;
+  gap: 5vw;
+  align-items: center;
+  padding: 40px;
+  border: 1px solid var(--line);
+  background: var(--t-surface, #e6e4dd);
+}
+
+.odd-landing .odd-card-spotlight h3 {
+  font-size: clamp(26px, 3.2vw, 42px);
+  letter-spacing: -0.06em;
+  line-height: 0.94;
+  font-weight: 700;
+  margin: 0;
+}
+
+.odd-landing .odd-card-copy {
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--muted);
+  max-width: 500px;
+}
+
+.odd-landing .odd-card-stage {
+  perspective: 1200px;
+  overflow: hidden;
+}
+
+.odd-landing .odd-radial-orbit-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.odd-landing .odd-radial-ring {
+  position: absolute;
+  border-radius: 9999px;
+  border: 1px dashed rgba(212, 175, 55, 0.28);
+}
+
+.odd-landing .odd-radial-ring-1 {
+  width: 240px;
+  height: 240px;
+  animation: oddSpinSlow 24s linear infinite;
+}
+
+.odd-landing .odd-radial-ring-2 {
+  width: 310px;
+  height: 310px;
+  border-style: solid;
+  border-color: rgba(212, 175, 55, 0.14);
+  animation: oddSpinReverse 34s linear infinite;
+}
+
+.odd-landing .odd-radial-ring-3 {
+  width: 375px;
+  height: 375px;
+  border-color: rgba(212, 175, 55, 0.16);
+  animation: oddSpinSlow 46s linear infinite;
+}
+
+.odd-landing .odd-radial-glow {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.2) 0%, transparent 70%);
+  filter: blur(18px);
+}
+
+@keyframes oddSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes oddSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes oddCardFloat3D {
+  0%, 100% {
+    transform: perspective(1200px) rotateX(3deg) rotateY(-5deg) translateY(0px);
+  }
+  50% {
+    transform: perspective(1200px) rotateX(-3deg) rotateY(5deg) translateY(-6px);
+  }
+}
+
+.odd-landing .odd-card-idle-float {
+  animation: oddCardFloat3D 6.5s ease-in-out infinite;
+}
+
+.odd-landing .odd-card-visual {
+  background: linear-gradient(135deg, #111113 0%, #1b1812 65%, #09090b 100%);
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  padding: 28px;
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.34);
+  transform-style: preserve-3d;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+  overflow: hidden;
+}
+
+.odd-landing .odd-card-visual:hover {
+  border-color: rgba(242, 214, 117, 0.85);
+}
+
+.odd-landing .odd-preorder {
+  padding: 100px 7vw 105px;
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 9vw;
+}
+
+.odd-landing .odd-preorder-intro h2 {
+  font-size: clamp(42px, 6vw, 78px);
+  line-height: 0.86;
+  letter-spacing: -0.09em;
+  margin: 18px 0 22px;
+  font-weight: 700;
+}
+
+.odd-landing .odd-preorder-intro p {
+  font-size: 13px;
+  line-height: 1.75;
+  color: #5e5d56;
+  max-width: 340px;
+}
+
+.odd-landing .odd-form-wrap {
+  border-top: 1px solid #080808;
+  padding-top: 24px;
+}
+
+.odd-landing .odd-form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.odd-landing .odd-form-heading strong {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.odd-landing .odd-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 18px;
+}
+
+.odd-landing .odd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.odd-landing .odd-field.full {
+  grid-column: 1 / -1;
+}
+
+.odd-landing .odd-field label {
+  font: 9.5px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #55534c;
+}
+
+.odd-landing .odd-field input,
+.odd-landing .odd-field select,
+.odd-landing .odd-field textarea {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #b5b2aa;
+  background: transparent;
+  padding: 11px 0 12px;
+  color: #111;
+  border-radius: 0;
+  outline: none;
+  font-size: 13px;
+  transition: border-color 0.2s ease;
+}
+
+.odd-landing .odd-field input::placeholder,
+.odd-landing .odd-field textarea::placeholder {
+  color: #939088;
+}
+
+.odd-landing .odd-field input:focus,
+.odd-landing .odd-field select:focus,
+.odd-landing .odd-field textarea:focus {
+  border-color: #080808;
+}
+
+.odd-landing .odd-field textarea {
+  resize: vertical;
+  min-height: 60px;
+}
+
+.odd-landing .odd-form-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: center;
+  margin-top: 28px;
+}
+
+.odd-landing .odd-form-foot p {
+  font-size: 11px;
+  color: #68675f;
+  line-height: 1.6;
+  max-width: 300px;
+}
+
+.odd-landing .odd-form-foot button {
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.odd-landing .odd-form-success {
+  background: #e2e0d8;
+  border: 1px solid #c5c2b8;
+  padding: 18px;
+  font-size: 11px;
+  line-height: 1.7;
+  margin-top: 18px;
+}
+
+.odd-landing .odd-benefits {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  padding: 28px 7vw;
+  background: #e3e1da;
+  border-top: 1px solid var(--line);
+}
+
+.odd-landing .odd-benefit {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.odd-landing .odd-benefit>span {
+  font: 11px var(--mono);
+  color: #5e5c55;
+}
+
+.odd-landing .odd-benefit b {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  display: block;
+}
+
+.odd-landing .odd-benefit span {
+  font-size: 11px;
+  color: #5e5d56;
+  display: block;
+  margin-top: 3px;
+}
+
+@media (max-width: 760px) {
+  .odd-landing .odd-hero {
+    height: 560px;
+    min-height: 0;
+  }
+
+  .odd-landing .odd-hero-title {
+    font-size: clamp(78px, 19vw, 155px);
+    left: 1vw;
+    right: 1vw;
+  }
+
+  .odd-landing .odd-hero-model {
+    height: 78%;
+    max-width: 68%;
+    right: -4%;
+  }
+
+  .odd-landing .odd-hero-kicker {
+    left: 6%;
+    top: 13%;
+    font-size: 7px;
+  }
+
+  .odd-landing .odd-hero-note {
+    right: 5%;
+    top: 13%;
+    font-size: 7px;
+  }
+
+  .odd-landing .odd-hero-actions {
+    left: 6%;
+    bottom: 8%;
+    gap: 13px;
+  }
+
+  .odd-landing .odd-category-intro {
+    padding: 52px 6vw 22px;
+    display: block;
+  }
+
+  .odd-landing .odd-category-intro p {
+    margin-top: 18px;
+  }
+
+  .odd-landing .odd-categories {
+    padding: 0 6vw 60px;
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .odd-landing .odd-category-card {
+    min-height: 470px;
+  }
+
+  .odd-landing .odd-statement {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    padding: 65px 7vw;
+  }
+  .odd-landing .odd-card-spotlight {
+    padding: 56px 6vw 0;
+  }
+  .odd-landing .odd-card-spotlight-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 24px;
+  }
+
+  .odd-landing .odd-hero-cue {
+    position: absolute;
+    right: 6%;
+    bottom: 12%;
+    text-align: right;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .odd-landing .odd-showcase {
+    padding: 20px 7vw 82px;
+  }
+
+  .odd-landing .odd-showcase-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding-top: 26px;
+    border-top: 1px solid var(--line);
+    margin-bottom: 24px;
+  }
+
+  .odd-landing .odd-showcase-head h3 {
+    font-size: clamp(24px, 3vw, 38px);
+    letter-spacing: -0.06em;
+    margin: 8px 0 0;
+    font-weight: 700;
+  }
+
+  .odd-landing .odd-showcase-tabs {
+    display: inline-flex;
+    border: 1px solid #bdbab2;
+    background: #e6e4dd;
+  }
+
+  .odd-landing .odd-showcase-tab {
+    padding: 11px 16px;
+    font: 9.5px var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #5e5d56;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .odd-landing .odd-showcase-tab.is-active {
+    background: #080808;
+    color: #f5f4ef;
+  }
+
+  .odd-landing .odd-showcase-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  .odd-landing .odd-showcase-card {
+    background: #f5f4ef;
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    transition: border-color 0.25s ease, transform 0.28s ease, box-shadow 0.28s ease;
+  }
+
+  .odd-landing .odd-showcase-card:hover {
+    border-color: #080808;
+    transform: translateY(-3px);
+    box-shadow: 0 18px 40px rgba(8, 8, 8, 0.08);
+  }
+
+  .odd-landing .odd-showcase-img {
+    aspect-ratio: 4 / 5;
+    background: #dcdad4;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .odd-landing .odd-showcase-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(0.25);
+    transition: transform 0.6s ease, filter 0.4s ease;
+  }
+
+  .odd-landing .odd-showcase-card:hover .odd-showcase-img img {
+    transform: scale(1.04);
+    filter: grayscale(0);
+  }
+
+  .odd-landing .odd-craft-strip {
+    padding: 0 6vw 60px;
+  }
+
+  .odd-landing .odd-craft-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .odd-landing .odd-craft-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .odd-landing .odd-showcase {
+    padding: 0 6vw 60px;
+  }
+
+  .odd-landing .odd-showcase-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .odd-landing .odd-hero-cue {
+    display: none;
+  }
+
+  .odd-landing .odd-statement-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .odd-landing .odd-card-spotlight {
+  padding: 72px 7vw 0;
+}
+
+.odd-landing .odd-card-spotlight-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.25fr;
+  gap: 5vw;
+  align-items: center;
+  padding: 40px;
+  border: 1px solid var(--line);
+  background: var(--t-surface, #e6e4dd);
+}
+
+.odd-landing .odd-card-spotlight h3 {
+  font-size: clamp(26px, 3.2vw, 42px);
+  letter-spacing: -0.06em;
+  line-height: 0.94;
+  font-weight: 700;
+  margin: 0;
+}
+
+.odd-landing .odd-card-copy {
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--muted);
+  max-width: 500px;
+}
+
+.odd-landing .odd-card-stage {
+  perspective: 1200px;
+  overflow: hidden;
+}
+
+.odd-landing .odd-radial-orbit-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.odd-landing .odd-radial-ring {
+  position: absolute;
+  border-radius: 9999px;
+  border: 1px dashed rgba(212, 175, 55, 0.28);
+}
+
+.odd-landing .odd-radial-ring-1 {
+  width: 240px;
+  height: 240px;
+  animation: oddSpinSlow 24s linear infinite;
+}
+
+.odd-landing .odd-radial-ring-2 {
+  width: 310px;
+  height: 310px;
+  border-style: solid;
+  border-color: rgba(212, 175, 55, 0.14);
+  animation: oddSpinReverse 34s linear infinite;
+}
+
+.odd-landing .odd-radial-ring-3 {
+  width: 375px;
+  height: 375px;
+  border-color: rgba(212, 175, 55, 0.16);
+  animation: oddSpinSlow 46s linear infinite;
+}
+
+.odd-landing .odd-radial-glow {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.2) 0%, transparent 70%);
+  filter: blur(18px);
+}
+
+@keyframes oddSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes oddSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes oddCardFloat3D {
+  0%, 100% {
+    transform: perspective(1200px) rotateX(3deg) rotateY(-5deg) translateY(0px);
+  }
+  50% {
+    transform: perspective(1200px) rotateX(-3deg) rotateY(5deg) translateY(-6px);
+  }
+}
+
+.odd-landing .odd-card-idle-float {
+  animation: oddCardFloat3D 6.5s ease-in-out infinite;
+}
+
+.odd-landing .odd-card-visual {
+  background: linear-gradient(135deg, #111113 0%, #1b1812 65%, #09090b 100%);
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  padding: 28px;
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.34);
+  transform-style: preserve-3d;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+  overflow: hidden;
+}
+
+.odd-landing .odd-card-visual:hover {
+  border-color: rgba(242, 214, 117, 0.85);
+}
+
+.odd-landing .odd-preorder {
+    grid-template-columns: 1fr;
+    gap: 35px;
+    padding: 75px 7vw;
+  }
+
+  .odd-landing .odd-preorder-intro h2 {
+    font-size: 58px;
+  }
+
+  .odd-landing .odd-benefits {
+    grid-template-columns: 1fr;
+    padding: 24px 7vw;
+    gap: 17px;
+  }
+
+  .odd-landing .odd-field input,
+  .odd-landing .odd-field select,
+  .odd-landing .odd-field textarea {
+    font-size: 16px;
+  }
+}
+
+/* =========================================================
+   ODD ON≡ Multi-Theme System (Paper / Obsidian / Vice / Acid / Clay)
+   ========================================================= */
+.odd-landing {
+  transition: background-color 0.45s ease, color 0.45s ease;
+}
+
+/* 1. NOCTURNE OBSIDIAN */
+html[data-theme="obsidian"] body,
+html[data-theme="obsidian"] .odd-app-shell {
+  background: #09090b !important;
+  color: #f4f1ea !important;
+}
+html[data-theme="obsidian"] .odd-landing {
+  --paper: #09090b;
+  --ink: #f4f1ea;
+  --muted: #9a978e;
+  --line: #232328;
+}
+html[data-theme="obsidian"] .odd-landing .odd-topbar {
+  background: #f4f1ea;
+  color: #09090b;
+}
+html[data-theme="obsidian"] .odd-landing .odd-hero-model {
+  mix-blend-mode: normal;
+  filter: grayscale(1) contrast(1.18) brightness(0.9);
+  opacity: 0.92;
+}
+html[data-theme="obsidian"] .odd-landing .odd-hero-kicker::after,
+html[data-theme="obsidian"] .odd-landing .odd-underlink {
+  border-color: #f4f1ea;
+  background-color: transparent;
+}
+html[data-theme="obsidian"] .odd-landing .odd-hero-kicker::after {
+  background: #f4f1ea;
+}
+html[data-theme="obsidian"] .odd-landing .odd-btn {
+  background: #f4f1ea;
+  color: #09090b;
+  border-color: #f4f1ea;
+}
+html[data-theme="obsidian"] .odd-landing .odd-btn:hover {
+  background: transparent;
+  color: #f4f1ea;
+}
+html[data-theme="obsidian"] .odd-landing .odd-showcase-card,
+html[data-theme="obsidian"] .odd-landing .odd-craft-card {
+  background: #121216;
+  border-color: #26262c;
+}
+html[data-theme="obsidian"] .odd-landing .odd-showcase-card h4,
+html[data-theme="obsidian"] .odd-landing .odd-craft-meta strong,
+html[data-theme="obsidian"] .odd-landing .odd-field input,
+html[data-theme="obsidian"] .odd-landing .odd-field select,
+html[data-theme="obsidian"] .odd-landing .odd-field textarea,
+html[data-theme="obsidian"] .odd-landing .odd-hero-cue {
+  color: #f4f1ea;
+}
+html[data-theme="obsidian"] .odd-landing .odd-hero-cue > span {
+  background: rgba(18, 18, 22, 0.9);
+  border-color: #2a2a30;
+}
+html[data-theme="obsidian"] .odd-landing .odd-statement {
+  background: #141418;
+  border-top: 1px solid #26262c;
+  border-bottom: 1px solid #26262c;
+}
+html[data-theme="obsidian"] .odd-landing .odd-benefits {
+  background: #111115;
+  border-color: #232328;
+}
+html[data-theme="obsidian"] .odd-landing .odd-showcase-tabs {
+  background: #141418;
+  border-color: #2b2b32;
+}
+html[data-theme="obsidian"] .odd-landing .odd-showcase-tab.is-active {
+  background: #f4f1ea;
+  color: #09090b;
+}
+
+/* 2. SOVEREIGN GOLD (ODD ON≡ Crest Palette) */
+html[data-theme="gold"] body,
+html[data-theme="gold"] .odd-app-shell {
+  background: #0b0a08 !important;
+  color: #f7f1e3 !important;
+}
+html[data-theme="gold"] .odd-landing {
+  --paper: #0b0a08;
+  --ink: #f7f1e3;
+  --muted: #b3a487;
+  --line: #2d2618;
+}
+html[data-theme="gold"] .odd-landing .odd-topbar {
+  background: linear-gradient(135deg, #d4af37 0%, #f2d675 50%, #b88e24 100%);
+  color: #0b0a08;
+  font-weight: 600;
+}
+html[data-theme="gold"] .odd-landing .odd-hero-e {
+  color: #e6c252;
+}
+html[data-theme="gold"] .odd-landing .odd-hero-model {
+  mix-blend-mode: lighten;
+  filter: grayscale(1) contrast(1.18) sepia(0.22);
+}
+html[data-theme="gold"] .odd-landing .odd-btn {
+  background: linear-gradient(135deg, #d4af37 0%, #f2d675 50%, #b88e24 100%);
+  color: #0b0a08;
+  border-color: #d4af37;
+  font-weight: 600;
+}
+html[data-theme="gold"] .odd-landing .odd-btn:hover {
+  background: transparent;
+  color: #f2d675;
+}
+html[data-theme="gold"] .odd-landing .odd-underlink,
+html[data-theme="gold"] .odd-landing .odd-hero-kicker::after {
+  border-color: #d4af37;
+  color: #f2d675;
+}
+html[data-theme="gold"] .odd-landing .odd-hero-kicker::after {
+  background: #d4af37;
+}
+html[data-theme="gold"] .odd-landing .odd-showcase-card,
+html[data-theme="gold"] .odd-landing .odd-craft-card {
+  background: #14110d;
+  border-color: #2e2719;
+}
+html[data-theme="gold"] .odd-landing .odd-showcase-card:hover,
+html[data-theme="gold"] .odd-landing .odd-craft-card:hover {
+  border-color: #d4af37;
+  box-shadow: 0 14px 36px rgba(212, 175, 55, 0.14);
+}
+html[data-theme="gold"] .odd-landing .odd-showcase-card h4,
+html[data-theme="gold"] .odd-landing .odd-craft-meta strong,
+html[data-theme="gold"] .odd-landing .odd-field input,
+html[data-theme="gold"] .odd-landing .odd-field select,
+html[data-theme="gold"] .odd-landing .odd-field textarea,
+html[data-theme="gold"] .odd-landing .odd-hero-cue {
+  color: #f7f1e3;
+}
+html[data-theme="gold"] .odd-landing .odd-hero-cue > span {
+  background: rgba(20, 17, 13, 0.9);
+  border-color: #d4af37;
+}
+html[data-theme="gold"] .odd-landing .odd-statement {
+  background: #120f0b;
+  border-top: 1px solid rgba(212, 175, 55, 0.2);
+}
+html[data-theme="gold"] .odd-landing .odd-statement h2 em {
+  color: #e6c252;
+}
+html[data-theme="gold"] .odd-landing .odd-benefits {
+  background: #14110d;
+  border-color: #2d2618;
+}
+html[data-theme="gold"] .odd-landing .odd-showcase-tabs {
+  background: #14110d;
+  border-color: #2e2719;
+}
+html[data-theme="gold"] .odd-landing .odd-showcase-tab.is-active {
+  background: linear-gradient(135deg, #d4af37 0%, #f2d675 50%, #b88e24 100%);
+  color: #0b0a08;
+}
+
+/* =========================================================
+   PLATFORM-WIDE THEME PROPAGATION (All Pages, Headers, Modals, Buttons)
+   ========================================================= */
+html[data-theme="paper"] {
+  --t-bg: #eeede8;
+  --t-surface: #f7f6f2;
+  --t-surface-alt: #e3e1da;
+  --t-ink: #080808;
+  --t-muted: #696861;
+  --t-border: #d1cfc8;
+  --t-accent: #080808;
+  --t-accent-bg: #080808;
+  --t-accent-ink: #eeede8;
+}
+
+html[data-theme="obsidian"] {
+  --t-bg: #09090b;
+  --t-surface: #121216;
+  --t-surface-alt: #18181d;
+  --t-ink: #f4f1ea;
+  --t-muted: #9a978e;
+  --t-border: #27272e;
+  --t-accent: #f4f1ea;
+  --t-accent-bg: #f4f1ea;
+  --t-accent-ink: #09090b;
+}
+
+html[data-theme="gold"] {
+  --t-bg: #0b0a08;
+  --t-surface: #14110d;
+  --t-surface-alt: #1b1711;
+  --t-ink: #f7f1e3;
+  --t-muted: #b3a487;
+  --t-border: #2e2719;
+  --t-accent: #d4af37;
+  --t-accent-bg: linear-gradient(135deg, #d4af37 0%, #f2d675 50%, #b88e24 100%);
+  --t-accent-ink: #0b0a08;
+}
+
+html[data-theme] body,
+html[data-theme] .odd-app-shell {
+  background-color: var(--t-bg) !important;
+  background-image: none !important;
+  color: var(--t-ink) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-app-shell,
+html[data-theme]:not([data-theme="paper"]) [class*="bg-[#F6F3EE]"],
+html[data-theme]:not([data-theme="paper"]) [class*="bg-[#F7F4EF]"],
+html[data-theme]:not([data-theme="paper"]) [class*="bg-[#EFECE7]"],
+html[data-theme]:not([data-theme="paper"]) [class*="bg-[#FAF9F6]"],
+html[data-theme]:not([data-theme="paper"]) [class*="bg-[#F7F7F5]"],
+html[data-theme]:not([data-theme="paper"]) [class*="bg-[#F9F8F6]"] {
+  background-color: var(--t-bg) !important;
+  background-image: none !important;
+  color: var(--t-ink) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) [class*="bg-white"]:not([class*="bg-white/"]) {
+  background-color: var(--t-surface) !important;
+  color: var(--t-ink) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) header,
+html[data-theme]:not([data-theme="paper"]) footer {
+  background-color: var(--t-surface) !important;
+  border-color: var(--t-border) !important;
+  color: var(--t-ink) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) [class*="text-[#111111]"],
+html[data-theme]:not([data-theme="paper"]) [class*="text-[#1A1A1A]"],
+html[data-theme]:not([data-theme="paper"]) [class*="text-[#2B2B29]"],
+html[data-theme]:not([data-theme="paper"]) [class*="text-[#3D3D3A]"] {
+  color: var(--t-ink) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) [class*="text-[#4A4A48]"],
+html[data-theme]:not([data-theme="paper"]) [class*="text-[#555552]"],
+html[data-theme]:not([data-theme="paper"]) [class*="text-[#5A5A56]"],
+html[data-theme]:not([data-theme="paper"]) [class*="text-[#5e5d56]"],
+html[data-theme]:not([data-theme="paper"]) [class*="text-[#5e5c55]"],
+html[data-theme]:not([data-theme="paper"]) [class*="text-[#666662]"],
+html[data-theme]:not([data-theme="paper"]) [class*="text-[#787873]"],
+html[data-theme]:not([data-theme="paper"]) [class*="text-[#8A8A85]"],
+html[data-theme]:not([data-theme="paper"]) [class*="text-[#5C5954]"] {
+  color: var(--t-muted) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) [class*="border-[#E6E5E2]"],
+html[data-theme]:not([data-theme="paper"]) [class*="border-[#D4D3CE]"],
+html[data-theme]:not([data-theme="paper"]) [class*="border-[#E3DDD5]"],
+html[data-theme]:not([data-theme="paper"]) [class*="border-[#E2DFDA]"],
+html[data-theme]:not([data-theme="paper"]) [class*="border-[#EAE8E4]"] {
+  border-color: var(--t-border) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) [class*="border-[#111111]"] {
+  border-color: var(--t-accent) !important;
+}
+
+/* Primary Action Buttons & Active Pills across all pages */
+html[data-theme]:not([data-theme="paper"]) button[class*="bg-[#111111]"],
+html[data-theme]:not([data-theme="paper"]) a[class*="bg-[#111111]"],
+html[data-theme]:not([data-theme="paper"]) span[class*="bg-[#111111]"] {
+  background: var(--t-accent-bg) !important;
+  color: var(--t-accent-ink) !important;
+  border-color: var(--t-accent) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) button[class*="bg-[#111111]"] *,
+html[data-theme]:not([data-theme="paper"]) a[class*="bg-[#111111]"] * {
+  color: var(--t-accent-ink) !important;
+}
+
+/* BrandLogo SVG contrast on dark themes */
+html[data-theme="obsidian"] header svg[aria-label="ODD ONE Crest"],
+html[data-theme="obsidian"] footer svg[aria-label="ODD ONE Crest"] {
+  filter: brightness(0) invert(1);
+}
+
+html[data-theme="gold"] header svg[aria-label="ODD ONE Crest"],
+html[data-theme="gold"] footer svg[aria-label="ODD ONE Crest"] {
+  filter: brightness(0) invert(1) sepia(1) saturate(3.2) hue-rotate(6deg);
+}
+
+html[data-theme="gold"] .odd-newsletter-box {
+  background: linear-gradient(135deg, #18140e 0%, #110e0a 100%) !important;
+  border-color: rgba(212, 175, 55, 0.35) !important;
+  box-shadow: 0 16px 44px rgba(212, 175, 55, 0.1) !important;
+}
+
+/* Page Transition Bands adapt to active theme */
+html[data-theme]:not([data-theme="paper"]) .odd-transition-top,
+html[data-theme]:not([data-theme="paper"]) .odd-transition-bot {
+  background-color: var(--t-surface) !important;
+  border-color: var(--t-border) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-transition-mid {
+  background: var(--t-accent-bg) !important;
+  color: var(--t-accent-ink) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-transition-mid p,
+html[data-theme]:not([data-theme="paper"]) .odd-transition-mid span {
+  color: var(--t-accent-ink) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-transition-mid .bg-\[\#F7F4EF\] {
+  background-color: var(--t-accent-ink) !important;
+}
+
+/* Newsletter Banner & Footer Theme Polish */
+html[data-theme]:not([data-theme="paper"]) .odd-footer {
+  background-color: var(--t-surface) !important;
+  border-color: var(--t-border) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-newsletter-box {
+  background-color: var(--t-surface-alt) !important;
+  border-color: var(--t-border) !important;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.22) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-newsletter-input {
+  background-color: var(--t-bg) !important;
+  border-color: var(--t-border) !important;
+  color: var(--t-ink) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-newsletter-input::placeholder {
+  color: var(--t-muted) !important;
+}
+
+/* The Oddy Assistant Theme Polish */
+html[data-theme]:not([data-theme="paper"]) .odd-oddy-trigger {
+  background-color: var(--t-surface) !important;
+  border-color: var(--t-accent) !important;
+  color: var(--t-ink) !important;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.32) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-oddy-panel {
+  background-color: var(--t-surface) !important;
+  border-color: var(--t-accent) !important;
+  color: var(--t-ink) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-oddy-panel .bg-white,
+html[data-theme]:not([data-theme="paper"]) .odd-oddy-panel [class*="bg-white/"] {
+  background-color: var(--t-bg) !important;
+  color: var(--t-ink) !important;
+}
+
+html[data-theme="obsidian"] .odd-oddy-trigger svg[aria-label="ODD ONE Crest"],
+html[data-theme="obsidian"] .odd-oddy-panel svg[aria-label="ODD ONE Crest"] {
+  filter: brightness(0) invert(1);
+}
+
+html[data-theme="gold"] .odd-oddy-trigger svg[aria-label="ODD ONE Crest"],
+html[data-theme="gold"] .odd-oddy-panel svg[aria-label="ODD ONE Crest"] {
+  filter: brightness(0) invert(1) sepia(1) saturate(3.2) hue-rotate(6deg);
+}
+
+/* About Page: Indian Patron Eligibility & Inner-Circle Patrons Theme Polish */
+@keyframes modal3DUnfold {
+  0% {
+    opacity: 0;
+    transform: perspective(1400px) rotateX(12deg) translateY(28px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) rotateX(0deg) translateY(0) scale(1);
+  }
+}
+
+.animate-3d-popup {
+  animation: modal3DUnfold 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 3D Show Interest Modal Theme Styling */
+.odd-interest-modal {
+  background: var(--t-surface, #eeede8);
+  color: var(--t-ink, #080808);
+  border-color: var(--t-accent, #080808);
+}
+
+.odd-interest-tick {
+  border-color: var(--t-accent, #080808);
+}
+
+.odd-interest-close {
+  background: var(--t-bg, #eeede8);
+  border-color: var(--t-border, #d1cfc8);
+  color: var(--t-ink, #080808);
+}
+
+.odd-interest-close:hover {
+  background: var(--t-accent-bg, #080808);
+  border-color: var(--t-accent, #080808);
+  color: var(--t-accent-ink, #eeede8);
+}
+
+.odd-interest-specimen {
+  background: var(--t-bg, #e6e4dd);
+  border-color: var(--t-border, #d1cfc8);
+}
+
+.odd-interest-imgframe {
+  border-color: var(--t-border, #d1cfc8);
+}
+
+.odd-interest-pill {
+  background: rgba(10, 10, 12, 0.78);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #f5f4ef;
+}
+
+.odd-interest-accent-text {
+  color: var(--t-accent, #080808);
+}
+
+.odd-interest-input {
+  background: var(--t-bg, #f7f6f2);
+  border-color: var(--t-border, #c8c5bd);
+  color: var(--t-ink, #080808);
+}
+
+.odd-interest-input:focus {
+  border-color: var(--t-accent, #080808);
+}
+
+.odd-interest-submit {
+  background: var(--t-accent-bg, #080808);
+  color: var(--t-accent-ink, #eeede8);
+  border: 1px solid var(--t-accent, #080808);
+}
+
+.odd-interest-divider,
+.odd-interest-passgrid {
+  border-color: var(--t-border, #d1cfc8);
+  background: var(--t-bg, #e6e4dd);
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-maison-elig,
+html[data-theme]:not([data-theme="paper"]) .odd-maison-panel {
+  background-color: var(--t-surface) !important;
+  border-color: var(--t-border) !important;
+  color: var(--t-ink) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-maison-elig.is-active {
+  background-color: var(--t-surface-alt) !important;
+  border-color: var(--t-accent) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-maison-elig p {
+  color: var(--t-muted) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-maison-step {
+  background-color: var(--t-bg) !important;
+  border-color: var(--t-border) !important;
+  color: var(--t-ink) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-maison-step.is-active {
+  background-color: var(--t-surface-alt) !important;
+  border-color: var(--t-accent) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-maison-step-icon.is-active,
+html[data-theme]:not([data-theme="paper"]) .odd-maison-step-badge.is-active {
+  background: var(--t-accent-bg) !important;
+  border-color: var(--t-accent) !important;
+  color: var(--t-accent-ink) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-maison-step-badge:not(.is-active) {
+  background-color: var(--t-surface) !important;
+  color: var(--t-muted) !important;
+}
+
+/* Pre-order Form ("GET ON THE LIST.") Theme Support */
+.odd-landing .odd-chip {
+  background: transparent;
+  color: var(--t-ink, #111111);
+  border-color: var(--t-border, #bdbab2);
+}
+
+.odd-landing .odd-chip:hover {
+  border-color: var(--t-accent, #080808);
+}
+
+.odd-landing .odd-chip.is-active {
+  background: var(--t-accent-bg, #080808);
+  color: var(--t-accent-ink, #f5f4ef);
+  border-color: var(--t-accent, #080808);
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-landing .odd-preorder-intro p,
+html[data-theme]:not([data-theme="paper"]) .odd-landing .odd-form-foot p,
+html[data-theme]:not([data-theme="paper"]) .odd-landing .odd-field label {
+  color: var(--t-muted) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-landing .odd-form-wrap {
+  border-top-color: var(--t-accent) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-landing .odd-field input,
+html[data-theme]:not([data-theme="paper"]) .odd-landing .odd-field select,
+html[data-theme]:not([data-theme="paper"]) .odd-landing .odd-field textarea {
+  border-bottom-color: var(--t-border) !important;
+  color: var(--t-ink) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-landing .odd-field input:focus,
+html[data-theme]:not([data-theme="paper"]) .odd-landing .odd-field select:focus,
+html[data-theme]:not([data-theme="paper"]) .odd-landing .odd-field textarea:focus {
+  border-bottom-color: var(--t-accent) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-landing .odd-field select option {
+  background-color: var(--t-surface);
+  color: var(--t-ink);
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-landing .odd-form-success {
+  background-color: var(--t-surface-alt) !important;
+  border-color: var(--t-accent) !important;
+  color: var(--t-ink) !important;
+}
+
+/* CartDrawer COD & Disabled Online Payment Boxes Theme Polish */
+html[data-theme]:not([data-theme="paper"]) .odd-cod-box {
+  background: var(--t-accent-bg) !important;
+  border-color: var(--t-accent) !important;
+  color: var(--t-accent-ink) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-cod-box * {
+  color: var(--t-accent-ink) !important;
+}
+
+html[data-theme]:not([data-theme="paper"]) .odd-cod-disabled-box {
+  background-color: var(--t-surface) !important;
+  border-color: var(--t-border) !important;
+  color: var(--t-muted) !important;
+}
+
+@media (max-width: 420px) {
+  .odd-landing .odd-hero {
+    height: 510px;
+  }
+
+  .odd-landing .odd-hero-model {
+    height: 72%;
+    right: -6%;
+  }
+
+  .odd-landing .odd-hero-title {
+    font-size: 18.5vw;
+  }
+
+  .odd-landing .odd-category-card {
+    min-height: 390px;
+  }
+
+  .odd-landing .odd-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .odd-landing .odd-field.full {
+    grid-column: auto;
+  }
+
+  .odd-landing .odd-form-foot {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }

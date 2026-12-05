@@ -116,7 +116,7 @@ export default function AllocationModal({
               {/* Patron Identification */}
               <div>
                 <label className="block font-mono-luxury text-[10px] uppercase tracking-widest text-white/50 mb-1.5">
-                  Patron Provenance Inscription:
+                  Member Provenance Inscription:
                 </label>
                 <input
                   type="text"
@@ -160,7 +160,7 @@ export default function AllocationModal({
                 <span className="text-[#f2ede4]">{product.name}</span>
               </div>
               <div className="flex justify-between border-b border-white/[0.05] pb-2">
-                <span className="text-white/40 uppercase">Patron of Record</span>
+                <span className="text-white/40 uppercase">Member of Record</span>
                 <span className="text-[#f2ede4]">{patronName || 'Alexander Vane'}</span>
               </div>
               <div className="flex justify-between">

@@ -1,11 +1,9 @@
 import React from 'react';
-import { ArrowRight, Compass } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
 
 export default function HeroBanner({
   onExploreClick,
-  onLookbookClick,
-  onVaultClick,
 }) {
   const authenticityPillars = [
     {
@@ -31,25 +29,25 @@ export default function HeroBanner({
   ];
 
   return (
-    <section className="relative pt-28 sm:pt-36 pb-16 px-5 sm:px-10 max-w-7xl mx-auto w-full">
+    <section className="relative pt-24 sm:pt-36 pb-12 sm:pb-16 px-5 sm:px-10 max-w-7xl mx-auto w-full">
       {/* Minimalist Two-Column Editorial Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center pb-16 border-b border-[#E6E5E2]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center pb-12 sm:pb-16 border-b border-[#E6E5E2]">
         {/* Left: Calm Typographic Statement (7 cols) */}
-        <div className="lg:col-span-7 space-y-8">
+        <div className="lg:col-span-7 space-y-6 sm:space-y-8">
           <div className="inline-flex items-center gap-3">
             <span className="w-8 h-px bg-[#111111]" />
-            <span className="font-crest-luxury text-[10.5px] tracking-[0.38em] uppercase text-[#666662]">
-              CYCLE IV · FOR THE ODD ONES
+            <span className="font-sans font-semibold text-[10.5px] sm:text-[11px] tracking-[0.2em] sm:tracking-[0.22em] uppercase text-[#4A4A48]">
+              Cycle IV · For the Odd Ones
             </span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl lg:text-[4.5rem] text-[#111111] leading-[1.02]">
-            <span className="font-crest-luxury font-normal tracking-[0.14em] uppercase">
+          <h1 className="text-[2rem] sm:text-6xl lg:text-[4.5rem] text-[#111111] leading-[1.04]">
+            <span className="font-crest-luxury font-normal tracking-[0.1em] sm:tracking-[0.14em] uppercase">
               The Odd On
             </span>
             <span className="inline-flex items-center ml-1.5 sm:ml-2.5 align-baseline">
               <svg
-                className="w-6 h-7 sm:w-9 sm:h-10 lg:w-11 lg:h-12 -mb-1 sm:-mb-1.5 overflow-visible text-[#111111]"
+                className="w-5 h-6 sm:w-9 sm:h-10 lg:w-11 lg:h-12 -mb-1 sm:-mb-1.5 overflow-visible text-[#111111]"
                 viewBox="0 0 20 22"
                 fill="none"
                 stroke="currentColor"
@@ -60,15 +58,15 @@ export default function HeroBanner({
               </svg>
             </span>
             <br />
-            <span className="italic font-serif-luxury font-light tracking-[-0.02em] text-[#5A5A56] text-4xl sm:text-6xl lg:text-[4.25rem]">
+            <span className="italic font-serif-luxury font-light tracking-[-0.02em] text-[#5A5A56] text-[2rem] sm:text-6xl lg:text-[4.25rem]">
               Never Multiplied.
             </span>
           </h1>
 
-          <p className="font-serif-luxury text-lg sm:text-xl text-[#4A4A48] max-w-lg leading-relaxed">
+          <p className="text-base sm:text-lg text-[#3D3D3A] max-w-lg leading-relaxed">
             Architectural garments cut strictly across{' '}
-            <span className="text-[#111111] italic">Specials</span> and{' '}
-            <span className="text-[#111111] italic">Originals</span>.
+            <span className="text-[#111111] font-medium">Specials</span> and{' '}
+            <span className="text-[#111111] font-medium">Originals</span>.
             Woven for tactile permanence.
           </p>
 
@@ -78,36 +76,16 @@ export default function HeroBanner({
                 tactileAudio.playClick();
                 onExploreClick();
               }}
-              className="px-7 py-3.5 bg-[#111111] hover:bg-[#2B2B29] text-white font-crest-luxury text-[10.5px] tracking-[0.28em] uppercase transition-colors flex items-center gap-3"
+              className="px-7 py-3.5 bg-[#111111] hover:bg-[#2B2B29] text-white font-sans font-medium text-xs tracking-[0.18em] uppercase transition-colors flex items-center gap-3"
             >
               <span>Enter Archive</span>
               <ArrowRight size={13} />
             </button>
 
-            <button
-              onClick={() => {
-                tactileAudio.playClick();
-                onLookbookClick();
-              }}
-              className="px-6 py-3.5 border border-[#D4D3CE] hover:border-[#111111] text-[#111111] bg-white hover:bg-[#F7F7F5] font-crest-luxury text-[10.5px] tracking-[0.26em] uppercase transition-colors flex items-center gap-2.5"
-            >
-              <Compass size={13} />
-              <span>Lookbook</span>
-            </button>
-
-            <button
-              onClick={() => {
-                tactileAudio.playCardFlip();
-                onVaultClick();
-              }}
-              className="px-4 py-3.5 text-[#666662] hover:text-[#111111] font-crest-luxury text-[10px] tracking-[0.26em] uppercase transition-colors underline underline-offset-4 decoration-[#D4D3CE] hover:decoration-[#111111]"
-            >
-              Private Vault
-            </button>
           </div>
         </div>
 
-        {/* Right: Clean Gallery Plate with Floating First-Post Graphic (5 cols) */}
+        {/* Right: Clean Gallery Plate (5 cols) */}
         <div className="lg:col-span-5 relative">
           <div
             onClick={() => {
@@ -140,29 +118,6 @@ export default function HeroBanner({
               />
             </div>
           </div>
-
-          {/* Floating Graphic */}
-          <div
-            onClick={() => {
-              tactileAudio.playClick();
-              onLookbookClick();
-            }}
-            data-cursor="inspect"
-            className="hidden sm:block absolute -bottom-6 -left-10 lg:-left-14 w-36 md:w-44 bg-white p-2 border border-[#E6E5E2] shadow-[0_24px_60px_rgba(17,17,17,0.12)] animate-float-gentle cursor-pointer z-10 hover:border-[#111111] transition-colors"
-            title="ODD ON≡ · The Monolith Cowl"
-          >
-            <div className="aspect-[4/5] w-full overflow-hidden bg-[#F7F7F5]">
-              <img
-                src="https://images.unsplash.com/photo-1570570134010-818fa41ebfeb?auto=format&fit=crop&w=1400&q=95"
-                alt="The Monolith Cowl"
-                className="w-full h-full object-cover object-top"
-              />
-            </div>
-            <div className="pt-1.5 flex items-center justify-between font-mono-luxury text-[8.5px] tracking-[0.2em] uppercase text-[#787873]">
-              <span>ODD ON≡</span>
-              <span>01</span>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -175,7 +130,7 @@ export default function HeroBanner({
               <span>·</span>
               <span>{item.title}</span>
             </div>
-            <p className="font-serif-luxury text-sm text-[#666662] italic">
+            <p className="text-xs sm:text-sm text-[#4A4A48]">
               {item.detail}
             </p>
           </div>

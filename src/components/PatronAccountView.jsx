@@ -1,30 +1,63 @@
-import React, { useState } from 'react';
-import { CreditCard, Ruler, Check, Heart, ShoppingBag, Trash2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { CreditCard, Ruler, Check, Heart, ShoppingBag, Trash2, LogOut, Settings } from 'lucide-react';
 import { PATRON_TIERS, PRODUCTS, CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
+import {
+  isSupabaseConfigured,
+  supabase,
+  fetchUserOrders,
+  saveUserMeasurements,
+  trackEvent,
+} from '../lib/supabase';
 
 export default function PatronAccountView({
   patronName,
+  setPatronName,
+  authUser,
+  isAdmin,
   activeTier,
   onOpenCardModal,
   onTrackOrder,
+  onOpenAdmin,
+  onLogout,
   wishlist = [],
   onToggleWishlist,
   onSelectProduct,
   onAddToCart,
   currency = 'INR',
 }) {
+  const [isLoggedOut, setIsLoggedOut] = useState(false);
+  const [authMode, setAuthMode] = useState('signin'); // 'signin' | 'signup'
+  const [loginName, setLoginName] = useState(patronName || '');
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [authInfo, setAuthInfo] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
   const [isEditingMeasurements, setIsEditingMeasurements] = useState(false);
   const [unit, setUnit] = useState('in'); // 'in' | 'cm' | 'mm' | 'ft'
-  const [measurements, setMeasurements] = useState({
-    neck: 16.5,
-    chest: 42.0,
-    shoulder: 19.0,
-    sleeve: 34.5,
-    waist: 33.0,
-    inseam: 32.0,
+  const [measurements, setMeasurements] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('oddone_measurements') || 'null');
+      if (saved) return saved;
+    } catch {
+      // ignore
+    }
+    return {
+      neck: 16.5,
+      chest: 42.0,
+      shoulder: 19.0,
+      sleeve: 34.5,
+      waist: 33.0,
+      inseam: 32.0,
+    };
   });
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [liveOrders, setLiveOrders] = useState([]);
+
+  useEffect(() => {
+    fetchUserOrders(authUser?.id, authUser?.email).then(setLiveOrders);
+  }, [authUser]);
 
   const unitLabels = { in: 'in', cm: 'cm', mm: 'mm', ft: 'ft' };
 
@@ -73,32 +106,209 @@ export default function PatronAccountView({
     return `${curr.symbol}${amount.toLocaleString(curr.locale)}`;
   };
 
-  const handleSaveMeasurements = (e) => {
+  const handleSaveMeasurements = async (e) => {
     e.preventDefault();
-    tactileAudio.playClick();
+    tactileAudio.playVaultUnlock();
     setIsEditingMeasurements(false);
     setSaveSuccess(true);
+    await saveUserMeasurements(authUser?.id, measurements);
     setTimeout(() => setSaveSuccess(false), 2500);
   };
 
+  const formattedLiveOrders = liveOrders.map((o) => ({
+    id: o.order_ref,
+    piece: (o.items || []).map((i) => `${i.name} (${i.size})`).join(', ') || 'ODD ONE Order',
+    edition: `${o.payment_method || 'COD'} · ${o.city || ''}`,
+    date: new Date(o.created_at).toLocaleDateString(),
+    status: o.status || 'Confirmed (COD)',
+    value: `${o.currency || 'INR'} ${Number(o.total_amount || 0).toLocaleString()}`,
+  }));
+
   const orderHistory = [
+    ...formattedLiveOrders,
     {
-      id: 'OO-MMXXVI-8492-S',
+      id: 'OO-2026-8492',
       piece: 'The Monolith Cowl Hood',
-      edition: 'Edition 01 · Batch IV',
+      edition: 'Edition 01 · Drop 001',
       date: '24 Nov 2026',
-      status: 'In Flight via Bonded Courier',
+      status: 'In Transit',
       value: '₹3,15,000 / $3,800',
     },
     {
-      id: 'OO-MMXXVI-6124-A',
+      id: 'OO-2026-6124',
       piece: 'The Raw Silk Habotai Cowl',
-      edition: 'Summer Run 24',
+      edition: 'Originals',
       date: '12 Oct 2026',
-      status: 'Delivered in Cedar Chest',
+      status: 'Delivered',
       value: '₹1,45,000 / $1,750',
     },
   ];
+
+  const handleAuthSubmit = async (e) => {
+    e.preventDefault();
+    tactileAudio.playClick();
+    setAuthError('');
+    setAuthInfo('');
+
+    if (!isSupabaseConfigured || !supabase) {
+      if (loginName.trim()) setPatronName?.(loginName.trim());
+      trackEvent('login', 'local-user', loginName.trim() || 'Member');
+      setIsLoggedOut(false);
+      return;
+    }
+
+    setAuthBusy(true);
+    try {
+      if (authMode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({
+          email: loginEmail,
+          password: loginPassword,
+          options: {
+            data: { full_name: loginName.trim() || loginEmail.split('@')[0] },
+          },
+        });
+        if (error) throw error;
+        if (data.user && !data.session) {
+          setAuthInfo('Account created! Please check your email to confirm, then sign in.');
+          setAuthMode('signin');
+          return;
+        }
+        if (data.user) {
+          setPatronName?.(loginName.trim() || data.user.email);
+          trackEvent('register', data.user.id, data.user.email);
+        }
+      } else {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: loginEmail,
+          password: loginPassword,
+        });
+        if (error) throw error;
+        if (data.user) {
+          setPatronName?.(data.user.user_metadata?.full_name || data.user.email);
+        }
+      }
+      setIsLoggedOut(false);
+    } catch (err) {
+      setAuthError(err?.message || 'Authentication failed.');
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleSignOutClick = async () => {
+    tactileAudio.playClick();
+    trackEvent('logout', authUser?.id || 'local-user', patronName);
+    if (isSupabaseConfigured && supabase) {
+      await supabase.auth.signOut();
+    }
+    setIsLoggedOut(true);
+  };
+
+  if (isLoggedOut || (isSupabaseConfigured && !authUser)) {
+    return (
+      <div className="pt-36 pb-28 px-6 sm:px-10 max-w-lg mx-auto animate-fadeIn">
+        <div className="p-8 sm:p-10 bg-white border border-[#E6E5E2] space-y-6 text-center">
+          <div className="space-y-2">
+            <span className="font-mono-luxury text-[10px] tracking-[0.24em] uppercase text-[#787873] block">
+              Account Session
+            </span>
+            <h1 className="font-display-luxury text-2xl sm:text-3xl font-bold tracking-tight text-[#111111]">
+              {authMode === 'signup' ? 'Create Account' : 'Sign In'}
+            </h1>
+            <p className="text-xs sm:text-sm text-[#666662]">
+              {isSupabaseConfigured
+                ? 'Sign in or register with your email to manage orders, saved items, and store access.'
+                : 'Sign in or register to view your saved items, measurements, and recent orders.'}
+            </p>
+          </div>
+
+          {authInfo && (
+            <div className="p-3 border border-emerald-700/30 bg-emerald-700/10 text-emerald-700 text-xs font-mono-luxury text-left">
+              {authInfo}
+            </div>
+          )}
+
+          {authError && (
+            <div className="p-3 border border-red-600/30 bg-red-600/10 text-red-600 text-xs font-mono-luxury text-left">
+              {authError}
+            </div>
+          )}
+
+          <form onSubmit={handleAuthSubmit} className="space-y-3 text-left">
+            {(!isSupabaseConfigured || authMode === 'signup') && (
+              <input
+                type="text"
+                required
+                value={loginName}
+                onChange={(e) => setLoginName(e.target.value)}
+                placeholder="Your full name"
+                className="w-full p-3 bg-[#F7F7F5] border border-[#D4D3CE] text-sm text-[#111111] focus:border-[#111111] focus:outline-none"
+              />
+            )}
+
+            {(isSupabaseConfigured || authMode === 'signup') && (
+              <>
+                <input
+                  type="email"
+                  required={isSupabaseConfigured}
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  placeholder="Email address"
+                  className="w-full p-3 bg-[#F7F7F5] border border-[#D4D3CE] text-sm text-[#111111] focus:border-[#111111] focus:outline-none"
+                />
+                <input
+                  type="password"
+                  required={isSupabaseConfigured}
+                  minLength={6}
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="Password (min 6 characters)"
+                  className="w-full p-3 bg-[#F7F7F5] border border-[#D4D3CE] text-sm text-[#111111] focus:border-[#111111] focus:outline-none"
+                />
+              </>
+            )}
+
+            <button
+              type="submit"
+              disabled={authBusy}
+              className="w-full py-3.5 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-xs uppercase tracking-[0.2em] transition-colors cursor-pointer"
+            >
+              {authBusy
+                ? 'Please wait...'
+                : authMode === 'signup'
+                ? 'Create Account'
+                : 'Sign In'}
+            </button>
+          </form>
+
+          <button
+            type="button"
+            onClick={() => {
+              setAuthError('');
+              setAuthInfo('');
+              setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
+            }}
+            className="font-mono-luxury text-[10px] uppercase tracking-[0.18em] text-[#4A4A48] hover:text-[#111111] underline underline-offset-4 cursor-pointer block mx-auto"
+          >
+            {authMode === 'signin' ? 'New here? Create an account' : 'Already have an account? Sign in'}
+          </button>
+
+          {onLogout && (
+            <button
+              type="button"
+              onClick={() => {
+                tactileAudio.playClick();
+                onLogout();
+              }}
+              className="font-mono-luxury text-[10px] uppercase tracking-[0.2em] text-[#787873] hover:text-[#111111] underline underline-offset-4 cursor-pointer"
+            >
+              Return to Home
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="pt-32 pb-24 px-6 sm:px-10 max-w-6xl mx-auto space-y-14 animate-fadeIn">
@@ -121,27 +331,52 @@ export default function PatronAccountView({
               {patronName}
             </h1>
             <p className="font-serif-luxury text-xs text-[#666662]">
-              Patron Record #AT-2026-9921 · Altamount Road Chambers
+              Member ID #AT-2026-9921 · Mumbai, India
             </p>
           </div>
         </div>
 
-        <button
-          onClick={() => {
-            tactileAudio.playCardFlip();
-            onOpenCardModal();
-          }}
-          className="px-5 py-3 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-xs uppercase tracking-wider transition-colors flex items-center gap-2"
-        >
-          <CreditCard size={14} />
-          <span>View Titanium Pass</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={() => {
+              tactileAudio.playCardFlip();
+              onOpenCardModal();
+            }}
+            className="px-5 py-3 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-xs uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer"
+          >
+            <CreditCard size={14} />
+            <span>View The Odd Pass</span>
+          </button>
+
+          {(isAdmin || !isSupabaseConfigured) && onOpenAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                tactileAudio.playClick();
+                onOpenAdmin();
+              }}
+              className="px-4 py-3 border border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-white font-mono-luxury text-xs uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer"
+            >
+              <Settings size={14} />
+              <span>Store Manager</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={handleSignOutClick}
+            className="px-4 py-3 border border-[#D4D3CE] hover:border-[#111111] text-[#4A4A48] hover:text-[#111111] font-mono-luxury text-xs uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer"
+          >
+            <LogOut size={14} />
+            <span>Log Out</span>
+          </button>
+        </div>
       </div>
 
       {/* Privileges Grid */}
       <div className="space-y-4">
         <h3 className="font-display-luxury text-xl sm:text-2xl text-[#111111]">
-          Sovereign Privileges
+          Member Benefits
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {tierData.privileges.map((priv, idx) => (
@@ -355,7 +590,7 @@ export default function PatronAccountView({
       {/* Allocation Order History */}
       <div className="space-y-5">
         <h3 className="font-display-luxury text-xl sm:text-2xl text-[#111111]">
-          Wardrobe Allocation Ledger
+          Recent Orders
         </h3>
 
         <div className="space-y-3">
@@ -393,7 +628,7 @@ export default function PatronAccountView({
                   }}
                   className="px-4 py-2 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-xs uppercase tracking-wider transition-colors"
                 >
-                  Track Escort
+                  Track Order
                 </button>
               </div>
             </div>

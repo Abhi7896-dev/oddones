@@ -10,23 +10,22 @@ export const CURRENCIES = {
 };
 
 export const COLLECTIONS = [
-  { id: 'all', name: 'All Commissions' },
-  { id: 'cycle-iv', name: 'Cycle IV: Silent Weight' },
-  { id: 'archival-reserve', name: 'Archival Reserve' },
-  { id: 'sovereign-vault', name: 'Sovereign Circle Vault' },
+  { id: 'all', name: 'All Pieces' },
+  { id: 'cycle-iv', name: 'Drop 001: Silent Weight' },
+  { id: 'archival-reserve', name: 'Limited Reserve' },
 ];
 
 export const CATEGORIES = [
   {
     id: 'all',
-    name: 'All Commissions',
-    count: 12,
-    subtitle: 'Specials & Originals Archive',
+    name: 'All Pieces',
+    count: 13,
+    subtitle: 'Specials & Originals',
   },
   {
     id: 'specials',
     name: 'Odd Ones Specials',
-    count: 6,
+    count: 7,
     subtitle: 'Architectural Hooded Sculptures',
     garmentFilter: 'hoodie',
   },
@@ -54,6 +53,51 @@ export const PRODUCTS = [
   // ==========================================
   // ODD ONES SPECIALS (Strictly Hoodies)
   // ==========================================
+  {
+    id: 'oo-vice-city-edition',
+    name: 'The Vice City Edition',
+    subtitle: 'Obsidian Suvin Fleece, Sunset Palm Sash & Five-Star Back Embroidery',
+    category: 'specials',
+    garmentType: 'hoodie',
+    collection: 'cycle-iv',
+    price: 2650,
+    priceInr: 220000,
+    priceEur: 2440,
+    priceGbp: 2090,
+    edition: 'SPECIALS • DROP 001',
+    badge: 'ACTIVE ALLOCATION',
+    isVaultOnly: false,
+    rating: 5.0,
+    reviewsCount: 12,
+    mill: 'Mumbai Private House, Maharashtra, India',
+    fabric: '620 GSM Double-Combed Obsidian Suvin Cotton & Magenta Silk Hood Lining',
+    weight: 'Heavy Architectural Drape',
+    cut: 'Drop-Shoulder Box Silhouette with Diagonal Sunset Sash & Woven Hem Crest',
+    description:
+      'Cut in washed obsidian fleece with a vibrant magenta silk-lined hood interior, diagonal sunset palm-silhouette chest sash, matching sleeve bands, and five raised metallic-gold stars embroidered across the upper back.',
+    sensoryNote: 'Dry high-density cotton exterior paired with cool satin-magenta hood lining.',
+    sartorialDetails: [
+      'Diagonal sunset magenta-to-amber palm silhouette sash across chest & sleeves',
+      'Five raised 24K-tone gold-thread stars embroidered on the upper back',
+      'Magenta silk-lined double hood with metal-tipped drawcords & woven palm hem patch',
+    ],
+    primaryImage: '/assets/vice-city-front.jpg',
+    secondaryImage: '/assets/vice-city-back.jpg',
+    detailImage: '/assets/vice-city-back.jpg',
+    swatches: [
+      { name: 'Obsidian & Sunset Magenta', hex: '#141316' },
+      { name: 'Dusk Crimson', hex: '#B8296B' },
+    ],
+    sizes: [
+      { size: 'Size I (Chest 40-42)', stock: 1 },
+      { size: 'Size II (Chest 44-46)', stock: 1 },
+      { size: 'Size III (Chest 48-50)', stock: 0 },
+    ],
+    allocationTotal: 7,
+    allocationClaimed: 5,
+    allocationRemaining: 2,
+    pairWithIds: ['oo-sovereign-emerald', 'oo-monolith'],
+  },
   {
     id: 'oo-sovereign-emerald',
     name: 'The Sovereign Cloak Hoodie',
@@ -346,14 +390,14 @@ export const PRODUCTS = [
     subtitle: 'Decennial Sheared White Cashmere & Weighted Lead-Bead Hem',
     category: 'specials',
     garmentType: 'hoodie',
-    collection: 'sovereign-vault',
+    collection: 'archival-reserve',
     price: 11800,
     priceInr: 975000,
     priceEur: 10900,
     priceGbp: 9400,
     edition: 'SPECIALS • SOVEREIGN № 00',
     badge: 'CLASSIFIED COMMISSION',
-    isVaultOnly: true,
+    isVaultOnly: false,
     rating: 5.0,
     reviewsCount: 3,
     mill: 'Mumbai Private House, Maharashtra, India',
@@ -368,9 +412,9 @@ export const PRODUCTS = [
       'Concealed flexible lead-bead weighted hem balancing the forward and rear drape',
       'Concealed woven titanium filament closures for seamless closure',
       'Raw untreated alabaster cashmere fleece with natural silver flecks',
-      'Delivered in hand-hewn Spanish cedar chest via white-glove courier flight escort',
+      'Delivered in protective gift packaging via insured express shipping',
     ],
-    fitAdvice: 'Bespoke tailoring executed to the patron’s precise anatomical proportions.',
+    fitAdvice: 'Custom sizing tailored to your exact measurements.',
     primaryImage: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1400&q=95',
     secondaryImage: 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=1400&q=95',
     detailImage: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&w=1400&q=95',
@@ -521,7 +565,7 @@ export const PRODUCTS = [
     allocationTotal: 25,
     allocationClaimed: 19,
     allocationRemaining: 6,
-    presentationBox: 'Spanish Cedar Keepsake Chest with serialized patron plaque',
+    presentationBox: 'Protective gift box with numbered member card',
     pairWithIds: ['oo-monolith', 'oo-orig-poplin-overshirt'],
   },
   {
@@ -570,7 +614,7 @@ export const PRODUCTS = [
     allocationTotal: 20,
     allocationClaimed: 15,
     allocationRemaining: 5,
-    presentationBox: 'Spanish Cedar Keepsake Chest with serialized patron plaque',
+    presentationBox: 'Protective gift box with numbered member card',
     pairWithIds: ['oo-asym-parka', 'oo-orig-habotai-shirt'],
   },
   {
@@ -619,7 +663,7 @@ export const PRODUCTS = [
     allocationTotal: 16,
     allocationClaimed: 12,
     allocationRemaining: 4,
-    presentationBox: 'Spanish Cedar Keepsake Chest with serialized patron plaque',
+    presentationBox: 'Protective gift box with numbered member card',
     pairWithIds: ['oo-monolith', 'oo-orig-heavy-tee'],
   },
   {
@@ -668,7 +712,7 @@ export const PRODUCTS = [
     allocationTotal: 18,
     allocationClaimed: 14,
     allocationRemaining: 4,
-    presentationBox: 'Spanish Cedar Keepsake Chest with serialized patron plaque',
+    presentationBox: 'Protective gift box with numbered member card',
     pairWithIds: ['oo-orig-heavy-tee', 'oo-orig-loopwheel-hood'],
   },
   {
@@ -717,7 +761,7 @@ export const PRODUCTS = [
     allocationTotal: 22,
     allocationClaimed: 17,
     allocationRemaining: 5,
-    presentationBox: 'Spanish Cedar Keepsake Chest with serialized patron plaque',
+    presentationBox: 'Protective gift box with numbered member card',
     pairWithIds: ['oo-orig-heavy-tee', 'oo-orig-poplin-overshirt'],
   },
   {
@@ -766,34 +810,34 @@ export const PRODUCTS = [
     allocationTotal: 20,
     allocationClaimed: 16,
     allocationRemaining: 4,
-    presentationBox: 'Spanish Cedar Keepsake Chest with serialized patron plaque',
+    presentationBox: 'Protective gift box with numbered member card',
     pairWithIds: ['oo-orig-heavy-tee', 'oo-orig-habotai-shirt'],
   },
 ];
 
 export const PATRON_TIERS = {
   PRIVE: {
-    name: 'Odd One Private',
+    name: 'Odd Pass Silver',
     code: 'TIER-I',
     cardMaterial: 'Brushed Obsidian Titanium',
-    access: 'Private Vault Unlocked & Allocation Priority',
+    access: 'Full Collection & Early Drop Access',
     privileges: [
-      'Advance Allocation Window for Singular Drops',
-      'Private Concierge Escort & White Glove Fitting',
-      'Handcrafted Spanish Cedar Keepsake Chest',
-      'Guaranteed 1-of-1 Fit Calibration',
+      'Early Access Window for Limited Drops',
+      'Priority Support & Free Alterations',
+      'Signature Gift Box Packaging',
+      'Guaranteed Custom Fit Adjustments',
     ],
   },
   SOVEREIGN: {
-    name: 'Sovereign Circle',
+    name: 'Odd Pass Gold',
     code: 'TIER-II',
     cardMaterial: 'Forged Carbon & 24K Gold Foil',
-    access: 'Permanent 1-of-1 Commission Rights',
+    access: 'Priority Access & Custom Sizing',
     privileges: [
-      'Immediate Guaranteed Allocation Hold',
-      'Direct Master Tailor Access',
-      'Personal Loom Formulation Rights',
-      'Private Courier Flight Escort',
+      'Guaranteed Early Drop Access',
+      'Direct Team Support',
+      'Custom Fit Adjustments',
+      'Priority Express Insured Shipping',
     ],
   },
 };
@@ -802,7 +846,7 @@ export const REVIEWS = [
   {
     id: 'rev-01',
     author: 'A. von Bergmann',
-    location: 'Mumbai House Patron',
+    location: 'Mumbai Member',
     rating: 5,
     comment:
       'The gravitational drop of the cowl creates an acoustic stillness. You do not simply wear this garment; you inhabit its quiet sanctuary.',
@@ -829,7 +873,7 @@ export const REVIEWS = [
   {
     id: 'rev-04',
     author: 'H. Lindqvist',
-    location: 'Stockholm Patron',
+    location: 'Stockholm Member',
     rating: 5,
     comment:
       'The raw silk band-collar shirt is astonishing. Cool to the touch, heavy drape, yet completely weightless. An absolute architectural staple.',

@@ -172,7 +172,7 @@ export default function LookbookSection({
             <h3 className="font-serif-luxury italic font-light text-3xl sm:text-4xl text-[#111111]">
               {currentPlate.title}
             </h3>
-            <p className="font-serif-luxury text-base text-[#4A4A48] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#3D3D3A] leading-relaxed">
               {currentPlate.note}
             </p>
           </div>
@@ -210,7 +210,7 @@ export default function LookbookSection({
                       <h4 className="font-display-luxury text-base text-[#111111] truncate">
                         {garment.name}
                       </h4>
-                      <span className="font-serif-luxury text-xs italic text-[#666662] block truncate">
+                      <span className="text-xs text-[#555552] block truncate">
                         {garment.fabric}
                       </span>
                       <span className="font-mono-luxury text-xs text-[#111111] block pt-0.5">

@@ -12,7 +12,12 @@ export default function PromoBurstIntro({ onComplete }) {
   const itemRefs = useRef([]);
   const logoRef = useRef(null);
   const flashRef = useRef(null);
+  const onCompleteRef = useRef(onComplete);
   const [isDone, setIsDone] = useState(false);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
   // 3D Waypoints along the camera corridor
   const waypoints = [
@@ -181,6 +186,9 @@ export default function PromoBurstIntro({ onComplete }) {
       }
 
       // 2. Position each floating garment in 3D along the camera trajectory
+      const isMobile = width < 640;
+      const spreadFactor = Math.min(1, width / 960);
+
       waypoints.forEach((wp, idx) => {
         const el = itemRefs.current[idx];
         if (!el) return;
@@ -192,24 +200,23 @@ export default function PromoBurstIntro({ onComplete }) {
         }
 
         const scale = fov / relZ;
-        const floatY = Math.sin(elapsed * 0.0022 + idx * 1.9) * 14;
+        const floatY = Math.sin(elapsed * 0.0022 + idx * 1.9) * 12;
         const floatRot = Math.cos(elapsed * 0.0018 + idx) * 2.5;
 
-        const screenX = (wp.x - camX) * scale;
+        const screenX = (wp.x * spreadFactor - camX * spreadFactor) * scale;
         const screenY = (wp.y + floatY - camY) * scale;
 
-        // Realistic Depth-of-Field blur: sharpest around relZ = 340..560
+        // Skip expensive per-frame blur filter on mobile GPUs for 60fps smoothness
         const focalDist = Math.abs(relZ - 420);
-        const blurPx = Math.min(8, Math.max(0, (focalDist - 120) / 140));
+        const blurPx = isMobile ? 0 : Math.min(8, Math.max(0, (focalDist - 120) / 140));
 
-        // Fade in from far distance and fade out smoothly right as it passes the lens
         const nearFade = Math.min(1, (relZ - 55) / 160);
         const farFade = Math.min(1, (1850 - relZ) / 500);
         const opacity = Math.max(0, Math.min(1, nearFade * farFade));
 
         el.style.opacity = opacity.toFixed(3);
-        el.style.filter = `blur(${blurPx.toFixed(1)}px)`;
-        el.style.transform = `translate3d(${screenX.toFixed(1)}px, ${screenY.toFixed(1)}px, 0) scale(${(scale * 1.15).toFixed(3)}) rotateY(${(wp.baseRotY - camRoll * 1.5).toFixed(1)}deg) rotateZ(${(wp.baseRotZ + floatRot + camRoll).toFixed(2)}deg)`;
+        if (!isMobile) el.style.filter = `blur(${blurPx.toFixed(1)}px)`;
+        el.style.transform = `translate3d(${screenX.toFixed(1)}px, ${screenY.toFixed(1)}px, 0) scale(${(scale * (isMobile ? 0.85 : 1.15)).toFixed(3)}) rotateY(${(wp.baseRotY - camRoll * 1.5).toFixed(1)}deg) rotateZ(${(wp.baseRotZ + floatRot + camRoll).toFixed(2)}deg)`;
       });
 
       // 3. Center ODD ON≡ 3D Sculpted Crest & Title at the end of the corridor (Z = -2680)
@@ -238,7 +245,7 @@ export default function PromoBurstIntro({ onComplete }) {
         animId = requestAnimationFrame(render);
       } else {
         setIsDone(true);
-        onComplete?.();
+        onCompleteRef.current?.();
       }
     };
 
@@ -247,7 +254,7 @@ export default function PromoBurstIntro({ onComplete }) {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
     };
-  }, [onComplete]);
+  }, []);
 
   if (isDone) return null;
 
@@ -323,7 +330,7 @@ export default function PromoBurstIntro({ onComplete }) {
           </div>
 
           {/* Brushed Metallic Platinum Wordmark */}
-          <div className="relative font-display-luxury font-semibold uppercase text-3xl sm:text-5xl tracking-[0.44em] flex items-center leading-none select-none drop-shadow-[0_6px_28px_rgba(0,0,0,0.95)]">
+          <div className="relative font-display-luxury font-semibold uppercase text-2xl sm:text-5xl tracking-[0.26em] sm:tracking-[0.44em] flex items-center leading-none select-none drop-shadow-[0_6px_28px_rgba(0,0,0,0.95)]">
             <span
               style={{
                 background: 'linear-gradient(135deg, #ffffff 0%, #ddd6cb 45%, #a8a196 75%, #f6f2eb 100%)',

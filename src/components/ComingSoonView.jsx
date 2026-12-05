@@ -3,44 +3,12 @@ import { Bell, Check } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
 import EditorialHeading from './EditorialHeading';
 
-export default function ComingSoonView({ onOpenConcierge }) {
+import { DEFAULT_UPCOMING_DROPS } from '../lib/supabase';
+
+export default function ComingSoonView({ upcomingDrops = DEFAULT_UPCOMING_DROPS, onOpenConcierge }) {
   const [notifiedIds, setNotifiedIds] = useState([]);
 
-  const upcomingPieces = [
-    {
-      id: 'cycle-v-01',
-      code: 'CYCLE V · 01',
-      line: 'Odd Ones Specials',
-      title: 'The Pashmina Monolith Coat',
-      window: 'Autumn / Winter 2026',
-      material: '100% Unbleached Kashmiri Pashmina · Double-Faced',
-      allocation: '3 Pieces Worldwide',
-      image:
-        'https://images.unsplash.com/photo-1520975954732-35dd22299614?auto=format&fit=crop&w=1200&q=95',
-    },
-    {
-      id: 'cycle-v-02',
-      code: 'CYCLE V · 02',
-      line: 'Odd Ones Originals',
-      title: 'Varanasi Raw Silk Overshirt',
-      window: 'Autumn / Winter 2026',
-      material: 'Unwashed Hand-Loomed Mulberry Silk',
-      allocation: '8 Pieces Worldwide',
-      image:
-        'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=1200&q=95',
-    },
-    {
-      id: 'cycle-v-03',
-      code: 'CYCLE V · 03',
-      line: 'Odd Ones Specials',
-      title: 'The Sculpted Cashmere Cape',
-      window: 'Winter 2026',
-      material: 'Pampore Brushed Cashmere · Horn Hardware',
-      allocation: '5 Pieces Worldwide',
-      image:
-        'https://images.unsplash.com/photo-1570570134010-818fa41ebfeb?auto=format&fit=crop&w=1200&q=95',
-    },
-  ];
+  const upcomingPieces = upcomingDrops.filter((d) => d.isActive !== false);
 
   const handleToggleNotify = (id) => {
     tactileAudio.playClick();
@@ -55,7 +23,7 @@ export default function ComingSoonView({ onOpenConcierge }) {
         index="the "
         kicker="ODD ON≡ · IN PRODUCTION"
         title="Coming Soon"
-        note="Upcoming single-batch loom cuttings currently resting on handlooms in Kashmir, Varanasi, and Coimbatore."
+        note="Upcoming limited-run pieces currently in production for the next release."
       />
 
       {/* Upcoming Commissions Grid */}
@@ -75,9 +43,6 @@ export default function ComingSoonView({ onOpenConcierge }) {
                     className="w-full h-full object-cover object-top grayscale-[20%] group-hover:scale-[1.03] transition-transform duration-700"
                     loading="lazy"
                   />
-                  <div className="absolute top-4 left-4 px-3 py-1 bg-white/95 border border-[#E6E5E2] font-mono-luxury text-[9.5px] tracking-[0.2em] uppercase text-[#111111]">
-                    {piece.window}
-                  </div>
                 </div>
 
                 <div className="p-6 space-y-3">
@@ -90,12 +55,13 @@ export default function ComingSoonView({ onOpenConcierge }) {
                     {piece.title}
                   </h2>
 
-                  <p className="font-serif-luxury text-sm italic text-[#4A4A48]">
+                  <p className="text-xs sm:text-sm text-[#4A4A48]">
                     {piece.material}
                   </p>
 
-                  <div className="pt-2 font-mono-luxury text-[10px] tracking-[0.18em] uppercase text-[#666662]">
-                    {piece.allocation}
+                  <div className="pt-2 flex items-center justify-between gap-2 font-mono-luxury text-[10px] tracking-[0.18em] uppercase text-[#666662]">
+                    <span>{piece.allocation}</span>
+                    <span>{piece.window}</span>
                   </div>
                 </div>
               </div>
@@ -147,7 +113,7 @@ export default function ComingSoonView({ onOpenConcierge }) {
           }}
           className="px-6 py-3 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-xs uppercase tracking-[0.2em] transition-colors shrink-0"
         >
-          Contact Concierge
+          Contact Support
         </button>
       </div>
     </section>

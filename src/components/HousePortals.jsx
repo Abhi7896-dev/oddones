@@ -73,7 +73,7 @@ export default function HousePortals({ onEnterLine }) {
                 </span>
               </h3>
 
-              <p className="font-serif-luxury text-sm text-[#666662] max-w-md leading-relaxed">
+              <p className="text-sm text-[#4A4A48] max-w-md leading-relaxed">
                 {pillar.note}
               </p>
             </div>

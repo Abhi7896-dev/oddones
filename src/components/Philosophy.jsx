@@ -54,7 +54,7 @@ export default function Philosophy() {
               {item.title}
             </h3>
 
-            <p className="font-serif-luxury text-sm text-[#4A4A48] leading-relaxed">
+            <p className="text-sm text-[#3D3D3A] leading-relaxed">
               {item.detail}
             </p>
           </div>

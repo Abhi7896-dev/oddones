@@ -1,11 +1,11 @@
 import React, { useState, useMemo } from 'react';
-import { Heart, Check } from 'lucide-react';
+import { Heart, Lock } from 'lucide-react';
 import { PRODUCTS, SUBCATEGORIES, CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
 import EditorialHeading from './EditorialHeading';
-import ScrollReveal from './ScrollReveal';
 
 export default function ProductCatalog({
+  products = PRODUCTS,
   activeCategory = 'all',
   onSelectProduct,
   onAddToCart,
@@ -14,9 +14,16 @@ export default function ProductCatalog({
   currency = 'INR',
 }) {
   const [selectedSubcategory, setSelectedSubcategory] = useState('all');
+  const [selectedSpecialFilter, setSelectedSpecialFilter] = useState('all');
   const [columns, setColumns] = useState(3); // 3 | 2
   const [sortBy, setSortBy] = useState('featured'); // 'featured' | 'price-asc' | 'price-desc'
-  const [recentlyAddedId, setRecentlyAddedId] = useState(null);
+
+  const SPECIALS_TABS = [
+    { id: 'all', name: 'All Specials' },
+    { id: 'cowl', name: 'Cowl & Funnel' },
+    { id: 'cloak', name: 'Cloak & Parka' },
+    { id: 'silk', name: 'Raw Silk' },
+  ];
 
   const getProductPrice = (p) => {
     if (currency === 'USD') return p.price;
@@ -32,12 +39,21 @@ export default function ProductCatalog({
   };
 
   const filteredProducts = useMemo(() => {
-    let result = [...PRODUCTS];
+    let result = [...products];
     if (activeCategory && activeCategory !== 'all') {
       result = result.filter((p) => p.category === activeCategory);
     }
     if (activeCategory === 'originals' && selectedSubcategory !== 'all') {
       result = result.filter((p) => p.garmentType === selectedSubcategory);
+    }
+    if (activeCategory === 'specials' && selectedSpecialFilter !== 'all') {
+      result = result.filter((p) => {
+        const hay = `${p.name} ${p.subtitle} ${p.fabric} ${p.cut}`.toLowerCase();
+        if (selectedSpecialFilter === 'cowl') return hay.includes('cowl') || hay.includes('funnel');
+        if (selectedSpecialFilter === 'cloak') return hay.includes('cloak') || hay.includes('parka') || hay.includes('shroud');
+        if (selectedSpecialFilter === 'silk') return hay.includes('silk');
+        return true;
+      });
     }
     if (sortBy === 'price-asc') {
       result.sort((a, b) => getProductPrice(a) - getProductPrice(b));
@@ -45,15 +61,7 @@ export default function ProductCatalog({
       result.sort((a, b) => getProductPrice(b) - getProductPrice(a));
     }
     return result;
-  }, [activeCategory, selectedSubcategory, sortBy, currency]);
-
-  const handleQuickAdd = (product, sizeObj, e) => {
-    e.stopPropagation();
-    tactileAudio.playClick();
-    onAddToCart(product, sizeObj.size, product.swatches?.[0]?.name || 'Natural');
-    setRecentlyAddedId(product.id);
-    setTimeout(() => setRecentlyAddedId(null), 1600);
-  };
+  }, [products, activeCategory, selectedSubcategory, selectedSpecialFilter, sortBy, currency]);
 
   return (
     <section
@@ -75,23 +83,23 @@ export default function ProductCatalog({
             ? 'Specials'
             : activeCategory === 'originals'
             ? 'Originals'
-            : 'House Commissions'
+            : 'All Pieces'
         }
         note={
           activeCategory === 'specials'
-            ? 'Double-faced Kashmiri pashmina and raw Varanasi silk hoods, cut in single-digit runs.'
+            ? 'Statement drops and limited-run hoodies built with heavyweight fleece.'
             : activeCategory === 'originals'
-            ? 'Organic Suvin cotton, unwashed Chanderi silk, and heavyweight loop-knit essentials.'
-            : 'Architectural garments engineered for gravitational drape.'
+            ? 'Core tees, shirts, and everyday hoodies made for daily wear.'
+            : 'Heavyweight garments engineered for clean, structured drape.'
         }
       />
 
-      {/* ── Clean Filter & Controls Toolbar ── */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        {/* Left: Auto-Filling Category Silhouette Tabs (Originals) or Piece Count (Specials) */}
-        {activeCategory === 'originals' ? (
-          <div className="flex-1 min-w-0 flex flex-wrap sm:flex-nowrap items-stretch border border-[#E6E5E2] bg-white divide-y sm:divide-y-0 sm:divide-x divide-[#E6E5E2]">
-            {SUBCATEGORIES.originals.map((sub) => {
+      {/* ── Architectural Filter & Sort Toolbar ── */}
+      {activeCategory === 'originals' ? (
+        /* ORIGINALS: Sculptural Monolith Chips (matching Specials) + Segmented Pill Sort */
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {SUBCATEGORIES.originals.map((sub, idx) => {
               const isSub = selectedSubcategory === sub.id;
               return (
                 <button
@@ -100,67 +108,180 @@ export default function ProductCatalog({
                     tactileAudio.playClick();
                     setSelectedSubcategory(sub.id);
                   }}
-                  className={`flex-1 min-w-[110px] py-2.5 px-3 text-center font-mono-luxury text-[10.5px] tracking-[0.18em] uppercase whitespace-nowrap transition-colors ${
+                  className={`group relative px-4 py-2.5 font-mono-luxury text-[10px] tracking-[0.2em] uppercase border transition-all duration-200 flex items-center gap-2 cursor-pointer ${
                     isSub
-                      ? 'bg-[#111111] text-white font-medium'
-                      : 'bg-white text-[#666662] hover:bg-[#F7F7F5] hover:text-[#111111]'
+                      ? 'bg-[#111111] text-white border-[#111111] -translate-y-0.5 shadow-[4px_4px_0_rgba(17,17,17,0.16)]'
+                      : 'bg-white text-[#4A4A48] border-[#D4D3CE] hover:border-[#111111] hover:text-[#111111]'
                   }`}
                 >
-                  {sub.name}
+                  <span className="text-[8.5px] opacity-60">
+                    {idx === 0 ? '≡' : `0${idx}`}
+                  </span>
+                  <span>{sub.name}</span>
                 </button>
               );
             })}
           </div>
-        ) : (
+
+          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3 shrink-0">
+            <div className="flex items-center gap-1.5">
+              <span className="font-mono-luxury text-[9px] tracking-[0.2em] uppercase text-[#787873] mr-1 hidden sm:inline">
+                Order
+              </span>
+              {[
+                { id: 'featured', label: 'Featured' },
+                { id: 'price-asc', label: 'Low → High' },
+                { id: 'price-desc', label: 'High → Low' },
+              ].map((opt) => {
+                const active = sortBy === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      tactileAudio.playClick();
+                      setSortBy(opt.id);
+                    }}
+                    className={`px-3 py-1.5 font-mono-luxury text-[9.5px] tracking-[0.16em] uppercase border transition-all cursor-pointer ${
+                      active
+                        ? 'bg-[#111111] text-white border-[#111111]'
+                        : 'border-[#D4D3CE] text-[#666662] hover:border-[#111111] hover:text-[#111111]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="hidden lg:flex items-center gap-1 border-l border-[#E6E5E2] pl-3">
+              {[3, 2].map((col) => (
+                <button
+                  key={col}
+                  type="button"
+                  onClick={() => {
+                    tactileAudio.playClick();
+                    setColumns(col);
+                  }}
+                  className={`px-2.5 py-1.5 font-mono-luxury text-[9.5px] tracking-wider uppercase border transition-colors cursor-pointer ${
+                    columns === col
+                      ? 'bg-[#111111] text-white border-[#111111]'
+                      : 'border-transparent text-[#787873] hover:text-[#111111]'
+                  }`}
+                >
+                  {col} Col
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : activeCategory === 'specials' ? (
+        /* SPECIALS: Sculptural Bracketed Monolith Chips + Edition Sort Rail */
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {SPECIALS_TABS.map((tab, idx) => {
+              const isActiveTab = selectedSpecialFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    tactileAudio.playClick();
+                    setSelectedSpecialFilter(tab.id);
+                  }}
+                  className={`group relative px-4 py-2.5 font-mono-luxury text-[10px] tracking-[0.2em] uppercase border transition-all duration-200 flex items-center gap-2 cursor-pointer ${
+                    isActiveTab
+                      ? 'bg-[#111111] text-white border-[#111111] -translate-y-0.5 shadow-[4px_4px_0_rgba(17,17,17,0.16)]'
+                      : 'bg-white text-[#4A4A48] border-[#D4D3CE] hover:border-[#111111] hover:text-[#111111]'
+                  }`}
+                >
+                  <span className="text-[8.5px] opacity-60">
+                    {idx === 0 ? '≡' : `0${idx}`}
+                  </span>
+                  <span>{tab.name}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 shrink-0">
+            <div className="flex items-center gap-1 border border-[#D4D3CE] bg-white p-1">
+              {[
+                { id: 'featured', label: 'Curated' },
+                { id: 'price-asc', label: 'Rarity ↑' },
+                { id: 'price-desc', label: 'Rarity ↓' },
+              ].map((opt) => {
+                const active = sortBy === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      tactileAudio.playClick();
+                      setSortBy(opt.id);
+                    }}
+                    className={`px-3 py-1.5 font-mono-luxury text-[9.5px] tracking-[0.16em] uppercase transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#111111] text-white'
+                        : 'text-[#666662] hover:text-[#111111]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="hidden lg:flex items-center gap-1 border border-[#D4D3CE] p-1 bg-white">
+              {[3, 2].map((col) => (
+                <button
+                  key={col}
+                  type="button"
+                  onClick={() => {
+                    tactileAudio.playClick();
+                    setColumns(col);
+                  }}
+                  className={`px-2.5 py-1.5 font-mono-luxury text-[9.5px] tracking-wider uppercase transition-colors cursor-pointer ${
+                    columns === col
+                      ? 'bg-[#111111] text-white'
+                      : 'text-[#787873] hover:text-[#111111]'
+                  }`}
+                >
+                  {col} Col
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between gap-4 border-b border-[#E6E5E2] pb-3">
           <span className="font-mono-luxury text-[10.5px] tracking-[0.2em] uppercase text-[#787873]">
             {filteredProducts.length} {filteredProducts.length === 1 ? 'Piece' : 'Pieces'}
           </span>
-        )}
-
-        {/* Right: Sort & Grid Density */}
-        <div className="flex items-center gap-4 shrink-0 md:ml-2">
-          <select
-            value={sortBy}
-            onChange={(e) => {
-              tactileAudio.playClick();
-              setSortBy(e.target.value);
-            }}
-            className="bg-transparent border-b border-[#D4D3CE] focus:border-[#111111] py-1 pr-2 font-mono-luxury text-[10.5px] tracking-[0.15em] uppercase text-[#4A4A48] focus:outline-none cursor-pointer"
-            aria-label="Sort products"
-          >
-            <option value="featured">Sort: Featured</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-          </select>
-
-          <div className="hidden lg:flex items-center gap-1 border border-[#E6E5E2] p-0.5 bg-white">
-            <button
-              onClick={() => {
-                tactileAudio.playClick();
-                setColumns(3);
-              }}
-              className={`px-2.5 py-1 font-mono-luxury text-[9.5px] tracking-wider uppercase transition-colors ${
-                columns === 3 ? 'bg-[#111111] text-white' : 'text-[#787873] hover:text-[#111111]'
-              }`}
-              title="3 Columns"
-            >
-              3 Col
-            </button>
-            <button
-              onClick={() => {
-                tactileAudio.playClick();
-                setColumns(2);
-              }}
-              className={`px-2.5 py-1 font-mono-luxury text-[9.5px] tracking-wider uppercase transition-colors ${
-                columns === 2 ? 'bg-[#111111] text-white' : 'text-[#787873] hover:text-[#111111]'
-              }`}
-              title="2 Columns"
-            >
-              2 Col
-            </button>
+          <div className="flex items-center gap-1.5">
+            {[
+              { id: 'featured', label: 'Featured' },
+              { id: 'price-asc', label: 'Low → High' },
+              { id: 'price-desc', label: 'High → Low' },
+            ].map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => {
+                  tactileAudio.playClick();
+                  setSortBy(opt.id);
+                }}
+                className={`px-3 py-1.5 font-mono-luxury text-[9.5px] tracking-[0.16em] uppercase border transition-colors cursor-pointer ${
+                  sortBy === opt.id
+                    ? 'bg-[#111111] text-white border-[#111111]'
+                    : 'border-[#D4D3CE] text-[#666662] hover:border-[#111111]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
         </div>
-      </div>
+      )}
 
       {/* ── Uniform Minimalist Gallery Grid ── */}
       {filteredProducts.length === 0 ? (
@@ -175,19 +296,18 @@ export default function ProductCatalog({
             columns === 2 ? 'lg:grid-cols-2 lg:gap-x-12' : 'lg:grid-cols-3'
           }`}
         >
-          {filteredProducts.map((product, idx) => {
+          {filteredProducts.map((product) => {
             const isWishlisted = wishlist.includes(product.id);
-            const isRecent = recentlyAddedId === product.id;
 
             return (
-              <ScrollReveal key={product.id} delay={(idx % 3) * 80}>
-                <article
-                  onClick={() => {
-                    tactileAudio.playClick();
-                    onSelectProduct(product);
-                  }}
-                  className="group cursor-pointer flex flex-col space-y-3.5"
-                >
+              <article
+                key={product.id}
+                onClick={() => {
+                  tactileAudio.playClick();
+                  onSelectProduct(product);
+                }}
+                className="group cursor-pointer flex flex-col space-y-3.5 animate-fadeIn"
+              >
                 {/* Clean Image Frame */}
                 <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F7F7F5]">
                   <img
@@ -205,47 +325,39 @@ export default function ProductCatalog({
                     />
                   )}
 
-                  {/* Minimal Wishlist Icon */}
+                  {/* Admin-Controlled Product Tag or Lock Indicator */}
+                  {(product.isLocked || (product.showTag !== false && product.badge)) && (
+                    <div className="absolute top-3.5 left-3.5 z-10 flex items-center gap-1.5">
+                      {product.isLocked && (
+                        <span className="px-2.5 py-1 bg-[#111111]/85 backdrop-blur-md text-[#F4F3EE] border border-white/15 font-mono-luxury text-[8.5px] tracking-[0.18em] uppercase inline-flex items-center gap-1">
+                          <Lock size={10} />
+                          <span>Locked</span>
+                        </span>
+                      )}
+                      {product.showTag !== false && product.badge && (
+                        <span className="px-2.5 py-1 bg-[#111111]/75 backdrop-blur-md text-[#F4F3EE] border border-white/15 font-mono-luxury text-[8.5px] tracking-[0.18em] uppercase">
+                          {product.badge}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Minimal Wishlist Icon (always visible on touch devices) */}
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       tactileAudio.playCardFlip();
                       onToggleWishlist(product.id);
                     }}
-                    className={`absolute top-3.5 right-3.5 w-8 h-8 rounded-full flex items-center justify-center transition-all z-10 ${
+                    className={`absolute top-3.5 right-3.5 w-9 h-9 rounded-full flex items-center justify-center transition-all z-10 ${
                       isWishlisted
                         ? 'bg-[#111111] text-white opacity-100'
-                        : 'bg-white/90 text-[#4A4A48] hover:text-[#111111] opacity-0 group-hover:opacity-100'
+                        : 'bg-white/95 text-[#4A4A48] hover:text-[#111111] opacity-100 sm:opacity-0 sm:group-hover:opacity-100 shadow-sm'
                     }`}
                     title="Save to Wishlist"
                   >
-                    <Heart size={13} className={isWishlisted ? 'fill-white' : ''} />
+                    <Heart size={14} className={isWishlisted ? 'fill-white' : ''} />
                   </button>
-
-                  {/* Hover Quick-Add Size Bar */}
-                  <div className="absolute inset-x-3 bottom-3 px-3 py-2 bg-white/95 backdrop-blur-sm border border-[#E6E5E2] opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 flex items-center justify-between gap-2 z-10">
-                    <div className="flex flex-wrap gap-1">
-                      {product.sizes?.slice(0, 4).map((s) => (
-                        <button
-                          key={s.size}
-                          onClick={(e) => handleQuickAdd(product, s, e)}
-                          className="px-2 py-1 text-[9.5px] font-mono-luxury uppercase tracking-wider text-[#4A4A48] hover:bg-[#111111] hover:text-white transition-colors"
-                        >
-                          {s.size.replace('Taille ', 'T').replace('Size ', '').split(' ')[0]}
-                        </button>
-                      ))}
-                    </div>
-
-                    {isRecent ? (
-                      <span className="font-mono-luxury text-[9.5px] text-emerald-700 flex items-center gap-1">
-                        <Check size={11} /> Added
-                      </span>
-                    ) : (
-                      <span className="font-mono-luxury text-[9px] text-[#787873] uppercase tracking-wider">
-                        Quick Add
-                      </span>
-                    )}
-                  </div>
                 </div>
 
                 {/* Minimal Product Details Below Image */}
@@ -259,26 +371,43 @@ export default function ProductCatalog({
                     </span>
                   </div>
 
-                  <p className="font-serif-luxury text-sm italic text-[#666662] truncate">
+                  <p className="text-xs sm:text-sm text-[#555552] truncate">
                     {product.subtitle}
                   </p>
 
-                  {/* Subtle Finish Swatches */}
-                  {product.swatches && product.swatches.length > 0 && (
-                    <div className="flex items-center gap-1.5 pt-1">
-                      {product.swatches.map((sw) => (
-                        <span
-                          key={sw.name}
-                          title={sw.name}
-                          className="w-2.5 h-2.5 rounded-full border border-black/15"
-                          style={{ backgroundColor: sw.hex }}
-                        />
-                      ))}
-                    </div>
-                  )}
+                  {/* Subtle Finish Swatches & Pieces Left */}
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    {product.swatches && product.swatches.length > 0 ? (
+                      <div className="flex items-center gap-1.5">
+                        {product.swatches.map((sw) => (
+                          <span
+                            key={sw.name}
+                            title={sw.name}
+                            className="w-2.5 h-2.5 rounded-full border border-black/15"
+                            style={{ backgroundColor: sw.hex }}
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <span />
+                    )}
+                    <span className="font-mono-luxury text-[9.5px] uppercase tracking-[0.16em] text-[#787873]">
+                      {(() => {
+                        const sizeSum = Array.isArray(product.sizes)
+                          ? product.sizes.reduce((acc, s) => acc + Number(s.stock || 0), 0)
+                          : 0;
+                        const left =
+                          Array.isArray(product.sizes) && product.sizes.length > 0
+                            ? sizeSum
+                            : Number(product.allocationRemaining ?? 0);
+                        return left > 0
+                          ? `${left} ${left === 1 ? 'piece' : 'pieces'} left`
+                          : 'Sold out';
+                      })()}
+                    </span>
+                  </div>
                 </div>
               </article>
-              </ScrollReveal>
             );
           })}
         </div>

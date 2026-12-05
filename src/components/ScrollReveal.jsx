@@ -15,6 +15,8 @@ export default function ScrollReveal({
     const el = ref.current;
     if (!el) return;
 
+    const fallbackTimer = setTimeout(() => setVisible(true), 450);
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -22,11 +24,14 @@ export default function ScrollReveal({
           observer.unobserve(el);
         }
       },
-      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.04, rootMargin: '0px 0px -10px 0px' }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      clearTimeout(fallbackTimer);
+      observer.disconnect();
+    };
   }, []);
 
   return (

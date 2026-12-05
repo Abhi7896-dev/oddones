@@ -15,8 +15,8 @@ export default function SearchModal({
     'Specials Hoodies',
     'Originals T-Shirts',
     'Raw Silk Shirt',
-    'Kashmiri Pashmina',
-    'Suvin Cotton',
+    'Heavyweight Hoodie',
+    'Boxy T-Shirt',
   ];
 
   const searchResults = useMemo(() => {
@@ -114,7 +114,7 @@ export default function SearchModal({
         <div className="max-h-[55vh] overflow-y-auto p-4 sm:p-5 space-y-2.5">
           {query.trim() === '' ? (
             <div className="py-8 text-center text-xs font-mono-luxury text-[#787873]">
-              Type a garment name, mill, or fabric weave to search the archive.
+              Type a product name or fabric to search the store.
             </div>
           ) : searchResults.length === 0 ? (
             <div className="py-12 text-center space-y-2">
@@ -122,7 +122,7 @@ export default function SearchModal({
                 No pieces found matching "{query}".
               </p>
               <p className="text-xs font-mono-luxury text-[#787873]">
-                Try searching for "Pashmina", "Cowl", "Silk", or "Suvin".
+                Try searching for "Hoodie", "Cowl", "Tee", or "Vice City".
               </p>
             </div>
           ) : (

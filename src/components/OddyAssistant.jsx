@@ -5,11 +5,11 @@ import { tactileAudio } from '../utils/audio';
 import { OddOneMonogram } from './BrandLogo';
 
 const QUICK_PROMPTS = [
-  { label: 'Winter pashmina', query: 'What is best for winter cold?' },
+  { label: 'Winter fleece', query: 'What is best for winter cold?' },
   { label: 'Breathable silk', query: 'Show me breathable summer silk' },
   { label: 'Sizing & fit', query: 'How do sizing and measurements work?' },
   { label: 'Track order', query: 'How do I track my order delivery?' },
-  { label: 'Rarest piece', query: 'What is your rarest commission?' },
+  { label: 'Rarest piece', query: 'What is your rarest piece?' },
 ];
 
 const getTimeGreeting = () => {
@@ -154,7 +154,7 @@ export default function OddyAssistant({
       const warmPiece = PRODUCTS[0];
       setLastTopicProduct(warmPiece);
       return {
-        text: `For colder weather, our double-faced Kashmiri pashmina pieces hold warmth remarkably well without feeling stiff. ${warmPiece.name} (${formatPrice(warmPiece)}) is one of the warmest silhouettes we make.`,
+        text: `For colder weather, our heavyweight brushed fleece pieces hold warmth remarkably well without feeling stiff. ${warmPiece.name} (${formatPrice(warmPiece)}) is one of the warmest silhouettes we make.`,
         action: { label: `See ${warmPiece.name}`, type: 'product', product: warmPiece },
       };
     }
@@ -184,7 +184,7 @@ export default function OddyAssistant({
       const top = sorted[0];
       setLastTopicProduct(top);
       return {
-        text: `Our rarest commission is ${top.name} at ${formatPrice(top)}, crafted in very small numbers from ${top.fabric.toLowerCase()}.`,
+        text: `Our rarest piece is ${top.name} at ${formatPrice(top)}, made in very small numbers from ${top.fabric.toLowerCase()}.`,
         action: { label: `View ${top.name}`, type: 'product', product: top },
       };
     }
@@ -192,15 +192,15 @@ export default function OddyAssistant({
     // Sizing / measurements
     if (q.includes('size') || q.includes('fit') || q.includes('measure') || q.includes('chest') || q.includes('inch') || q.includes('cm')) {
       return {
-        text: `Pieces are cut in Size I (38–40" chest), Size II (42–44"), Size III (46–48"), or Bespoke. You can switch between inches, centimeters, millimeters, and feet/inches anywhere measurements appear, or request a tailor fitting if you'd like exact adjustments.`,
-        action: { label: 'Arrange a fitting', type: 'concierge' },
+        text: `Pieces are cut in Size I (38–40" chest), Size II (42–44"), Size III (46–48"), or Custom Fit. You can switch between inches, centimeters, millimeters, and feet/inches anywhere measurements appear, or contact support if you'd like sizing help.`,
+        action: { label: 'Contact support', type: 'concierge' },
       };
     }
 
     // Shipping / tracking / delivery
     if (q.includes('track') || q.includes('order') || q.includes('deliver') || q.includes('ship') || q.includes('courier') || q.includes('days')) {
       return {
-        text: `Orders ship insured via Blue Dart Apex inside an engraved Himalayan cedar chest, typically arriving within 2 to 4 business days across India. If you have an order ID, you can check its live route checkpoints anytime.`,
+        text: `Orders ship insured with tracked delivery, typically arriving within 2 to 4 business days across India. If you have an order ID, you can check its live status anytime.`,
         action: { label: 'Check order status', type: 'nav', view: 'tracking' },
       };
     }
@@ -208,15 +208,15 @@ export default function OddyAssistant({
     // Bag / cart
     if (q.includes('cart') || q.includes('bag') || q.includes('checkout') || q.includes('buy')) {
       return {
-        text: `Your selected pieces are saved in the Allocation Ledger whenever you're ready to review or place your order.`,
-        action: { label: 'Open Ledger', type: 'cart' },
+        text: `Your selected pieces are saved in your Shopping Bag whenever you're ready to review or place your order.`,
+        action: { label: 'Open Bag', type: 'cart' },
       };
     }
 
     // Origin / brand story
     if (q.includes('india') || q.includes('where') || q.includes('made') || q.includes('fabric') || q.includes('story') || q.includes('about')) {
       return {
-        text: `Everything is crafted in India using natural fibers—Kashmiri pashmina from Pampore and Srinagar, raw silk from Varanasi and Chanderi, and organic Suvin cotton from Coimbatore. We don't use synthetics or mass-produce runs.`,
+        text: `Everything is designed in India using heavyweight combed cotton, brushed fleece, and natural weaves—built for clean cuts and lasting wear without mass production.`,
         action: { label: 'Read our story', type: 'nav', view: 'maison' },
       };
     }
@@ -295,18 +295,12 @@ export default function OddyAssistant({
       {/* Architectural Editorial Transcript Folio (Outline View) */}
       {isOpen && (
         <div
-          className={`relative bg-[#FAF9F6]/95 backdrop-blur-xl border border-[#111111] shadow-[0_32px_90px_rgba(17,17,17,0.16)] flex flex-col animate-modal-slide overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`odd-oddy-panel relative bg-[#FAF9F6]/95 backdrop-blur-xl border border-[#111111] shadow-[0_32px_90px_rgba(17,17,17,0.16)] flex flex-col animate-modal-slide overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             isExpanded
               ? 'w-[calc(100vw-3rem)] sm:w-[520px] h-[620px] max-h-[82vh]'
               : 'w-[calc(100vw-3rem)] sm:w-[420px] h-[520px] max-h-[76vh]'
           }`}
         >
-          {/* Architectural Inner Hairline Frame & Corner Registration Ticks */}
-          <div className="pointer-events-none absolute inset-[5px] border border-[#111111]/10 z-10" />
-          <span className="pointer-events-none absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 border-[#111111] z-20" />
-          <span className="pointer-events-none absolute top-0 right-0 w-2 h-2 border-t-2 border-r-2 border-[#111111] z-20" />
-          <span className="pointer-events-none absolute bottom-0 left-0 w-2 h-2 border-b-2 border-l-2 border-[#111111] z-20" />
-          <span className="pointer-events-none absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-[#111111] z-20" />
 
           {/* Folio Top Margin */}
           <div className="px-6 py-3.5 border-b border-[#111111]/12 bg-white/80 flex items-center justify-between shrink-0">
@@ -328,7 +322,7 @@ export default function OddyAssistant({
                   </span>
                 </div>
                 <span className="font-mono-luxury text-[8px] tracking-[0.22em] uppercase text-[#8A8A85]">
-                  Atelier Concierge · Folio
+                  Style Assistant
                 </span>
               </div>
             </div>
@@ -505,10 +499,6 @@ export default function OddyAssistant({
             className="px-5 py-3.5 border-t border-[#111111]/12 bg-[#FAF9F6] shrink-0"
           >
             <div className="group/box relative flex items-end gap-2.5 bg-white border border-[#111111]/20 focus-within:border-[#111111] px-3 py-2 transition-colors">
-              {/* Subtle Corner Ticks on Chatbox */}
-              <span className="pointer-events-none absolute -top-[1px] -left-[1px] w-1.5 h-1.5 border-t border-l border-[#111111]/60 group-focus-within/box:border-[#111111]" />
-              <span className="pointer-events-none absolute -bottom-[1px] -right-[1px] w-1.5 h-1.5 border-b border-r border-[#111111]/60 group-focus-within/box:border-[#111111]" />
-
               <span className="font-mono-luxury text-xs text-[#8A8A85] select-none pb-1.5">≡</span>
               <textarea
                 ref={inputRef}
@@ -542,25 +532,19 @@ export default function OddyAssistant({
         </div>
       )}
 
-      {/* Architectural Corner-Bracketed Sculptural Seal Trigger */}
+      {/* Clean Single-Border Trigger */}
       <button
         onClick={() => {
           tactileAudio.playClick();
           setIsOpen((prev) => !prev);
         }}
-        className={`group relative bg-white/95 backdrop-blur-md border px-4 py-3 shadow-[0_14px_36px_rgba(17,17,17,0.10)] flex items-center gap-3 transition-all duration-300 hover:-translate-y-0.5 ${
+        className={`odd-oddy-trigger group relative bg-white/95 backdrop-blur-md border px-4 py-3 shadow-[0_14px_36px_rgba(17,17,17,0.10)] flex items-center gap-3 transition-all duration-300 hover:-translate-y-0.5 ${
           isOpen
             ? 'border-[#111111] bg-[#FAF9F6]'
             : 'border-[#111111]/20 hover:border-[#111111]/55'
         }`}
         aria-label="Toggle The Oddy"
       >
-        {/* Architectural Corner Registration Brackets */}
-        <span className="absolute -top-[1px] -left-[1px] w-2.5 h-2.5 border-t-[1.5px] border-l-[1.5px] border-[#111111] transition-all duration-300 group-hover:w-3.5 group-hover:h-3.5" />
-        <span className="absolute -top-[1px] -right-[1px] w-2.5 h-2.5 border-t-[1.5px] border-r-[1.5px] border-[#111111] transition-all duration-300 group-hover:w-3.5 group-hover:h-3.5" />
-        <span className="absolute -bottom-[1px] -left-[1px] w-2.5 h-2.5 border-b-[1.5px] border-l-[1.5px] border-[#111111] transition-all duration-300 group-hover:w-3.5 group-hover:h-3.5" />
-        <span className="absolute -bottom-[1px] -right-[1px] w-2.5 h-2.5 border-b-[1.5px] border-r-[1.5px] border-[#111111] transition-all duration-300 group-hover:w-3.5 group-hover:h-3.5" />
-
         <OddOneMonogram className="w-5 h-5" tone="dark" />
         <div className="flex flex-col items-start leading-none">
           <div className="flex items-center gap-1.5">

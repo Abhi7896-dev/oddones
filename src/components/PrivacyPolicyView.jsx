@@ -8,17 +8,17 @@ export default function PrivacyPolicyView({ onBack, onOpenConcierge }) {
     {
       num: '01',
       title: 'Information We Collect',
-      body: 'When you request an allocation, schedule a private fitting, or subscribe to our seasonal dispatch, we collect only the details necessary to fulfill your commission: your name, contact coordinates, delivery address, and optional personal measurements.',
+      body: 'When you place an order, register for Drop 001 updates, or subscribe to our newsletter, we collect only the details needed to fulfill your order: your name, contact details, delivery address, and optional sizing notes.',
     },
     {
       num: '02',
       title: 'How We Use Your Details',
-      body: 'Your information is used strictly to prepare your garments, coordinate insured Blue Dart Apex delivery, engrave your Himalayan cedar presentation chest, and respond to private tailoring or concierge requests. We never sell, rent, or trade patron records.',
+      body: 'Your information is used strictly to prepare your order, coordinate insured doorstep delivery, and respond to support requests. We never sell, rent, or trade customer records.',
     },
     {
       num: '03',
       title: 'Discretion & Data Security',
-      body: 'All measurement profiles, order histories, and patron records are maintained confidentially. Local preferences such as your bag and saved pieces are stored only on your device unless you submit a commission.',
+      body: 'All measurement profiles, order histories, and customer records are maintained confidentially. Local preferences such as your bag and saved items are stored only on your device unless you place an order.',
     },
     {
       num: '04',
@@ -28,7 +28,17 @@ export default function PrivacyPolicyView({ onBack, onOpenConcierge }) {
     {
       num: '05',
       title: 'Contact & Record Requests',
-      body: 'For any privacy inquiry, data removal request, or confidential assistance, reach our Mumbai House liaison directly through the Private Concierge.',
+      body: 'For any privacy inquiry, data removal request, or assistance, reach our team directly through Support & Help.',
+    },
+    {
+      num: '06',
+      title: 'Cash on Delivery (COD) Terms & Conditions',
+      body: 'Cash on Delivery is enabled for eligible postal codes where online payments are unavailable. Full order value must be paid in cash or doorstep UPI at the time of handover before opening the sealed package. Phone or WhatsApp confirmation may be required before dispatch. Repeated unannounced refusals of COD deliveries may result in restriction of future COD access.',
+    },
+    {
+      num: '07',
+      title: 'Returns & Exchanges Policy',
+      body: 'ODD ON≡ Originals are eligible for a 7-day return or size exchange from the date of delivery, provided the garment is unworn, unwashed, and returned with all original tags, neck labels, and packaging intact. First size exchanges are complimentary subject to availability. For COD orders, approved return refunds are processed via bank transfer or UPI within 5–7 business days after inspection. Limited-run ODD ON≡ Specials are final sale unless received damaged or defective.',
     },
   ];
 
@@ -37,8 +47,8 @@ export default function PrivacyPolicyView({ onBack, onOpenConcierge }) {
       <EditorialHeading
         index="§"
         kicker="LEGAL · ODD ON≡ INDIA"
-        title="Privacy Policy"
-        note="Effective December 2026 · Confidentiality is foundational to our house."
+        title="Privacy Policy & Terms"
+        note="Effective December 2026 · Privacy, Cash on Delivery, and Return & Exchange Terms."
       />
 
       <div className="divide-y divide-[#E6E5E2] border-b border-[#E6E5E2]">
@@ -56,7 +66,7 @@ export default function PrivacyPolicyView({ onBack, onOpenConcierge }) {
               </h2>
             </div>
 
-            <p className="md:col-span-8 font-serif-luxury text-base text-[#4A4A48] leading-relaxed">
+            <p className="md:col-span-8 text-sm sm:text-base text-[#3D3D3A] leading-relaxed">
               {sec.body}
             </p>
           </div>
@@ -83,7 +93,7 @@ export default function PrivacyPolicyView({ onBack, onOpenConcierge }) {
             }}
             className="px-6 py-3 bg-[#111111] hover:bg-[#2B2B29] text-white font-crest-luxury text-[10px] tracking-[0.22em] uppercase transition-colors"
           >
-            Contact Privacy Liaison
+            Contact Support
           </button>
         )}
       </div>

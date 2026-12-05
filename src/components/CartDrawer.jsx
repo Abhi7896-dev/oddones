@@ -14,6 +14,19 @@ import {
 import { tactileAudio } from '../utils/audio';
 import { CURRENCIES } from '../data/garments';
 import { OddOneMonogram } from './BrandLogo';
+import { createCodOrder, trackEvent } from '../lib/supabase';
+
+const COUNTRY_CODES = [
+  { code: '+91', label: '+91 IN' },
+  { code: '+1', label: '+1 US' },
+  { code: '+44', label: '+44 UK' },
+  { code: '+971', label: '+971 AE' },
+  { code: '+65', label: '+65 SG' },
+  { code: '+49', label: '+49 DE' },
+  { code: '+33', label: '+33 FR' },
+  { code: '+81', label: '+81 JP' },
+  { code: '+61', label: '+61 AU' },
+];
 
 export default function CartDrawer({
   isOpen,
@@ -22,6 +35,11 @@ export default function CartDrawer({
   onUpdateQuantity,
   onRemoveItem,
   onClearCart,
+  onOpenTerms,
+  promoCodes = [
+    { code: 'PRIVE10', discountPercent: 10, label: '10% Member Discount', isActive: true },
+    { code: 'ODDONEVIP', discountPercent: 15, label: '15% VIP Discount', isActive: true },
+  ],
   currency = 'INR',
 }) {
   const [step, setStep] = useState('ledger'); // 'ledger' | 'coordinates' | 'settlement' | 'sealed'
@@ -32,17 +50,20 @@ export default function CartDrawer({
   const [promoError, setPromoError] = useState('');
 
   const [shippingForm, setShippingForm] = useState({
-    name: 'Vikramaditya R. Rao',
-    email: 'patron@oddone.in',
-    phone: '+91 98200 12345',
-    address: 'Penthouse 42, Altamount Road',
-    city: 'Mumbai',
-    postalCode: '400026',
+    name: '',
+    email: '',
+    countryCode: '+91',
+    phone: '',
+    address: '',
+    landmark: '',
+    city: '',
+    state: '',
+    postalCode: '',
     country: 'India',
-    instructions: 'Residence concierge handover',
+    instructions: '',
   });
 
-  const [paymentMethod, setPaymentMethod] = useState('card');
+  const [paymentMethod] = useState('cod');
   const [orderRef, setOrderRef] = useState('');
 
   if (!isOpen) return null;
@@ -74,21 +95,57 @@ export default function CartDrawer({
     e.preventDefault();
     tactileAudio.playClick();
     const clean = promoInput.trim().toUpperCase();
-    if (clean === 'PRIVE10') {
-      setAppliedPromo({ code: 'PRIVE10', discountPercent: 10, label: '10% Privé Privilege' });
-      setPromoError('');
-    } else if (clean === 'ODDONEVIP' || clean === 'SOVEREIGN') {
-      setAppliedPromo({ code: clean, discountPercent: 15, label: '15% Sovereign Privilege' });
+    const match = (promoCodes || []).find(
+      (p) => p.isActive !== false && p.code?.trim().toUpperCase() === clean
+    );
+    if (match) {
+      setAppliedPromo({
+        code: match.code.trim().toUpperCase(),
+        discountPercent: Number(match.discountPercent || 0),
+        label: match.label || `${match.discountPercent}% Off`,
+      });
       setPromoError('');
     } else {
-      setPromoError('Unrecognized cipher. Try PRIVE10 or ODDONEVIP.');
+      setPromoError('Invalid or inactive promo code.');
     }
   };
 
-  const handleSealAllocation = () => {
+  const handleSealAllocation = async () => {
     tactileAudio.playCardFlip();
     const serial = `OO-2026-${Math.floor(1000 + Math.random() * 9000)}`;
     setOrderRef(serial);
+
+    try {
+      await createCodOrder({
+        orderRef: serial,
+        name: shippingForm.name,
+        email: shippingForm.email,
+        phone: `${shippingForm.countryCode || '+91'} ${shippingForm.phone}`.trim(),
+        address: shippingForm.address,
+        landmark: shippingForm.landmark,
+        city: shippingForm.city,
+        state: shippingForm.state,
+        postalCode: shippingForm.postalCode,
+        country: shippingForm.country,
+        instructions: shippingForm.instructions,
+        items: cartItems.map((item) => ({
+          id: item.product.id,
+          name: item.product.name,
+          size: item.size,
+          swatch: item.swatch,
+          quantity: item.quantity,
+        })),
+        totalAmount: finalTotal,
+        currency,
+      });
+      trackEvent('cod_order', serial, `${cartItems.length} item(s)`, {
+        totalAmount: finalTotal,
+        currency,
+      });
+    } catch {
+      // Continue UI confirmation even if offline/unconfigured
+    }
+
     setStep('sealed');
     if (onClearCart) {
       setTimeout(() => onClearCart(), 800);
@@ -107,7 +164,7 @@ export default function CartDrawer({
         <div className="flex items-center gap-3">
           <OddOneMonogram className="w-6 h-6" tone="dark" />
           <span className="font-mono-luxury text-[10.5px] tracking-[0.24em] uppercase text-[#111111] font-medium">
-            Allocation Ledger
+            Shopping Bag
           </span>
         </div>
 
@@ -115,9 +172,9 @@ export default function CartDrawer({
         {cartItems.length > 0 && step !== 'sealed' && (
           <div className="hidden md:flex items-center gap-6 font-mono-luxury text-[10px] tracking-[0.2em] uppercase">
             {[
-              { id: 'ledger', label: '01 · Pieces' },
-              { id: 'coordinates', label: '02 · Coordinates' },
-              { id: 'settlement', label: '03 · Settlement' },
+              { id: 'ledger', label: '01 · Bag' },
+              { id: 'coordinates', label: '02 · Delivery Details' },
+              { id: 'settlement', label: '03 · Payment' },
             ].map((s) => (
               <button
                 key={s.id}
@@ -159,36 +216,40 @@ export default function CartDrawer({
 
             <div className="space-y-2">
               <span className="font-mono-luxury text-[10px] tracking-[0.3em] uppercase text-[#787873] block">
-                Allocation Sealed
+                Order Confirmed
               </span>
-              <h2 className="font-display-luxury text-3xl sm:text-4xl text-[#111111] font-normal">
-                Commission Confirmed
+              <h2 className="font-display-luxury text-3xl sm:text-4xl text-[#111111] font-bold tracking-tight">
+                Order Placed
               </h2>
-              <p className="font-serif-luxury text-base italic text-[#666662]">
-                Your pieces have been assigned to your name and scheduled for cedar chest preparation.
+              <p className="font-sans text-sm text-[#666662]">
+                Your order has been placed and is being prepared for dispatch.
               </p>
             </div>
 
             <div className="p-8 bg-[#F7F7F5] border border-[#E6E5E2] text-left font-mono-luxury text-xs space-y-3.5">
               <div className="flex justify-between pb-3 border-b border-[#E6E5E2]">
-                <span className="text-[#787873] uppercase">Serial Reference</span>
+                <span className="text-[#787873] uppercase">Order ID</span>
                 <span className="text-[#111111] font-semibold">{orderRef}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#787873] uppercase">Patron</span>
+                <span className="text-[#787873] uppercase">Customer</span>
                 <span className="text-[#111111]">{shippingForm.name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#787873] uppercase">Destination</span>
-                <span className="text-[#111111]">
+                <span className="text-[#787873] uppercase">Delivery Address</span>
+                <span className="text-[#111111] text-right">
                   {shippingForm.city}, {shippingForm.country}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#787873] uppercase">Presentation</span>
+                <span className="text-[#787873] uppercase">Packaging</span>
                 <span className="text-[#111111]">
-                  {includeCedarChest ? `Cedar Chest (${engraveName})` : 'Archival Muslin'}
+                  {includeCedarChest ? `Gift Box (${engraveName})` : 'Standard Packaging'}
                 </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#787873] uppercase">Payment</span>
+                <span className="text-[#111111] font-medium">Cash on Delivery Only</span>
               </div>
             </div>
 
@@ -196,7 +257,7 @@ export default function CartDrawer({
               onClick={handleCloseAndReset}
               className="px-8 py-4 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-xs uppercase tracking-[0.22em] transition-colors"
             >
-              Return to Atelier
+              Return to Store
             </button>
           </div>
         ) : cartItems.length === 0 ? (
@@ -206,11 +267,11 @@ export default function CartDrawer({
           <div className="max-w-md mx-auto py-24 text-center space-y-6">
             <OddOneMonogram className="w-12 h-12 mx-auto opacity-30" tone="dark" />
             <div className="space-y-2">
-              <h2 className="font-display-luxury text-2xl text-[#111111]">
-                The Ledger is Empty
+              <h2 className="font-display-luxury text-2xl text-[#111111] font-bold tracking-tight">
+                Your Bag is Empty
               </h2>
-              <p className="font-serif-luxury text-base italic text-[#666662]">
-                Select a piece from Specials or Originals to begin an allocation.
+              <p className="font-sans text-sm text-[#666662]">
+                Select a piece from Specials or Originals to get started.
               </p>
             </div>
             <button
@@ -229,10 +290,10 @@ export default function CartDrawer({
             <div className="lg:col-span-7 space-y-8">
               <div className="space-y-1 pb-4 border-b border-[#E6E5E2]">
                 <span className="font-mono-luxury text-[10px] tracking-[0.26em] uppercase text-[#787873]">
-                  Selected Commissions ({cartItems.length})
+                  Selected Items ({cartItems.length})
                 </span>
-                <h1 className="font-display-luxury text-3xl text-[#111111] font-normal">
-                  Your Allocation
+                <h1 className="font-display-luxury text-3xl text-[#111111] font-bold tracking-tight">
+                  Your Bag
                 </h1>
               </div>
 
@@ -263,10 +324,10 @@ export default function CartDrawer({
                             <span className="font-mono-luxury text-[9.5px] uppercase tracking-[0.2em] text-[#787873] block">
                               {item.product.category === 'specials' ? 'Specials' : 'Originals'} · {item.product.mill}
                             </span>
-                            <h3 className="font-display-luxury text-lg sm:text-xl text-[#111111] truncate">
+                            <h3 className="font-display-luxury text-lg sm:text-xl text-[#111111] font-bold tracking-tight truncate">
                               {item.product.name}
                             </h3>
-                            <p className="font-serif-luxury text-sm italic text-[#666662]">
+                            <p className="font-sans text-xs text-[#666662]">
                               {item.size} · {item.swatch}
                             </p>
                           </div>
@@ -308,7 +369,7 @@ export default function CartDrawer({
                             }}
                             className="font-mono-luxury text-[10px] uppercase tracking-[0.18em] text-[#787873] hover:text-[#111111] underline underline-offset-4"
                           >
-                            Release
+                            Remove
                           </button>
                         </div>
                       </div>
@@ -317,15 +378,15 @@ export default function CartDrawer({
                 })}
               </div>
 
-              {/* Spanish Cedar Chest Engraving */}
+              {/* Gift Packaging */}
               <div className="p-6 bg-[#F7F7F5] border border-[#E6E5E2] space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="font-mono-luxury text-[10px] uppercase tracking-[0.22em] text-[#111111] font-medium block">
-                      Spanish Cedar Keepsake Chest
+                      Gift Packaging
                     </span>
-                    <span className="font-serif-luxury text-sm italic text-[#666662]">
-                      Complimentary engraved nameplate &amp; archival muslin wrap
+                    <span className="font-sans text-xs text-[#666662]">
+                      Complimentary custom gift note &amp; protective wrap
                     </span>
                   </div>
                   <button
@@ -347,13 +408,13 @@ export default function CartDrawer({
                 {includeCedarChest && (
                   <div className="pt-2 border-t border-[#E6E5E2] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <span className="font-mono-luxury text-[10px] uppercase tracking-wider text-[#787873]">
-                      Plaque Inscription
+                      Name on Gift Note
                     </span>
                     <input
                       type="text"
                       value={engraveName}
                       onChange={(e) => setEngraveName(e.target.value)}
-                      className="bg-white border border-[#D4D3CE] px-3 py-1.5 font-serif-luxury italic text-sm text-[#111111] focus:outline-none focus:border-[#111111] sm:w-64"
+                      className="bg-white border border-[#D4D3CE] px-3 py-1.5 font-sans text-xs text-[#111111] focus:outline-none focus:border-[#111111] sm:w-64"
                     />
                   </div>
                 )}
@@ -366,7 +427,7 @@ export default function CartDrawer({
                 <div className="space-y-6 animate-fadeIn">
                   <div className="pb-4 border-b border-[#E6E5E2] flex items-center justify-between">
                     <span className="font-mono-luxury text-[10.5px] uppercase tracking-[0.22em] text-[#111111] font-medium">
-                      Atelier Summary
+                      Order Summary
                     </span>
                     <span className="font-mono-luxury text-[10px] text-[#787873]">
                       {currency}
@@ -380,7 +441,7 @@ export default function CartDrawer({
                         type="text"
                         value={promoInput}
                         onChange={(e) => setPromoInput(e.target.value)}
-                        placeholder="Patron Cipher (e.g. PRIVE10)"
+                        placeholder="Promo Code (e.g. PRIVE10)"
                         className="flex-1 px-3 py-2.5 bg-white border border-[#D4D3CE] font-mono-luxury text-[11px] uppercase tracking-wider text-[#111111] placeholder:text-[#8A8A85] focus:outline-none focus:border-[#111111]"
                       />
                       <button
@@ -443,12 +504,20 @@ export default function CartDrawer({
               )}
 
               {step === 'coordinates' && (
-                <div className="space-y-5 animate-fadeIn">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    tactileAudio.playClick();
+                    setStep('settlement');
+                  }}
+                  className="space-y-5 animate-fadeIn"
+                >
                   <div className="pb-3 border-b border-[#E6E5E2] flex items-center justify-between">
                     <span className="font-mono-luxury text-[10.5px] uppercase tracking-[0.22em] text-[#111111] font-medium">
-                      02 · Delivery Coordinates
+                      02 · Full Delivery Details
                     </span>
                     <button
+                      type="button"
                       onClick={() => setStep('ledger')}
                       className="font-mono-luxury text-[10px] uppercase text-[#787873] hover:text-[#111111] flex items-center gap-1"
                     >
@@ -459,72 +528,135 @@ export default function CartDrawer({
                   <div className="space-y-3 text-xs font-mono-luxury">
                     <input
                       type="text"
+                      required
                       value={shippingForm.name}
                       onChange={(e) => setShippingForm({ ...shippingForm, name: e.target.value })}
-                      placeholder="Full Name"
+                      placeholder="Full Name *"
+                      className="w-full p-3 bg-white border border-[#D4D3CE] text-[#111111] focus:border-[#111111] focus:outline-none"
+                    />
+                    <input
+                      type="email"
+                      required
+                      value={shippingForm.email}
+                      onChange={(e) => setShippingForm({ ...shippingForm, email: e.target.value })}
+                      placeholder="Email Address *"
+                      className="w-full p-3 bg-white border border-[#D4D3CE] text-[#111111] focus:border-[#111111] focus:outline-none"
+                    />
+                    <div className="flex items-stretch gap-2">
+                      <select
+                        aria-label="Country code"
+                        value={shippingForm.countryCode}
+                        onChange={(e) =>
+                          setShippingForm({ ...shippingForm, countryCode: e.target.value })
+                        }
+                        className="w-[82px] shrink-0 p-2.5 bg-white border border-[#D4D3CE] text-[#111111] focus:border-[#111111] focus:outline-none"
+                      >
+                        {COUNTRY_CODES.map((c) => (
+                          <option key={c.code} value={c.code}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="tel"
+                        required
+                        value={shippingForm.phone}
+                        onChange={(e) =>
+                          setShippingForm({ ...shippingForm, phone: e.target.value })
+                        }
+                        placeholder="WhatsApp / Phone Number *"
+                        className="flex-1 min-w-0 p-3 bg-white border border-[#D4D3CE] text-[#111111] focus:border-[#111111] focus:outline-none"
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      required
+                      value={shippingForm.address}
+                      onChange={(e) =>
+                        setShippingForm({ ...shippingForm, address: e.target.value })
+                      }
+                      placeholder="House No., Street / Building Address *"
+                      className="w-full p-3 bg-white border border-[#D4D3CE] text-[#111111] focus:border-[#111111] focus:outline-none"
+                    />
+                    <input
+                      type="text"
+                      value={shippingForm.landmark}
+                      onChange={(e) =>
+                        setShippingForm({ ...shippingForm, landmark: e.target.value })
+                      }
+                      placeholder="Landmark / Apartment / Floor (Optional)"
                       className="w-full p-3 bg-white border border-[#D4D3CE] text-[#111111] focus:border-[#111111] focus:outline-none"
                     />
                     <div className="grid grid-cols-2 gap-2.5">
                       <input
-                        type="email"
-                        value={shippingForm.email}
-                        onChange={(e) => setShippingForm({ ...shippingForm, email: e.target.value })}
-                        placeholder="Email"
+                        type="text"
+                        required
+                        value={shippingForm.city}
+                        onChange={(e) =>
+                          setShippingForm({ ...shippingForm, city: e.target.value })
+                        }
+                        placeholder="City *"
                         className="w-full p-3 bg-white border border-[#D4D3CE] text-[#111111] focus:border-[#111111] focus:outline-none"
                       />
                       <input
-                        type="tel"
-                        value={shippingForm.phone}
-                        onChange={(e) => setShippingForm({ ...shippingForm, phone: e.target.value })}
-                        placeholder="Phone"
+                        type="text"
+                        required
+                        value={shippingForm.state}
+                        onChange={(e) =>
+                          setShippingForm({ ...shippingForm, state: e.target.value })
+                        }
+                        placeholder="State / Region *"
+                        className="w-full p-3 bg-white border border-[#D4D3CE] text-[#111111] focus:border-[#111111] focus:outline-none"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <input
+                        type="text"
+                        required
+                        value={shippingForm.postalCode}
+                        onChange={(e) =>
+                          setShippingForm({ ...shippingForm, postalCode: e.target.value })
+                        }
+                        placeholder="Postal / PIN Code *"
+                        className="w-full p-3 bg-white border border-[#D4D3CE] text-[#111111] focus:border-[#111111] focus:outline-none"
+                      />
+                      <input
+                        type="text"
+                        required
+                        value={shippingForm.country}
+                        onChange={(e) =>
+                          setShippingForm({ ...shippingForm, country: e.target.value })
+                        }
+                        placeholder="Country *"
                         className="w-full p-3 bg-white border border-[#D4D3CE] text-[#111111] focus:border-[#111111] focus:outline-none"
                       />
                     </div>
                     <input
                       type="text"
-                      value={shippingForm.address}
-                      onChange={(e) => setShippingForm({ ...shippingForm, address: e.target.value })}
-                      placeholder="Residence Address"
+                      value={shippingForm.instructions}
+                      onChange={(e) =>
+                        setShippingForm({ ...shippingForm, instructions: e.target.value })
+                      }
+                      placeholder="Delivery Notes (Optional)"
                       className="w-full p-3 bg-white border border-[#D4D3CE] text-[#111111] focus:border-[#111111] focus:outline-none"
                     />
-                    <div className="grid grid-cols-2 gap-2.5">
-                      <input
-                        type="text"
-                        value={shippingForm.city}
-                        onChange={(e) => setShippingForm({ ...shippingForm, city: e.target.value })}
-                        placeholder="City"
-                        className="w-full p-3 bg-white border border-[#D4D3CE] text-[#111111] focus:border-[#111111] focus:outline-none"
-                      />
-                      <input
-                        type="text"
-                        value={shippingForm.postalCode}
-                        onChange={(e) =>
-                          setShippingForm({ ...shippingForm, postalCode: e.target.value })
-                        }
-                        placeholder="Postal Code"
-                        className="w-full p-3 bg-white border border-[#D4D3CE] text-[#111111] focus:border-[#111111] focus:outline-none"
-                      />
-                    </div>
                   </div>
 
                   <button
-                    onClick={() => {
-                      tactileAudio.playClick();
-                      setStep('settlement');
-                    }}
+                    type="submit"
                     className="w-full py-4 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-xs uppercase tracking-[0.22em] transition-colors flex items-center justify-center gap-2"
                   >
-                    <span>Proceed to Settlement</span>
+                    <span>Continue to Payment</span>
                     <ArrowRight size={14} />
                   </button>
-                </div>
+                </form>
               )}
 
               {step === 'settlement' && (
                 <div className="space-y-5 animate-fadeIn">
                   <div className="pb-3 border-b border-[#E6E5E2] flex items-center justify-between">
                     <span className="font-mono-luxury text-[10.5px] uppercase tracking-[0.22em] text-[#111111] font-medium">
-                      03 · Settlement
+                      03 · Payment Method
                     </span>
                     <button
                       onClick={() => setStep('coordinates')}
@@ -534,41 +666,57 @@ export default function CartDrawer({
                     </button>
                   </div>
 
-                  <div className="space-y-2.5 font-mono-luxury text-xs">
-                    {[
-                      { id: 'card', icon: CreditCard, label: 'Card / Titanium Pass' },
-                      { id: 'upi', icon: Smartphone, label: 'Instant UPI' },
-                      { id: 'wire', icon: Building2, label: 'Private Bank Wire' },
-                    ].map((m) => {
-                      const Icon = m.icon;
-                      const active = paymentMethod === m.id;
-                      return (
+                  <div className="space-y-3">
+                    <div className="odd-cod-box p-4 border border-[#111111] bg-[#111111] text-white space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="flex items-center gap-2 font-mono-luxury text-xs uppercase tracking-[0.18em] font-medium">
+                          <ShieldCheck size={15} />
+                          <span>Cash on Delivery Only</span>
+                        </span>
+                        <Check size={14} />
+                      </div>
+                      <p className="text-xs opacity-80 leading-relaxed">
+                        Pay directly when your order arrives at your doorstep. No advance online
+                        payment is required.{' '}
                         <button
-                          key={m.id}
                           type="button"
                           onClick={() => {
                             tactileAudio.playClick();
-                            setPaymentMethod(m.id);
+                            onOpenTerms?.();
                           }}
-                          className={`w-full p-3.5 border text-left flex items-center justify-between transition-colors ${
-                            active
-                              ? 'border-[#111111] bg-[#111111] text-white'
-                              : 'border-[#D4D3CE] bg-white text-[#111111] hover:border-[#111111]'
-                          }`}
+                          className="underline underline-offset-4 font-medium hover:opacity-75 cursor-pointer"
                         >
-                          <span className="flex items-center gap-2.5">
-                            <Icon size={15} />
-                            <span>{m.label}</span>
-                          </span>
-                          {active && <Check size={14} />}
+                          *T&amp;C Apply
                         </button>
-                      );
-                    })}
+                      </p>
+                    </div>
+
+                    <div
+                      aria-disabled="true"
+                      className="odd-cod-disabled-box p-4 border border-[#D4D3CE] bg-white/60 text-[#787873] space-y-1.5 opacity-75 select-none cursor-not-allowed"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="flex items-center gap-2 font-mono-luxury text-xs uppercase tracking-[0.18em]">
+                          <CreditCard size={15} />
+                          <span>Online Payments (Card / UPI)</span>
+                        </span>
+                        <span className="font-mono-luxury text-[9px] uppercase tracking-wider px-2 py-0.5 border border-[#D4D3CE]">
+                          Unavailable
+                        </span>
+                      </div>
+                      <p className="text-[11px] leading-relaxed">
+                        Online payments are not available for postal code{' '}
+                        <strong className="text-[#4A4A48]">
+                          {shippingForm.postalCode || 'your area'}
+                        </strong>
+                        . Please proceed with Cash on Delivery.
+                      </p>
+                    </div>
                   </div>
 
                   <div className="pt-3 border-t border-[#E6E5E2] flex justify-between items-baseline">
                     <span className="font-mono-luxury text-xs uppercase text-[#787873]">
-                      Authorized Total
+                      Payable on Delivery
                     </span>
                     <span className="font-mono-luxury text-lg font-semibold text-[#111111]">
                       {formatCurrency(finalTotal)}
@@ -579,7 +727,7 @@ export default function CartDrawer({
                     onClick={handleSealAllocation}
                     className="w-full py-4 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-xs uppercase tracking-[0.22em] transition-colors flex items-center justify-center gap-2"
                   >
-                    <span>Seal Allocation</span>
+                    <span>Confirm Order (COD)</span>
                     <ShieldCheck size={15} />
                   </button>
                 </div>

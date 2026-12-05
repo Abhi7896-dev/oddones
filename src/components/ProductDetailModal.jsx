@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   X,
+  ArrowLeft,
   Heart,
   ShoppingBag,
   Check,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { PRODUCTS, CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
+import ShowInterestModal from './ShowInterestModal';
 
 export default function ProductDetailModal({
   isOpen,
@@ -25,6 +27,7 @@ export default function ProductDetailModal({
   wishlist = [],
   onToggleWishlist,
   onSelectProduct,
+  onNavigateCategory,
 }) {
   const [selectedSize, setSelectedSize] = useState('Standard');
   const [selectedSwatch, setSelectedSwatch] = useState('Standard');
@@ -37,6 +40,9 @@ export default function ProductDetailModal({
   const [calcHeight, setCalcHeight] = useState('180');
   const [calcWeight, setCalcWeight] = useState('78');
   const [fitRecommendation, setFitRecommendation] = useState('');
+  const [showInterestOpen, setShowInterestOpen] = useState(false);
+  const [interestEmail, setInterestEmail] = useState('');
+  const [interestSubmitted, setInterestSubmitted] = useState(false);
 
   useEffect(() => {
     if (!product) return;
@@ -46,7 +52,22 @@ export default function ProductDetailModal({
     setFitRecommendation('');
     setOpenSection('craft');
     setZoomedIdx(null);
+    setShowInterestOpen(false);
+    setInterestSubmitted(false);
   }, [product]);
+
+  // Support browser/trackpad Back navigation while dossier is open
+  useEffect(() => {
+    if (!isOpen) return;
+    window.history.pushState({ oddoneDossier: true }, '');
+    const handlePopState = () => {
+      onClose?.();
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen || !product) return null;
 
@@ -100,7 +121,7 @@ export default function ProductDetailModal({
     } else if (w <= 85) {
       setFitRecommendation('Recommended: Size II (42-44) for our signature silhouette.');
     } else {
-      setFitRecommendation('Recommended: Size III (46-48) or Bespoke Fitting with our travelling tailor.');
+      setFitRecommendation('Recommended: Size III (46-48) or Custom Fit.');
     }
   };
 
@@ -127,14 +148,37 @@ export default function ProductDetailModal({
     <div className="fixed inset-0 z-50 bg-white text-[#111111] overflow-y-auto animate-modal-slide">
       {/* ── Minimal Sticky Top Bar ── */}
       <header className="sticky top-0 z-20 h-16 px-5 sm:px-10 bg-white/95 backdrop-blur-md border-b border-[#E6E5E2] flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5 font-mono-luxury text-[10.5px] tracking-[0.2em] uppercase min-w-0">
-          <span className="text-[#111111] font-semibold shrink-0">ODD ON≡</span>
-          <span className="text-[#D4D3CE] shrink-0">/</span>
-          <span className="text-[#787873] shrink-0">
-            {product.category === 'specials' ? 'Specials' : 'Originals'}
-          </span>
-          <span className="text-[#D4D3CE] hidden sm:inline">/</span>
-          <span className="text-[#111111] truncate hidden sm:inline">{product.name}</span>
+        <div className="flex items-center gap-3 min-w-0">
+          <button
+            onClick={() => {
+              tactileAudio.playClick();
+              onClose();
+            }}
+            className="px-3 py-1.5 border border-[#D4D3CE] hover:border-[#111111] text-[#111111] font-sans font-medium text-[11px] tracking-[0.14em] uppercase flex items-center gap-1.5 transition-colors shrink-0"
+          >
+            <ArrowLeft size={13} />
+            <span>Back</span>
+          </button>
+
+          <div className="flex items-center gap-2 font-mono-luxury text-[10.5px] tracking-[0.18em] uppercase min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                tactileAudio.playClick();
+                if (onNavigateCategory) {
+                  onNavigateCategory(product.category);
+                } else {
+                  onClose();
+                }
+              }}
+              className="px-2.5 py-1.5 border border-[#D4D3CE] hover:border-[#111111] hover:bg-[#111111] hover:text-white text-[#111111] transition-colors shrink-0 cursor-pointer"
+              title={`View all ${product.category === 'specials' ? 'Specials' : 'Originals'}`}
+            >
+              {product.category === 'specials' ? 'Specials' : 'Originals'}
+            </button>
+            <span className="text-[#D4D3CE] hidden md:inline">/</span>
+            <span className="text-[#111111] truncate hidden md:inline">{product.name}</span>
+          </div>
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
@@ -174,25 +218,17 @@ export default function ProductDetailModal({
             <Heart size={12} className={isWishlisted ? 'fill-white' : ''} />
             <span className="hidden sm:inline">{isWishlisted ? 'Saved' : 'Save'}</span>
           </button>
-
-          <button
-            onClick={onClose}
-            className="px-3.5 py-2 border border-[#D4D3CE] text-[#111111] hover:border-[#111111] font-mono-luxury text-[10px] tracking-[0.2em] uppercase flex items-center gap-2 transition-colors"
-          >
-            <span>Close</span>
-            <X size={14} />
-          </button>
         </div>
       </header>
 
       {/* ── Main Two-Column Editorial Dossier ── */}
-      <div className="max-w-7xl mx-auto px-5 sm:px-10 py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-        {/* LEFT: Vertical Editorial Plate Stack (7 cols) */}
-        <div className="lg:col-span-7 space-y-6">
+      <div className="max-w-7xl mx-auto px-5 sm:px-10 py-6 lg:py-14 pb-28 lg:pb-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
+        {/* LEFT: Swipeable Snap Gallery on Mobile, Vertical Stack on Desktop (7 cols) */}
+        <div className="lg:col-span-7 flex lg:block overflow-x-auto snap-x snap-mandatory gap-4 lg:space-y-6 pb-2 lg:pb-0 -mx-5 px-5 lg:mx-0 lg:px-0">
           {images.map((img, idx) => {
             const isZoomed = zoomedIdx === idx;
             return (
-              <div key={idx} className="space-y-2">
+              <div key={idx} className="shrink-0 w-[85vw] sm:w-[70vw] lg:w-full snap-center space-y-2">
                 <div
                   onClick={() => {
                     tactileAudio.playClick();
@@ -241,19 +277,38 @@ export default function ProductDetailModal({
                   ? 'Odd Ones Specials'
                   : `Odd Ones Originals · ${product.garmentType}`}
               </span>
-              <span>{totalStock > 0 ? `${totalStock} Available` : 'Vault'}</span>
+              <span>
+                {product.category === 'specials'
+                  ? 'By Interest'
+                  : totalStock > 0
+                  ? `${totalStock} Available`
+                  : 'On Request'}
+              </span>
             </div>
 
             <h1 className="font-display-luxury text-3xl sm:text-4xl font-normal text-[#111111] leading-[1.12]">
               {product.name}
             </h1>
 
-            <p className="font-serif-luxury text-base italic text-[#666662]">
+            <p className="text-sm sm:text-base text-[#4A4A48]">
               {product.subtitle}
             </p>
 
-            <div className="pt-2 font-mono-luxury text-xl font-medium text-[#111111]">
-              {formatPrice(product)}
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="font-mono-luxury text-xl font-medium text-[#111111]">
+                {formatPrice(product)}
+              </div>
+              <span className="font-mono-luxury text-[10px] uppercase tracking-[0.18em] px-2.5 py-1 border border-[#D4D3CE] text-[#4A4A48]">
+                {(() => {
+                  const left =
+                    Array.isArray(product.sizes) && product.sizes.length > 0
+                      ? totalStock
+                      : Number(product.allocationRemaining ?? 0);
+                  return left > 0
+                    ? `${left} ${left === 1 ? 'Piece' : 'Pieces'} Left`
+                    : 'Sold Out';
+                })()}
+              </span>
             </div>
           </div>
 
@@ -328,7 +383,9 @@ export default function ProductDetailModal({
                         isSelected ? 'text-white/75' : 'text-[#787873]'
                       }`}
                     >
-                      {sizeObj.stock} available
+                      {Number(sizeObj.stock || 0) > 0
+                        ? `${sizeObj.stock} ${Number(sizeObj.stock) === 1 ? 'piece' : 'pieces'} left`
+                        : 'Sold out'}
                     </div>
                   </button>
                 );
@@ -338,37 +395,51 @@ export default function ProductDetailModal({
 
           {/* Primary Actions */}
           <div className="space-y-2.5 pt-1">
-            <button
-              onClick={handleAdd}
-              className={`w-full py-4 font-mono-luxury text-[11px] font-medium tracking-[0.22em] uppercase transition-colors flex items-center justify-center gap-3 ${
-                addedSuccess
-                  ? 'bg-emerald-700 text-white'
-                  : 'bg-[#111111] hover:bg-[#2B2B29] text-white'
-              }`}
-            >
-              {addedSuccess ? (
-                <>
-                  <Check size={15} />
-                  <span>Added to Bag</span>
-                </>
-              ) : (
-                <>
-                  <ShoppingBag size={15} />
-                  <span>Add to Bag · {selectedSize}</span>
-                </>
-              )}
-            </button>
+            {product.category !== 'specials' && (
+              <button
+                onClick={handleAdd}
+                className={`w-full py-4 font-mono-luxury text-[11px] font-medium tracking-[0.22em] uppercase transition-colors flex items-center justify-center gap-3 ${
+                  addedSuccess
+                    ? 'bg-emerald-700 text-white'
+                    : 'bg-[#111111] hover:bg-[#2B2B29] text-white'
+                }`}
+              >
+                {addedSuccess ? (
+                  <>
+                    <Check size={15} />
+                    <span>Added to Bag</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag size={15} />
+                    <span>Add to Bag · {selectedSize}</span>
+                  </>
+                )}
+              </button>
+            )}
 
-            <button
-              onClick={() => {
-                tactileAudio.playCardFlip();
-                onOpenConcierge();
-              }}
-              className="w-full py-3 border border-[#D4D3CE] hover:border-[#111111] text-[#4A4A48] hover:text-[#111111] font-mono-luxury text-[10px] tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2"
-            >
-              <Sparkles size={12} />
-              <span>Request Private Fitting</span>
-            </button>
+            {product.category === 'specials' && (
+              <button
+                onClick={() => {
+                  tactileAudio.playCardFlip();
+                  setShowInterestOpen(true);
+                }}
+                className={`w-full py-3.5 border font-mono-luxury text-[10.5px] tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2 cursor-pointer ${
+                  interestSubmitted
+                    ? 'border-emerald-700 bg-emerald-700/10 text-emerald-800 font-medium'
+                    : 'border-[#111111] bg-[#111111] text-white hover:opacity-90'
+                }`}
+              >
+                {interestSubmitted ? (
+                  <>
+                    <Check size={13} />
+                    <span>Interest Recorded · {selectedSize}</span>
+                  </>
+                ) : (
+                  <span>Show Interest</span>
+                )}
+              </button>
+            )}
           </div>
 
           {/* Clean Accordion Dossier Sections */}
@@ -379,13 +450,13 @@ export default function ProductDetailModal({
                 onClick={() => setOpenSection(openSection === 'craft' ? null : 'craft')}
                 className="w-full py-4 flex items-center justify-between font-mono-luxury text-[10.5px] tracking-[0.2em] uppercase text-[#111111]"
               >
-                <span>Craft &amp; Provenance</span>
+                <span>Fabric &amp; Details</span>
                 {openSection === 'craft' ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
               </button>
 
               {openSection === 'craft' && (
                 <div className="pb-5 space-y-4 animate-fadeIn">
-                  <p className="font-serif-luxury text-sm text-[#4A4A48] leading-relaxed">
+                  <p className="text-sm text-[#3D3D3A] leading-relaxed">
                     {product.description}
                   </p>
 
@@ -425,7 +496,7 @@ export default function ProductDetailModal({
                   </div>
 
                   {product.sartorialDetails && (
-                    <ul className="space-y-1.5 font-serif-luxury text-sm text-[#4A4A48]">
+                    <ul className="space-y-1.5 text-sm text-[#3D3D3A]">
                       {product.sartorialDetails.map((detail, idx) => (
                         <li key={idx} className="flex items-start gap-2">
                           <span className="text-[#111111]">·</span>
@@ -600,6 +671,72 @@ export default function ProductDetailModal({
           )}
         </div>
       </div>
+
+      {/* Sticky Mobile Bottom Action Bar */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E6E5E2] px-5 py-3 flex items-center justify-between gap-4 shadow-[0_-8px_24px_rgba(17,17,17,0.06)]">
+        <div>
+          <span className="font-mono-luxury text-[9px] uppercase tracking-wider text-[#787873] block">
+            {selectedSize.split(' (')[0]}
+          </span>
+          <span className="font-mono-luxury text-sm font-semibold text-[#111111]">
+            {formatPrice(product)}
+          </span>
+        </div>
+
+        {product.category === 'specials' ? (
+          <button
+            onClick={() => {
+              tactileAudio.playClick();
+              setShowInterestOpen(true);
+            }}
+            className={`flex-1 max-w-[220px] py-3 font-mono-luxury text-[10.5px] font-medium tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2 ${
+              interestSubmitted
+                ? 'bg-emerald-700 text-white'
+                : 'bg-[#111111] text-white'
+            }`}
+          >
+            {interestSubmitted ? (
+              <>
+                <Check size={14} />
+                <span>Recorded</span>
+              </>
+            ) : (
+              <span>Show Interest</span>
+            )}
+          </button>
+        ) : (
+          <button
+            onClick={handleAdd}
+            className={`flex-1 max-w-[220px] py-3 font-mono-luxury text-[10.5px] font-medium tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2 ${
+              addedSuccess
+                ? 'bg-emerald-700 text-white'
+                : 'bg-[#111111] text-white'
+            }`}
+          >
+            {addedSuccess ? (
+              <>
+                <Check size={14} />
+                <span>Added</span>
+              </>
+            ) : (
+              <>
+                <ShoppingBag size={14} />
+                <span>Add to Bag</span>
+              </>
+            )}
+          </button>
+        )}
+      </div>
+
+      {/* 3D Theme-Based Show Interest Modal */}
+      <ShowInterestModal
+        isOpen={showInterestOpen}
+        onClose={() => setShowInterestOpen(false)}
+        product={product}
+        selectedSize={selectedSize}
+        selectedSwatch={selectedSwatch}
+        onSuccess={() => setInterestSubmitted(true)}
+      />
     </div>
   );
 }

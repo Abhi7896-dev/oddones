@@ -82,7 +82,7 @@ export default function WishlistDrawer({
                   onClick={onClose}
                   className="px-6 py-2.5 bg-[#111111] text-white font-mono-luxury text-xs uppercase tracking-widest"
                 >
-                  Explore Archive
+                  Explore Collection
                 </button>
               </div>
             ) : (

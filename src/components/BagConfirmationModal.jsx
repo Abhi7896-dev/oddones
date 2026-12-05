@@ -53,7 +53,7 @@ export default function BagConfirmationModal({
 
           <div className="flex items-center gap-4">
             <span className="hidden sm:inline-flex items-center gap-1.5 font-mono-luxury text-[9.5px] tracking-[0.2em] uppercase text-emerald-700">
-              <Check size={12} /> Recorded in Ledger ({cartCount})
+              <Check size={12} /> Added to Bag ({cartCount})
             </span>
             <button
               onClick={() => {
@@ -150,7 +150,7 @@ export default function BagConfirmationModal({
                 }}
                 className="flex-1 py-3 px-5 bg-[#111111] hover:bg-[#2B2B29] text-white font-crest-luxury text-[10px] tracking-[0.24em] uppercase transition-colors flex items-center justify-center gap-2"
               >
-                <span>Open Ledger</span>
+                <span>View Bag</span>
                 <ArrowRight size={13} />
               </button>
 

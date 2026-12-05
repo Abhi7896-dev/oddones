@@ -11,7 +11,6 @@ export default function BlackCardModal({
   setPatronName,
   activeTier,
   setActiveTier,
-  setIsVaultUnlocked,
 }) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -39,9 +38,6 @@ export default function BlackCardModal({
   const handleTierChange = (tierKey) => {
     tactileAudio.playClick();
     setActiveTier(tierKey);
-    if (tierKey === 'PRIVE' || tierKey === 'SOVEREIGN') {
-      setIsVaultUnlocked(true);
-    }
   };
 
   const currentTierData = PATRON_TIERS[activeTier] || PATRON_TIERS.PRIVE;
@@ -64,13 +60,13 @@ export default function BlackCardModal({
         {/* Modal Header */}
         <div className="text-center mb-8 space-y-1.5">
           <span className="font-mono-luxury text-[10px] tracking-[0.28em] uppercase text-[#787873] block">
-            Personalized Patron Pass
+            Personalized Member Pass
           </span>
           <h3 className="font-display-luxury text-2xl sm:text-3xl font-normal uppercase tracking-wider text-[#111111]">
             The Odd One Titanium Pass
           </h3>
           <p className="font-serif-luxury text-sm italic text-[#666662] max-w-md mx-auto">
-            Gateway to singular allocations, private fitting salons, and archival drops.
+            Early access to upcoming drops, custom sizing help, and priority doorstep delivery.
           </p>
         </div>
 
@@ -129,7 +125,7 @@ export default function BlackCardModal({
               <div className="flex items-end justify-between border-t border-white/10 pt-3">
                 <div>
                   <span className="font-mono-luxury text-[7px] uppercase tracking-[0.3em] text-[#8c867d] block">
-                    CARDHOLDER / PATRON
+                    CARDHOLDER
                   </span>
                   <span className="font-serif-luxury text-sm sm:text-base text-[#f2ede4] tracking-widest uppercase font-medium">
                     {patronName || 'ALEXANDER V. VANE'}
@@ -170,7 +166,7 @@ export default function BlackCardModal({
 
               <div className="text-[9px] font-mono-luxury text-[#9e9382] space-y-1">
                 <p>PRIVATE CONCIERGE: +39 02 8904 011 · MILAN SALON</p>
-                <p>PATRON CIPHER: SHA-256-AUTHENTICATED-0084</p>
+                <p>MEMBER CIPHER: SHA-256-AUTHENTICATED-0084</p>
               </div>
             </div>
           </div>
@@ -185,7 +181,7 @@ export default function BlackCardModal({
         <div className="mt-6 pt-6 border-t border-[#E6E5E2] space-y-5">
           <div>
             <label className="block font-mono-luxury text-[10px] uppercase tracking-widest text-[#787873] mb-2">
-              Engrave Patron Identity
+              Your Name on Card
             </label>
             <input
               type="text"
