@@ -22,20 +22,25 @@
 
   html {
     -webkit-tap-highlight-color: transparent;
-    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
   }
 
   body {
     font-family: var(--font-sans);
     background-color: var(--bg-canvas);
     color: var(--text-ink);
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     line-height: 1.6;
   }
 
   button,
-  a {
+  a,
+  [role="button"],
+  input,
+  select,
+  textarea {
     touch-action: manipulation;
   }
 }
@@ -1000,204 +1005,92 @@ html[data-theme="acid"] .odd-landing .odd-showcase-card:hover {
   margin-top: 3px;
 }
 
-@media (max-width: 760px) {
-  .odd-landing .odd-hero {
-    height: 560px;
-    min-height: 0;
-  }
+.odd-landing .odd-showcase {
+  padding: 20px 7vw 82px;
+}
 
-  .odd-landing .odd-hero-title {
-    font-size: clamp(78px, 19vw, 155px);
-    left: 1vw;
-    right: 1vw;
-  }
+.odd-landing .odd-showcase-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+  margin-bottom: 24px;
+}
 
-  .odd-landing .odd-hero-model {
-    height: 78%;
-    max-width: 68%;
-    right: -4%;
-  }
+.odd-landing .odd-showcase-head h3 {
+  font-size: clamp(24px, 3vw, 38px);
+  letter-spacing: -0.06em;
+  margin: 8px 0 0;
+  font-weight: 700;
+}
 
-  .odd-landing .odd-hero-kicker {
-    left: 6%;
-    top: 13%;
-    font-size: 7px;
-  }
+.odd-landing .odd-showcase-tabs {
+  display: inline-flex;
+  border: 1px solid #bdbab2;
+  background: #e6e4dd;
+}
 
-  .odd-landing .odd-hero-note {
-    right: 5%;
-    top: 13%;
-    font-size: 7px;
-  }
+.odd-landing .odd-showcase-tab {
+  padding: 11px 16px;
+  font: 9.5px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5e5d56;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
 
-  .odd-landing .odd-hero-actions {
-    left: 6%;
-    bottom: 8%;
-    gap: 13px;
-  }
+.odd-landing .odd-showcase-tab.is-active {
+  background: #080808;
+  color: #f5f4ef;
+}
 
-  .odd-landing .odd-category-intro {
-    padding: 52px 6vw 22px;
-    display: block;
-  }
+.odd-landing .odd-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
 
-  .odd-landing .odd-category-intro p {
-    margin-top: 18px;
-  }
+.odd-landing .odd-showcase-card {
+  background: #f5f4ef;
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  transition: border-color 0.25s ease, transform 0.28s ease, box-shadow 0.28s ease;
+}
 
-  .odd-landing .odd-categories {
-    padding: 0 6vw 60px;
-    grid-template-columns: 1fr;
-    gap: 13px;
-  }
+.odd-landing .odd-showcase-card:hover {
+  border-color: #080808;
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgba(8, 8, 8, 0.08);
+}
 
-  .odd-landing .odd-category-card {
-    min-height: 470px;
-  }
+.odd-landing .odd-showcase-img {
+  aspect-ratio: 4 / 5;
+  background: #dcdad4;
+  overflow: hidden;
+  position: relative;
+}
 
-  .odd-landing .odd-statement {
-    grid-template-columns: 1fr;
-    gap: 30px;
-    padding: 65px 7vw;
-  }
-  .odd-landing .odd-card-spotlight {
-    padding: 56px 6vw 0;
-  }
-  .odd-landing .odd-card-spotlight-grid {
-    grid-template-columns: 1fr;
-    gap: 28px;
-    padding: 24px;
-  }
+.odd-landing .odd-showcase-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.25);
+  transition: transform 0.6s ease, filter 0.4s ease;
+}
 
-  .odd-landing .odd-hero-cue {
-    position: absolute;
-    right: 6%;
-    bottom: 12%;
-    text-align: right;
-    z-index: 4;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
-  }
+.odd-landing .odd-showcase-card:hover .odd-showcase-img img {
+  transform: scale(1.04);
+  filter: grayscale(0);
+}
 
-  .odd-landing .odd-showcase {
-    padding: 20px 7vw 82px;
-  }
-
-  .odd-landing .odd-showcase-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    flex-wrap: wrap;
-    gap: 18px;
-    padding-top: 26px;
-    border-top: 1px solid var(--line);
-    margin-bottom: 24px;
-  }
-
-  .odd-landing .odd-showcase-head h3 {
-    font-size: clamp(24px, 3vw, 38px);
-    letter-spacing: -0.06em;
-    margin: 8px 0 0;
-    font-weight: 700;
-  }
-
-  .odd-landing .odd-showcase-tabs {
-    display: inline-flex;
-    border: 1px solid #bdbab2;
-    background: #e6e4dd;
-  }
-
-  .odd-landing .odd-showcase-tab {
-    padding: 11px 16px;
-    font: 9.5px var(--mono);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #5e5d56;
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease;
-  }
-
-  .odd-landing .odd-showcase-tab.is-active {
-    background: #080808;
-    color: #f5f4ef;
-  }
-
-  .odd-landing .odd-showcase-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-  }
-
-  .odd-landing .odd-showcase-card {
-    background: #f5f4ef;
-    border: 1px solid var(--line);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    overflow: hidden;
-    transition: border-color 0.25s ease, transform 0.28s ease, box-shadow 0.28s ease;
-  }
-
-  .odd-landing .odd-showcase-card:hover {
-    border-color: #080808;
-    transform: translateY(-3px);
-    box-shadow: 0 18px 40px rgba(8, 8, 8, 0.08);
-  }
-
-  .odd-landing .odd-showcase-img {
-    aspect-ratio: 4 / 5;
-    background: #dcdad4;
-    overflow: hidden;
-    position: relative;
-  }
-
-  .odd-landing .odd-showcase-img img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: grayscale(0.25);
-    transition: transform 0.6s ease, filter 0.4s ease;
-  }
-
-  .odd-landing .odd-showcase-card:hover .odd-showcase-img img {
-    transform: scale(1.04);
-    filter: grayscale(0);
-  }
-
-  .odd-landing .odd-craft-strip {
-    padding: 0 6vw 60px;
-  }
-
-  .odd-landing .odd-craft-head {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .odd-landing .odd-craft-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-
-  .odd-landing .odd-showcase {
-    padding: 0 6vw 60px;
-  }
-
-  .odd-landing .odd-showcase-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-
-  .odd-landing .odd-hero-cue {
-    display: none;
-  }
-
-  .odd-landing .odd-statement-metrics {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .odd-landing .odd-card-spotlight {
+.odd-landing .odd-card-spotlight {
   padding: 72px 7vw 0;
 }
 
@@ -1321,26 +1214,152 @@ html[data-theme="acid"] .odd-landing .odd-showcase-card:hover {
   border-color: rgba(242, 214, 117, 0.85);
 }
 
-.odd-landing .odd-preorder {
+@media (max-width: 760px) {
+  .odd-landing .odd-hero {
+    height: min(76dvh, 540px);
+    min-height: 440px;
+  }
+
+  .odd-landing .odd-hero-title {
+    font-size: clamp(64px, 17.5vw, 130px);
+    left: 2vw;
+    right: 2vw;
+  }
+
+  .odd-landing .odd-hero-model {
+    height: 76%;
+    max-width: 68%;
+    right: -4%;
+  }
+
+  .odd-landing .odd-hero-kicker {
+    left: 5%;
+    top: 12%;
+    font-size: 7px;
+  }
+
+  .odd-landing .odd-hero-note {
+    right: 5%;
+    top: 12%;
+    font-size: 7px;
+  }
+
+  .odd-landing .odd-hero-actions {
+    left: 5%;
+    bottom: 7%;
+    gap: 12px;
+  }
+
+  .odd-landing .odd-hero-cue {
+    display: none;
+  }
+
+  .odd-landing .odd-category-intro {
+    padding: 44px 5vw 20px;
+    display: block;
+  }
+
+  .odd-landing .odd-category-intro p {
+    margin-top: 14px;
+  }
+
+  .odd-landing .odd-categories {
+    padding: 0 5vw 48px;
     grid-template-columns: 1fr;
-    gap: 35px;
-    padding: 75px 7vw;
+    gap: 14px;
+  }
+
+  .odd-landing .odd-category-card {
+    min-height: 420px;
+  }
+
+  .odd-landing .odd-statement {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 48px 5vw;
+  }
+
+  .odd-landing .odd-statement-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .odd-landing .odd-card-spotlight {
+    padding: 44px 5vw 0;
+  }
+
+  .odd-landing .odd-card-spotlight-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 20px;
+  }
+
+  .odd-landing .odd-craft-strip {
+    padding: 0 5vw 48px;
+  }
+
+  .odd-landing .odd-craft-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .odd-landing .odd-craft-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .odd-landing .odd-showcase {
+    padding: 0 5vw 48px;
+  }
+
+  .odd-landing .odd-showcase-tabs {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .odd-landing .odd-showcase-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .odd-landing .odd-preorder {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 52px 5vw;
   }
 
   .odd-landing .odd-preorder-intro h2 {
-    font-size: 58px;
+    font-size: clamp(36px, 11vw, 54px);
   }
 
   .odd-landing .odd-benefits {
     grid-template-columns: 1fr;
-    padding: 24px 7vw;
-    gap: 17px;
+    padding: 24px 5vw;
+    gap: 16px;
   }
 
   .odd-landing .odd-field input,
   .odd-landing .odd-field select,
   .odd-landing .odd-field textarea {
     font-size: 16px;
+  }
+
+  /* Disable heavy continuous 3D/blur animations on mobile for 60fps iOS & Android scroll */
+  .odd-landing .odd-card-idle-float,
+  .odd-landing .odd-radial-ring-1,
+  .odd-landing .odd-radial-ring-2,
+  .odd-landing .odd-radial-ring-3 {
+    animation: none !important;
+  }
+
+  .odd-landing .odd-radial-glow {
+    filter: none;
+    opacity: 0.35;
+  }
+
+  .odd-landing .odd-card-visual {
+    padding: 20px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
   }
 }
 

@@ -30,8 +30,13 @@ export default function DimensionalBackground({
     let smoothMx = 0.5;
     let smoothMy = 0.5;
 
+    const isMobileOrTouch =
+      window.matchMedia('(pointer: coarse)').matches ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      window.innerWidth < 1024;
+
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = isMobileOrTouch ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = width * dpr;
@@ -107,7 +112,9 @@ export default function DimensionalBackground({
         ctx.stroke();
       });
 
-      animId = requestAnimationFrame(render);
+      if (!isMobileOrTouch) {
+        animId = requestAnimationFrame(render);
+      }
     };
 
     animId = requestAnimationFrame(render);

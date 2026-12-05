@@ -604,7 +604,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge, onOpe
 
             <div className="relative z-10 mt-5 flex items-center gap-2 text-[11px] font-mono-luxury text-[#666662]">
               <RotateCw size={12} />
-              <span>8D Scarcity Matrix · Click Card to Flip</span>
+              <span>The Odd Pass · Click Card to Flip</span>
             </div>
           </div>
 

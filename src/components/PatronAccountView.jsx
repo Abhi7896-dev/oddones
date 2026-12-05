@@ -14,6 +14,7 @@ export default function PatronAccountView({
   patronName,
   setPatronName,
   authUser,
+  onAuthSuccess,
   isAdmin,
   activeTier,
   onOpenCardModal,
@@ -134,20 +135,19 @@ export default function PatronAccountView({
     setAuthInfo('');
 
     if (!isSupabaseConfigured || !supabase) {
-      if (loginName.trim()) setPatronName?.(loginName.trim());
-      trackEvent('login', 'local-user', loginName.trim() || 'Member');
-      setIsLoggedOut(false);
+      setAuthError('Authentication service is not configured. Please check .env and restart the server.');
       return;
     }
 
+    const cleanEmail = loginEmail.trim();
     setAuthBusy(true);
     try {
       if (authMode === 'signup') {
         const { data, error } = await supabase.auth.signUp({
-          email: loginEmail,
+          email: cleanEmail,
           password: loginPassword,
           options: {
-            data: { full_name: loginName.trim() || loginEmail.split('@')[0] },
+            data: { full_name: loginName.trim() || cleanEmail.split('@')[0] },
           },
         });
         if (error) throw error;
@@ -157,16 +157,18 @@ export default function PatronAccountView({
           return;
         }
         if (data.user) {
+          onAuthSuccess?.(data.user);
           setPatronName?.(loginName.trim() || data.user.email);
           trackEvent('register', data.user.id, data.user.email);
         }
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
-          email: loginEmail,
+          email: cleanEmail,
           password: loginPassword,
         });
         if (error) throw error;
         if (data.user) {
+          onAuthSuccess?.(data.user);
           setPatronName?.(data.user.user_metadata?.full_name || data.user.email);
         }
       }

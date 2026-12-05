@@ -337,7 +337,7 @@ export default function App() {
   const totalCartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
-    <div className="odd-app-shell relative min-h-screen bg-gradient-to-b from-[#F7F4EF] via-[#F4F1EC] to-[#EFECE7] text-[#111111] overflow-x-hidden selection:bg-[#111111] selection:text-[#F6F3EE]">
+    <div className="odd-app-shell relative min-h-screen bg-gradient-to-b from-[#F7F4EF] via-[#F4F1EC] to-[#EFECE7] text-[#111111] overflow-x-clip selection:bg-[#111111] selection:text-[#F6F3EE]">
       {/* Floating ODD ON≡ Multi-Theme Switcher */}
       <ThemeSwitcher activeTheme={activeTheme} onChangeTheme={setActiveTheme} />
 
@@ -439,6 +439,7 @@ export default function App() {
             patronName={patronName}
             setPatronName={setPatronName}
             authUser={authUser}
+            onAuthSuccess={setAuthUser}
             isAdmin={isAdmin}
             activeTier={activeTier}
             setActiveTier={setActiveTier}
