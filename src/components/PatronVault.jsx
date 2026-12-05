@@ -28,7 +28,7 @@ export default function PatronVault({
         tactileAudio.playVaultUnlock();
         setIsVaultUnlocked(true);
         if (!patronName) {
-          setPatronName('Lord / Lady of the Archive');
+          setPatronName('ODD ONE Member');
         }
         setIsVerifying(false);
       } else {
@@ -46,7 +46,7 @@ export default function PatronVault({
       tactileAudio.playVaultUnlock();
       setIsVaultUnlocked(true);
       if (!patronName) {
-        setPatronName('Alexander V. Vane');
+        setPatronName('ODD ONE Member');
       }
       setIsVerifying(false);
     }, 350);
@@ -136,7 +136,7 @@ export default function PatronVault({
                     Member Authenticated · Privé Level I
                   </span>
                   <h4 className="font-display-luxury text-lg text-[#111111]">
-                    {patronName || 'Alexander Vane'}
+                    {patronName || 'ODD ONE Member'}
                   </h4>
                 </div>
               </div>

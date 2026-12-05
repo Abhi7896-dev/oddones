@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { ArrowDown, ArrowUpRight, Check, Sparkles, X } from 'lucide-react';
-import { PRODUCTS as FALLBACK_PRODUCTS, CURRENCIES } from '../data/garments';
+import { CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
 import { submitInterestSubmission, DEFAULT_SITE_SETTINGS } from '../lib/supabase';
 
@@ -62,7 +62,7 @@ const COUNTRY_CODES = [
 ];
 
 export default function PreorderLanding({
-  products = FALLBACK_PRODUCTS,
+  products = [],
   siteSettings = DEFAULT_SITE_SETTINGS,
   currency = 'INR',
   onSelectProduct,

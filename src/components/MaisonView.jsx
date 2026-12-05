@@ -555,7 +555,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge, onOpe
 
                   <div className="my-auto">
                     <span className="font-mono-luxury text-xs sm:text-sm tracking-[0.32em] text-[#f2ede4] block">
-                      № 0084 · 4912 · 8820
+                      ODD ON≡ · MEMBER PASS
                     </span>
                     <span className="font-mono-luxury text-[8.5px] uppercase tracking-[0.24em] text-[#ddd6cb]/80 block mt-1">
                       24H EARLY ACCESS · KĀRĪGAR PRIVILEGE

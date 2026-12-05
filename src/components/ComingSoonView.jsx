@@ -3,9 +3,7 @@ import { Bell, Check } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
 import EditorialHeading from './EditorialHeading';
 
-import { DEFAULT_UPCOMING_DROPS } from '../lib/supabase';
-
-export default function ComingSoonView({ upcomingDrops = DEFAULT_UPCOMING_DROPS, onOpenConcierge }) {
+export default function ComingSoonView({ upcomingDrops = [], onOpenConcierge }) {
   const [notifiedIds, setNotifiedIds] = useState([]);
 
   const upcomingPieces = upcomingDrops.filter((d) => d.isActive !== false);

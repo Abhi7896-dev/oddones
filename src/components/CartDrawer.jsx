@@ -44,7 +44,7 @@ export default function CartDrawer({
 }) {
   const [step, setStep] = useState('ledger'); // 'ledger' | 'coordinates' | 'settlement' | 'sealed'
   const [includeCedarChest, setIncludeCedarChest] = useState(true);
-  const [engraveName, setEngraveName] = useState('Vikramaditya R. Rao');
+  const [engraveName, setEngraveName] = useState('');
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [promoError, setPromoError] = useState('');

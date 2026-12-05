@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { CreditCard, Ruler, Check, Heart, ShoppingBag, Trash2, LogOut, Settings } from 'lucide-react';
-import { PATRON_TIERS, PRODUCTS, CURRENCIES } from '../data/garments';
+import { PATRON_TIERS, CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
 import {
   isSupabaseConfigured,
@@ -24,6 +24,7 @@ export default function PatronAccountView({
   onToggleWishlist,
   onSelectProduct,
   onAddToCart,
+  products = [],
   currency = 'INR',
 }) {
   const [isLoggedOut, setIsLoggedOut] = useState(false);
@@ -91,7 +92,7 @@ export default function PatronAccountView({
   };
 
   const tierData = PATRON_TIERS[activeTier] || PATRON_TIERS.PRIVE;
-  const savedProducts = PRODUCTS.filter((p) => wishlist.includes(p.id));
+  const savedProducts = products.filter((p) => wishlist.includes(p.id));
 
   const formatPrice = (p) => {
     const curr = CURRENCIES[currency] || CURRENCIES.INR;
@@ -124,25 +125,7 @@ export default function PatronAccountView({
     value: `${o.currency || 'INR'} ${Number(o.total_amount || 0).toLocaleString()}`,
   }));
 
-  const orderHistory = [
-    ...formattedLiveOrders,
-    {
-      id: 'OO-2026-8492',
-      piece: 'The Monolith Cowl Hood',
-      edition: 'Edition 01 · Drop 001',
-      date: '24 Nov 2026',
-      status: 'In Transit',
-      value: '₹3,15,000 / $3,800',
-    },
-    {
-      id: 'OO-2026-6124',
-      piece: 'The Raw Silk Habotai Cowl',
-      edition: 'Originals',
-      date: '12 Oct 2026',
-      status: 'Delivered',
-      value: '₹1,45,000 / $1,750',
-    },
-  ];
+  const orderHistory = formattedLiveOrders;
 
   const handleAuthSubmit = async (e) => {
     e.preventDefault();
@@ -204,7 +187,7 @@ export default function PatronAccountView({
     setIsLoggedOut(true);
   };
 
-  if (isLoggedOut || (isSupabaseConfigured && !authUser)) {
+  if (isLoggedOut || !authUser) {
     return (
       <div className="pt-36 pb-28 px-6 sm:px-10 max-w-lg mx-auto animate-fadeIn">
         <div className="p-8 sm:p-10 bg-white border border-[#E6E5E2] space-y-6 text-center">
@@ -315,23 +298,23 @@ export default function PatronAccountView({
       {/* Header Profile Banner */}
       <div className="p-8 sm:p-10 bg-[#F7F7F5] border border-[#E6E5E2] flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="flex items-center gap-5">
-          <div className="w-16 h-16 bg-[#111111] text-white flex items-center justify-center text-2xl font-display-luxury font-normal">
-            {patronName ? patronName.charAt(0) : 'P'}
+            <div className="w-16 h-16 bg-[#111111] text-white flex items-center justify-center text-2xl font-display-luxury font-normal">
+            {(authUser.user_metadata?.full_name || authUser.email || 'M').charAt(0).toUpperCase()}
           </div>
 
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-mono-luxury uppercase tracking-[0.24em] text-[#666662]">
-                {tierData.name} · {tierData.code}
+                {isAdmin ? 'ROOT ADMIN · STORE MANAGER' : `${tierData.name} · ${tierData.code}`}
               </span>
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
             </div>
 
             <h1 className="font-display-luxury text-2xl sm:text-3xl text-[#111111]">
-              {patronName}
+              {authUser.user_metadata?.full_name || patronName || authUser.email}
             </h1>
             <p className="font-serif-luxury text-xs text-[#666662]">
-              Member ID #AT-2026-9921 · Mumbai, India
+              {authUser.email} · ID #{authUser.id?.slice(0, 8).toUpperCase()}
             </p>
           </div>
         </div>
@@ -348,7 +331,7 @@ export default function PatronAccountView({
             <span>View The Odd Pass</span>
           </button>
 
-          {(isAdmin || !isSupabaseConfigured) && onOpenAdmin && (
+          {isAdmin && onOpenAdmin && (
             <button
               type="button"
               onClick={() => {

@@ -1,12 +1,13 @@
 import React from 'react';
 import { X, Heart, ShoppingBag, Trash2 } from 'lucide-react';
-import { PRODUCTS, CURRENCIES } from '../data/garments';
+import { CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
 
 export default function WishlistDrawer({
   isOpen,
   onClose,
   wishlist = [],
+  products = [],
   onToggleWishlist,
   onAddToCart,
   onSelectProduct,
@@ -14,7 +15,7 @@ export default function WishlistDrawer({
 }) {
   if (!isOpen) return null;
 
-  const wishlistedProducts = PRODUCTS.filter((p) => wishlist.includes(p.id));
+  const wishlistedProducts = products.filter((p) => wishlist.includes(p.id));
 
   const formatPrice = (p) => {
     const curr = CURRENCIES[currency] || CURRENCIES.INR;

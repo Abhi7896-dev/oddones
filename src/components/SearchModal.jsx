@@ -1,11 +1,12 @@
 import React, { useState, useMemo } from 'react';
 import { Search, X, ArrowRight } from 'lucide-react';
-import { PRODUCTS, CURRENCIES } from '../data/garments';
+import { CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
 
 export default function SearchModal({
   isOpen,
   onClose,
+  products = [],
   onSelectProduct,
   currency = 'INR',
 }) {
@@ -22,7 +23,7 @@ export default function SearchModal({
   const searchResults = useMemo(() => {
     if (!query.trim()) return [];
     const q = query.toLowerCase().trim();
-    return PRODUCTS.filter((p) => {
+    return products.filter((p) => {
       return (
         p.name.toLowerCase().includes(q) ||
         p.subtitle.toLowerCase().includes(q) ||

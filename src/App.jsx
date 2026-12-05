@@ -98,7 +98,7 @@ export default function App() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   // Patron state
-  const [patronName, setPatronName] = useState('Member');
+  const [patronName, setPatronName] = useState('');
   const [authUser, setAuthUser] = useState(null);
   const [products, setProducts] = useState(() => (isSupabaseConfigured ? [] : FALLBACK_PRODUCTS));
   const [upcomingDrops, setUpcomingDrops] = useState(() =>
@@ -450,6 +450,7 @@ export default function App() {
             onToggleWishlist={handleToggleWishlist}
             onSelectProduct={handleSelectProduct}
             onAddToCart={handleAddToCart}
+            products={products}
             currency={currency}
           />
         )}
@@ -491,6 +492,7 @@ export default function App() {
         isOpen={isProductModalOpen}
         onClose={() => setIsProductModalOpen(false)}
         product={selectedProduct}
+        products={products}
         onAddToCart={handleAddToCart}
         onOpenConcierge={() => {
           setIsProductModalOpen(false);
@@ -527,6 +529,7 @@ export default function App() {
         isOpen={isWishlistOpen}
         onClose={() => setIsWishlistOpen(false)}
         wishlist={wishlist}
+        products={products}
         onToggleWishlist={handleToggleWishlist}
         onAddToCart={handleAddToCart}
         onSelectProduct={handleSelectProduct}
@@ -537,6 +540,7 @@ export default function App() {
       <SearchModal
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
+        products={products}
         onSelectProduct={handleSelectProduct}
         currency={currency}
       />
@@ -547,6 +551,7 @@ export default function App() {
         onClose={() => setIsCardModalOpen(false)}
         patronName={patronName}
         setPatronName={setPatronName}
+        authUser={authUser}
         activeTier={activeTier}
         setActiveTier={setActiveTier}
       />
@@ -573,6 +578,7 @@ export default function App() {
 
       {/* The Oddy — Bottom-Right Platform AI Assistant */}
       <OddyAssistant
+        products={products}
         onNavigate={navigateTo}
         onSelectProduct={handleSelectProduct}
         onOpenCart={() => setIsCartOpen(true)}

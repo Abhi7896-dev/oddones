@@ -9,6 +9,7 @@ export default function BlackCardModal({
   onClose,
   patronName,
   setPatronName,
+  authUser,
   activeTier,
   setActiveTier,
 }) {
@@ -112,7 +113,7 @@ export default function BlackCardModal({
 
               <div className="my-auto py-2">
                 <span className="font-mono-luxury text-sm sm:text-base tracking-[0.35em] text-[#f2ede4] font-medium block">
-                  № 0084 · 4912 · 8820
+                  {authUser ? `ID · ${authUser.id.slice(0, 8).toUpperCase()}` : 'THE ODD PASS'}
                 </span>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
@@ -128,7 +129,7 @@ export default function BlackCardModal({
                     CARDHOLDER
                   </span>
                   <span className="font-serif-luxury text-sm sm:text-base text-[#f2ede4] tracking-widest uppercase font-medium">
-                    {patronName || 'ALEXANDER V. VANE'}
+                    {patronName || authUser?.email || 'ODD ONE MEMBER'}
                   </span>
                 </div>
                 <div className="text-right">
@@ -157,16 +158,20 @@ export default function BlackCardModal({
 
               <div className="bg-[#f2ede4] rounded px-4 py-2 flex items-center justify-between text-[#060607]">
                 <span className="font-serif-luxury italic text-sm tracking-wide">
-                  {patronName || 'Alexander Vane'}
+                  {patronName || authUser?.email || 'ODD ONE Member'}
                 </span>
                 <span className="font-mono-luxury text-[10px] font-bold tracking-widest">
-                  CVV 084
+                  {authUser ? `REF ${authUser.id.slice(0, 4).toUpperCase()}` : 'PASS'}
                 </span>
               </div>
 
               <div className="text-[9px] font-mono-luxury text-[#9e9382] space-y-1">
-                <p>PRIVATE CONCIERGE: +39 02 8904 011 · MILAN SALON</p>
-                <p>MEMBER CIPHER: SHA-256-AUTHENTICATED-0084</p>
+                <p>ODD ON≡ PRIVATE CONCIERGE</p>
+                <p>
+                  {authUser
+                    ? `MEMBER ID: ${authUser.id.slice(0, 12).toUpperCase()}`
+                    : 'SIGN IN TO LINK YOUR MEMBER PASS'}
+                </p>
               </div>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, ArrowUpRight, Send, RotateCcw, Maximize2, Minimize2 } from 'lucide-react';
-import { PRODUCTS, CURRENCIES } from '../data/garments';
+import { CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
 import { OddOneMonogram } from './BrandLogo';
 
@@ -24,6 +24,7 @@ const getTimeGreeting = () => {
  * Anchored at the bottom-right corner with natural, streaming dialogue.
  */
 export default function OddyAssistant({
+  products = [],
   onNavigate,
   onSelectProduct,
   onOpenCart,
@@ -110,7 +111,7 @@ export default function OddyAssistant({
     }
 
     // Specific product lookup
-    const matchedProduct = PRODUCTS.find((p) => {
+    const matchedProduct = products.find((p) => {
       const words = p.name.toLowerCase().replace('the ', '').split(' ');
       return (
         q.includes(p.name.toLowerCase()) ||
@@ -151,7 +152,10 @@ export default function OddyAssistant({
 
     // Weather / warmth / occasion styling advice
     if (q.includes('winter') || q.includes('cold') || q.includes('warm') || q.includes('heavy')) {
-      const warmPiece = PRODUCTS[0];
+      const warmPiece = products[0];
+      if (!warmPiece) {
+        return { text: 'Browse our Specials line for heavyweight brushed fleece silhouettes.' };
+      }
       setLastTopicProduct(warmPiece);
       return {
         text: `For colder weather, our heavyweight brushed fleece pieces hold warmth remarkably well without feeling stiff. ${warmPiece.name} (${formatPrice(warmPiece)}) is one of the warmest silhouettes we make.`,
@@ -160,7 +164,10 @@ export default function OddyAssistant({
     }
 
     if (q.includes('summer') || q.includes('light') || q.includes('breathable') || q.includes('hot')) {
-      const silkPiece = PRODUCTS.find((p) => p.fabric.toLowerCase().includes('silk')) || PRODUCTS[1];
+      const silkPiece = products.find((p) => p.fabric?.toLowerCase().includes('silk')) || products[1] || products[0];
+      if (!silkPiece) {
+        return { text: 'Browse our Originals line for breathable raw silk and Suvin cotton pieces.' };
+      }
       setLastTopicProduct(silkPiece);
       return {
         text: `Unwashed mulberry silk and organic Suvin cotton breathe best in warm weather. ${silkPiece.name} (${formatPrice(silkPiece)}) drapes lightly and stays cool against the skin.`,
@@ -170,8 +177,9 @@ export default function OddyAssistant({
 
     // Price / budget queries
     if (q.includes('cheapest') || q.includes('affordable') || q.includes('lowest') || q.includes('budget')) {
-      const sorted = [...PRODUCTS].sort((a, b) => a.priceInr - b.priceInr);
+      const sorted = [...products].sort((a, b) => a.priceInr - b.priceInr);
       const entry = sorted[0];
+      if (!entry) return { text: 'Check our Originals collection for entry pieces.' };
       setLastTopicProduct(entry);
       return {
         text: `Our most accessible piece is ${entry.name} at ${formatPrice(entry)}, made from ${entry.fabric.toLowerCase()}.`,
@@ -180,8 +188,9 @@ export default function OddyAssistant({
     }
 
     if (q.includes('expensive') || q.includes('rarest') || q.includes('best')) {
-      const sorted = [...PRODUCTS].sort((a, b) => b.priceInr - a.priceInr);
+      const sorted = [...products].sort((a, b) => b.priceInr - a.priceInr);
       const top = sorted[0];
+      if (!top) return { text: 'Check our Specials collection for limited editions.' };
       setLastTopicProduct(top);
       return {
         text: `Our rarest piece is ${top.name} at ${formatPrice(top)}, made in very small numbers from ${top.fabric.toLowerCase()}.`,

@@ -120,7 +120,8 @@ export default function AllocationModal({
                 </label>
                 <input
                   type="text"
-                  defaultValue={patronName || 'Alexander Vane'}
+                  defaultValue={patronName || ''}
+                  placeholder="Your Name"
                   readOnly
                   className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 text-sm font-serif-luxury text-[#dfd7ca] focus:outline-none"
                 />
@@ -161,7 +162,7 @@ export default function AllocationModal({
               </div>
               <div className="flex justify-between border-b border-white/[0.05] pb-2">
                 <span className="text-white/40 uppercase">Member of Record</span>
-                <span className="text-[#f2ede4]">{patronName || 'Alexander Vane'}</span>
+                <span className="text-[#f2ede4]">{patronName || 'ODD ONE Member'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-white/40 uppercase">Escort Protocol</span>

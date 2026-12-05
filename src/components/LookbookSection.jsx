@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { PRODUCTS, CURRENCIES } from '../data/garments';
+import { CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
 import EditorialHeading from './EditorialHeading';
 
 export default function LookbookSection({
+  products = [],
   onSelectProduct,
   currency = 'INR',
 }) {
@@ -45,7 +46,7 @@ export default function LookbookSection({
 
   const currentPlate = plates[activePlateIndex];
   const plateGarments = currentPlate.garmentIds
-    .map((id) => PRODUCTS.find((p) => p.id === id))
+    .map((id) => products.find((p) => p.id === id))
     .filter(Boolean);
   const leadGarment = plateGarments[0];
 

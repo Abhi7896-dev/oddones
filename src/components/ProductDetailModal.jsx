@@ -13,7 +13,7 @@ import {
   ChevronUp,
   ZoomIn,
 } from 'lucide-react';
-import { PRODUCTS, CURRENCIES } from '../data/garments';
+import { CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
 import ShowInterestModal from './ShowInterestModal';
 
@@ -21,6 +21,7 @@ export default function ProductDetailModal({
   isOpen,
   onClose,
   product,
+  products = [],
   onAddToCart,
   onOpenConcierge,
   currency = 'INR',
@@ -79,7 +80,7 @@ export default function ProductDetailModal({
 
   const plateLabels = ['Silhouette', 'Drape', 'Weave Detail'];
 
-  const sameLineProducts = PRODUCTS.filter((p) => p.category === product.category);
+  const sameLineProducts = products.filter((p) => p.category === product.category);
   const currentLineIndex = sameLineProducts.findIndex((p) => p.id === product.id);
 
   const handleStepCommission = (dir) => {
@@ -126,7 +127,7 @@ export default function ProductDetailModal({
   };
 
   const pairedGarments = (product.pairWithIds || [])
-    .map((id) => PRODUCTS.find((p) => p.id === id))
+    .map((id) => products.find((p) => p.id === id))
     .filter((p) => p && p.category === product.category);
 
   const sizeGuideTable = [

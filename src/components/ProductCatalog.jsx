@@ -1,11 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { Heart, Lock } from 'lucide-react';
-import { PRODUCTS, SUBCATEGORIES, CURRENCIES } from '../data/garments';
+import { SUBCATEGORIES, CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
 import EditorialHeading from './EditorialHeading';
 
 export default function ProductCatalog({
-  products = PRODUCTS,
+  products = [],
   activeCategory = 'all',
   onSelectProduct,
   onAddToCart,
