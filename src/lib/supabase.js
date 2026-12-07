@@ -102,6 +102,7 @@ export function mapDbProductToUi(row) {
     edition: row.edition || 'DROP 001',
     badge: row.badge || 'ACTIVE',
     showTag: row.show_tag !== false,
+    showPrice: row.show_price !== false,
     isLocked: Boolean(row.is_locked),
     clickCount: Number(row.click_count || 0),
     mill: row.mill || 'Mumbai, India',
@@ -112,6 +113,7 @@ export function mapDbProductToUi(row) {
     primaryImage: row.primary_image,
     secondaryImage: row.secondary_image || row.primary_image,
     detailImage: row.detail_image || row.primary_image,
+    extraImages: Array.isArray(row.extra_images) ? row.extra_images : [],
     swatches: Array.isArray(row.swatches) ? row.swatches : [],
     sizes: Array.isArray(row.sizes) ? row.sizes : [],
     sartorialDetails: Array.isArray(row.sartorial_details) ? row.sartorial_details : [],
@@ -136,6 +138,7 @@ export function mapUiProductToDb(p) {
     edition: p.edition || 'DROP 001',
     badge: p.badge || 'ACTIVE',
     show_tag: p.showTag !== false,
+    show_price: p.showPrice !== false,
     is_locked: Boolean(p.isLocked),
     click_count: Number(p.clickCount || 0),
     mill: p.mill || 'Mumbai, India',
@@ -146,6 +149,7 @@ export function mapUiProductToDb(p) {
     primary_image: p.primaryImage,
     secondary_image: p.secondaryImage || p.primaryImage,
     detail_image: p.detailImage || p.primaryImage,
+    extra_images: Array.isArray(p.extraImages) ? p.extraImages : [],
     swatches: p.swatches || [],
     sizes: p.sizes || [],
     sartorial_details: p.sartorialDetails || [],
@@ -193,7 +197,11 @@ export async function uploadProductImage(file, folder = 'products') {
 
   const { error: uploadError } = await supabase.storage
     .from('product-images')
-    .upload(path, file, { cacheControl: '3600', upsert: true });
+    .upload(path, file, {
+      cacheControl: '3600',
+      upsert: true,
+      contentType: file.type || 'image/jpeg',
+    });
   if (uploadError) throw uploadError;
 
   const { data } = supabase.storage.from('product-images').getPublicUrl(path);

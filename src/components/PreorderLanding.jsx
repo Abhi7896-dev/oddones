@@ -40,13 +40,6 @@ const CRAFT_STUDIES = [
   },
 ];
 
-const QUICK_PIECES = [
-  { label: 'The Vice City Edition', category: 'ODD ONE SPECIALS' },
-  { label: 'Monolith Cowl Hoodie', category: 'ODD ONE SPECIALS' },
-  { label: 'Heavyweight Box Tee', category: 'ODD ONE ORIGINALS' },
-  { label: 'Raw Silk Band Shirt', category: 'ODD ONE ORIGINALS' },
-];
-
 const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 
 const COUNTRY_CODES = [
@@ -86,6 +79,18 @@ export default function PreorderLanding({
 
   const categoriesRef = useRef(null);
   const preorderRef = useRef(null);
+
+  const quickPieces = useMemo(() => {
+    const specials = products
+      .filter((p) => p.category === 'specials')
+      .slice(0, 2)
+      .map((p) => ({ label: p.name, category: 'ODD ONE SPECIALS' }));
+    const originals = products
+      .filter((p) => p.category === 'originals')
+      .slice(0, 2)
+      .map((p) => ({ label: p.name, category: 'ODD ONE ORIGINALS' }));
+    return [...specials, ...originals];
+  }, [products]);
 
   const previewPieces = useMemo(() => {
     return products.filter((p) => p.category === 'originals').slice(0, 3);
@@ -721,7 +726,7 @@ export default function PreorderLanding({
               QUICK SELECT A SILHOUETTE
             </div>
             <div className="flex flex-wrap gap-2">
-              {QUICK_PIECES.map((item) => {
+              {quickPieces.map((item) => {
                 const isActive = product === item.label;
                 return (
                   <button

@@ -123,7 +123,7 @@ export default function PatronAccountView({
     edition: `${o.payment_method || 'COD'} · ${o.city || ''}`,
     date: new Date(o.created_at).toLocaleDateString(),
     status: o.status || 'Confirmed (COD)',
-    value: `${o.currency || 'INR'} ${Number(o.total_amount || 0).toLocaleString()}`,
+    value: `${o.currency || 'INR'} ${Number(o.total_amount || 0).toLocaleString('en-IN')}`,
   }));
 
   const orderHistory = formattedLiveOrders;

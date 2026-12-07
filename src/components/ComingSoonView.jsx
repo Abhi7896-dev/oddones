@@ -3,10 +3,75 @@ import { Bell, Check } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
 import EditorialHeading from './EditorialHeading';
 
-export default function ComingSoonView({ upcomingDrops = [], onOpenConcierge }) {
+export default function ComingSoonView({
+  upcomingDrops = [],
+  products = [],
+  onSelectProduct,
+  onOpenConcierge,
+}) {
   const [notifiedIds, setNotifiedIds] = useState([]);
 
-  const upcomingPieces = upcomingDrops.filter((d) => d.isActive !== false);
+  const upcomingPieces = React.useMemo(() => {
+    const activeDrops = upcomingDrops.filter((d) => d.isActive !== false);
+    const seenIds = new Set(activeDrops.map((d) => d.id));
+    const upcomingProducts = products
+      .filter((p) => p.category === 'upcoming' && p.isActive !== false && !seenIds.has(p.id))
+      .map((p) => ({
+        id: p.id,
+        code: p.edition || 'UPCOMING',
+        line: 'Upcoming Release',
+        title: p.name,
+        window: p.badge || 'Upcoming Drop',
+        material: p.fabric || p.subtitle || '',
+        allocation: `${p.allocationTotal || 10} Pieces Worldwide`,
+        image: p.primaryImage,
+        isActive: true,
+      }));
+    return [...activeDrops, ...upcomingProducts];
+  }, [upcomingDrops, products]);
+
+  const handleOpenPiece = (piece) => {
+    if (!onSelectProduct) return;
+    tactileAudio.playClick();
+    const matched = products.find((p) => p.id === piece.id);
+    if (matched) {
+      onSelectProduct({ ...matched, category: 'upcoming' });
+      return;
+    }
+    onSelectProduct({
+      id: piece.id,
+      name: piece.title,
+      subtitle: piece.material || piece.allocation || 'Upcoming Release',
+      category: 'upcoming',
+      garmentType: 'hoodie',
+      collection: 'cycle-v',
+      price: 0,
+      priceInr: 0,
+      edition: piece.code || 'UPCOMING',
+      badge: piece.window || 'COMING SOON',
+      showTag: true,
+      showPrice: false,
+      isLocked: false,
+      fabric: piece.material || '',
+      weight: 'Upcoming Release',
+      cut: piece.line || '',
+      description: `${piece.title} — ${piece.material || 'In production'}. ${piece.allocation ? `Allocation: ${piece.allocation}.` : ''} Release window: ${piece.window || 'TBA'}.`,
+      primaryImage: piece.image,
+      secondaryImage: piece.image,
+      detailImage: piece.image,
+      extraImages: [],
+      swatches: [],
+      sizes: [
+        { size: 'Size I (Chest 40-42)', stock: 0 },
+        { size: 'Size II (Chest 44-46)', stock: 0 },
+        { size: 'Size III (Chest 48-50)', stock: 0 },
+      ],
+      sartorialDetails: [],
+      allocationTotal: 0,
+      allocationRemaining: 0,
+      isActive: true,
+    });
+  };
 
   const handleToggleNotify = (id) => {
     tactileAudio.playClick();
@@ -31,7 +96,8 @@ export default function ComingSoonView({ upcomingDrops = [], onOpenConcierge }) 
           return (
             <article
               key={piece.id}
-              className="flex flex-col justify-between bg-white border border-[#E6E5E2] overflow-hidden group"
+              onClick={() => handleOpenPiece(piece)}
+              className="flex flex-col justify-between bg-white border border-[#E6E5E2] overflow-hidden group cursor-pointer"
             >
               <div>
                 <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#F7F7F5]">
@@ -66,7 +132,10 @@ export default function ComingSoonView({ upcomingDrops = [], onOpenConcierge }) 
 
               <div className="px-6 pb-6">
                 <button
-                  onClick={() => handleToggleNotify(piece.id)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleToggleNotify(piece.id);
+                  }}
                   className={`w-full py-3 border font-mono-luxury text-[10px] tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2 ${isNotified
                     ? 'bg-[#111111] border-[#111111] text-white'
                     : 'bg-white border-[#D4D3CE] text-[#111111] hover:border-[#111111]'

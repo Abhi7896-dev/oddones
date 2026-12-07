@@ -12,6 +12,7 @@ import {
   ChevronDown,
   ChevronUp,
   ZoomIn,
+  Bell,
 } from 'lucide-react';
 import { CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
@@ -72,10 +73,18 @@ export default function ProductDetailModal({
 
   if (!isOpen || !product) return null;
 
+  const isUpcoming = product.category === 'upcoming';
+
+  const activeSwatchObj = (product.swatches || []).find((s) => s.name === selectedSwatch);
+  const effectivePrimaryImage = activeSwatchObj?.primaryImage || product.primaryImage;
+  const effectiveSecondaryImage = activeSwatchObj?.secondaryImage || product.secondaryImage;
+  const effectiveDetailImage = activeSwatchObj?.detailImage || product.detailImage;
+
   const images = [
-    product.primaryImage,
-    product.secondaryImage,
-    product.detailImage,
+    effectivePrimaryImage,
+    effectiveSecondaryImage,
+    effectiveDetailImage,
+    ...(Array.isArray(product.extraImages) ? product.extraImages : []),
   ].filter(Boolean);
 
   const plateLabels = ['Silhouette', 'Drape', 'Weave Detail'];
@@ -229,7 +238,7 @@ export default function ProductDetailModal({
           {images.map((img, idx) => {
             const isZoomed = zoomedIdx === idx;
             return (
-              <div key={idx} className="shrink-0 w-[85vw] sm:w-[70vw] lg:w-full snap-center space-y-2">
+              <div key={`${selectedSwatch}-${idx}-${img}`} className="shrink-0 w-[85vw] sm:w-[70vw] lg:w-full snap-center space-y-2">
                 <div
                   onClick={() => {
                     tactileAudio.playClick();
@@ -276,11 +285,15 @@ export default function ProductDetailModal({
               <span>
                 {product.category === 'specials'
                   ? 'Odd Ones Specials'
+                  : isUpcoming
+                  ? `Upcoming Release · ${product.garmentType || 'Drop'}`
                   : `Odd Ones Originals · ${product.garmentType}`}
               </span>
               <span>
                 {product.category === 'specials'
                   ? 'By Interest'
+                  : isUpcoming
+                  ? 'Coming Soon'
                   : totalStock > 0
                   ? `${totalStock} Available`
                   : 'On Request'}
@@ -296,20 +309,24 @@ export default function ProductDetailModal({
             </p>
 
             <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
-              <div className="font-mono-luxury text-xl font-medium text-[#111111]">
-                {formatPrice(product)}
-              </div>
-              <span className="font-mono-luxury text-[10px] uppercase tracking-[0.18em] px-2.5 py-1 border border-[#D4D3CE] text-[#4A4A48]">
-                {(() => {
-                  const left =
-                    Array.isArray(product.sizes) && product.sizes.length > 0
-                      ? totalStock
-                      : Number(product.allocationRemaining ?? 0);
-                  return left > 0
-                    ? `${left} ${left === 1 ? 'Piece' : 'Pieces'} Left`
-                    : 'Sold Out';
-                })()}
-              </span>
+              {product.showPrice !== false && (
+                <div className="font-mono-luxury text-xl font-medium text-[#111111]">
+                  {formatPrice(product)}
+                </div>
+              )}
+              {!isUpcoming && (
+                <span className="font-mono-luxury text-[10px] uppercase tracking-[0.18em] px-2.5 py-1 border border-[#D4D3CE] text-[#4A4A48]">
+                  {(() => {
+                    const left =
+                      Array.isArray(product.sizes) && product.sizes.length > 0
+                        ? totalStock
+                        : Number(product.allocationRemaining ?? 0);
+                    return left > 0
+                      ? `${left} ${left === 1 ? 'Piece' : 'Pieces'} Left`
+                      : 'Sold Out';
+                  })()}
+                </span>
+              )}
             </div>
           </div>
 
@@ -327,17 +344,26 @@ export default function ProductDetailModal({
                     onClick={() => {
                       tactileAudio.playClick();
                       setSelectedSwatch(swatch.name);
+                      setZoomedIdx(null);
                     }}
-                    className={`flex items-center gap-2 px-3 py-2 border font-mono-luxury text-[10px] transition-colors ${
+                    className={`flex items-center gap-2 px-3 py-2 border font-mono-luxury text-[10px] transition-colors cursor-pointer ${
                       selectedSwatch === swatch.name
                         ? 'border-[#111111] bg-[#111111] text-white'
                         : 'border-[#D4D3CE] text-[#4A4A48] hover:border-[#111111] hover:text-[#111111]'
                     }`}
                   >
-                    <span
-                      className="w-2.5 h-2.5 rounded-full border border-black/15"
-                      style={{ backgroundColor: swatch.hex }}
-                    />
+                    {swatch.primaryImage ? (
+                      <img
+                        src={swatch.primaryImage}
+                        alt=""
+                        className="w-4 h-5 object-cover border border-black/15 shrink-0"
+                      />
+                    ) : (
+                      <span
+                        className="w-3 h-3 rounded-full border border-black/15 shrink-0"
+                        style={{ backgroundColor: swatch.hex }}
+                      />
+                    )}
                     <span>{swatch.name}</span>
                   </button>
                 ))}
@@ -379,15 +405,17 @@ export default function ProductDetailModal({
                     <div className="font-mono-luxury text-[11px] font-medium uppercase truncate">
                       {sizeObj.size.replace(' (Chest ', ' · ').replace(')', '')}
                     </div>
-                    <div
-                      className={`font-mono-luxury text-[9.5px] mt-0.5 ${
-                        isSelected ? 'text-white/75' : 'text-[#787873]'
-                      }`}
-                    >
-                      {Number(sizeObj.stock || 0) > 0
-                        ? `${sizeObj.stock} ${Number(sizeObj.stock) === 1 ? 'piece' : 'pieces'} left`
-                        : 'Sold out'}
-                    </div>
+                    {!isUpcoming && (
+                      <div
+                        className={`font-mono-luxury text-[9.5px] mt-0.5 ${
+                          isSelected ? 'text-white/75' : 'text-[#787873]'
+                        }`}
+                      >
+                        {Number(sizeObj.stock || 0) > 0
+                          ? `${sizeObj.stock} ${Number(sizeObj.stock) === 1 ? 'piece' : 'pieces'} left`
+                          : 'Sold out'}
+                      </div>
+                    )}
                   </button>
                 );
               })}
@@ -396,7 +424,7 @@ export default function ProductDetailModal({
 
           {/* Primary Actions */}
           <div className="space-y-2.5 pt-1">
-            {product.category !== 'specials' && (
+            {product.category !== 'specials' && !isUpcoming && (
               <button
                 onClick={handleAdd}
                 className={`w-full py-4 font-mono-luxury text-[11px] font-medium tracking-[0.22em] uppercase transition-colors flex items-center justify-center gap-3 ${
@@ -414,6 +442,32 @@ export default function ProductDetailModal({
                   <>
                     <ShoppingBag size={15} />
                     <span>Add to Bag · {selectedSize}</span>
+                  </>
+                )}
+              </button>
+            )}
+
+            {isUpcoming && (
+              <button
+                onClick={() => {
+                  tactileAudio.playCardFlip();
+                  setShowInterestOpen(true);
+                }}
+                className={`w-full py-4 font-mono-luxury text-[11px] font-medium tracking-[0.22em] uppercase transition-colors flex items-center justify-center gap-2 cursor-pointer ${
+                  interestSubmitted
+                    ? 'bg-emerald-700 text-white'
+                    : 'bg-[#111111] hover:bg-[#2B2B29] text-white'
+                }`}
+              >
+                {interestSubmitted ? (
+                  <>
+                    <Check size={15} />
+                    <span>Notification Set</span>
+                  </>
+                ) : (
+                  <>
+                    <Bell size={15} />
+                    <span>Notify Me</span>
                   </>
                 )}
               </button>
@@ -464,14 +518,6 @@ export default function ProductDetailModal({
                   <div className="border border-[#E6E5E2] divide-y divide-[#E6E5E2] text-xs">
                     <div className="p-3 flex justify-between gap-4">
                       <span className="font-mono-luxury text-[9.5px] uppercase tracking-wider text-[#787873]">
-                        Mill
-                      </span>
-                      <span className="font-serif-luxury text-[#111111] text-right">
-                        {product.mill}
-                      </span>
-                    </div>
-                    <div className="p-3 flex justify-between gap-4">
-                      <span className="font-mono-luxury text-[9.5px] uppercase tracking-wider text-[#787873]">
                         Composition
                       </span>
                       <span className="font-serif-luxury text-[#111111] text-right">
@@ -496,15 +542,20 @@ export default function ProductDetailModal({
                     </div>
                   </div>
 
-                  {product.sartorialDetails && (
-                    <ul className="space-y-1.5 text-sm text-[#3D3D3A]">
-                      {product.sartorialDetails.map((detail, idx) => (
-                        <li key={idx} className="flex items-start gap-2">
-                          <span className="text-[#111111]">·</span>
-                          <span>{detail}</span>
-                        </li>
-                      ))}
-                    </ul>
+                  {product.sartorialDetails && product.sartorialDetails.length > 0 && (
+                    <div className="space-y-2 pt-1">
+                      <div className="font-mono-luxury text-[9.5px] uppercase tracking-[0.18em] text-[#787873]">
+                        Fabric &amp; Usage Details
+                      </div>
+                      <ul className="space-y-1.5 text-sm text-[#3D3D3A]">
+                        {product.sartorialDetails.map((detail, idx) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <span className="text-[#111111]">·</span>
+                            <span>{detail}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   )}
                 </div>
               )}
@@ -679,12 +730,14 @@ export default function ProductDetailModal({
           <span className="font-mono-luxury text-[9px] uppercase tracking-wider text-[#787873] block">
             {selectedSize.split(' (')[0]}
           </span>
-          <span className="font-mono-luxury text-sm font-semibold text-[#111111]">
-            {formatPrice(product)}
-          </span>
+          {product.showPrice !== false && (
+            <span className="font-mono-luxury text-sm font-semibold text-[#111111]">
+              {formatPrice(product)}
+            </span>
+          )}
         </div>
 
-        {product.category === 'specials' ? (
+        {product.category === 'specials' || isUpcoming ? (
           <button
             onClick={() => {
               tactileAudio.playClick();
@@ -699,10 +752,10 @@ export default function ProductDetailModal({
             {interestSubmitted ? (
               <>
                 <Check size={14} />
-                <span>Recorded</span>
+                <span>{isUpcoming ? 'Notification Set' : 'Recorded'}</span>
               </>
             ) : (
-              <span>Show Interest</span>
+              <span>{isUpcoming ? 'Notify Me' : 'Show Interest'}</span>
             )}
           </button>
         ) : (
@@ -733,7 +786,7 @@ export default function ProductDetailModal({
       <ShowInterestModal
         isOpen={showInterestOpen}
         onClose={() => setShowInterestOpen(false)}
-        product={product}
+        product={{ ...product, primaryImage: effectivePrimaryImage }}
         selectedSize={selectedSize}
         selectedSwatch={selectedSwatch}
         onSuccess={() => setInterestSubmitted(true)}

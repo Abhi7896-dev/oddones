@@ -48,7 +48,7 @@ function mapDbOrderToShipment(dbRow) {
         location: dbRow.current_location || [dbRow.city, dbRow.country].filter(Boolean).join(', ') || 'Mumbai House',
         time: dbRow.created_at ? new Date(dbRow.created_at).toLocaleString() : 'Live',
         state: checkpoint === 3 ? 'done' : 'active',
-        note: `Payment: ${dbRow.payment_method || 'COD'} · ${dbRow.currency || 'INR'} ${Number(dbRow.total_amount || 0).toLocaleString()}`,
+        note: `Payment: ${dbRow.payment_method || 'COD'} · ${dbRow.currency || 'INR'} ${Number(dbRow.total_amount || 0).toLocaleString('en-IN')}`,
       },
     ],
   };

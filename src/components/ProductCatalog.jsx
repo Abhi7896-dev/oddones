@@ -17,13 +17,25 @@ export default function ProductCatalog({
   const [selectedSpecialFilter, setSelectedSpecialFilter] = useState('all');
   const [columns, setColumns] = useState(3); // 3 | 2
   const [sortBy, setSortBy] = useState('featured'); // 'featured' | 'price-asc' | 'price-desc'
+  const [selectedSwatches, setSelectedSwatches] = useState({});
 
-  const SPECIALS_TABS = [
-    { id: 'all', name: 'All Specials' },
-    { id: 'cowl', name: 'Cowl & Funnel' },
-    { id: 'cloak', name: 'Cloak & Parka' },
-    { id: 'silk', name: 'Raw Silk' },
-  ];
+  const SPECIALS_TABS = useMemo(() => {
+    const labelMap = {
+      tshirt: 'T-Shirts',
+      shirt: 'Shirts',
+      hoodie: 'Hoodies',
+    };
+    const specialTypes = new Set(
+      products.filter((p) => p.category === 'specials').map((p) => p.garmentType)
+    );
+    const tabs = [{ id: 'all', name: 'All Specials' }];
+    ['tshirt', 'shirt', 'hoodie'].forEach((type) => {
+      if (specialTypes.has(type)) {
+        tabs.push({ id: type, name: labelMap[type] });
+      }
+    });
+    return tabs;
+  }, [products]);
 
   const getProductPrice = (p) => {
     if (currency === 'USD') return p.price;
@@ -39,7 +51,7 @@ export default function ProductCatalog({
   };
 
   const filteredProducts = useMemo(() => {
-    let result = [...products];
+    let result = products.filter((p) => p.category !== 'upcoming');
     if (activeCategory && activeCategory !== 'all') {
       result = result.filter((p) => p.category === activeCategory);
     }
@@ -47,13 +59,7 @@ export default function ProductCatalog({
       result = result.filter((p) => p.garmentType === selectedSubcategory);
     }
     if (activeCategory === 'specials' && selectedSpecialFilter !== 'all') {
-      result = result.filter((p) => {
-        const hay = `${p.name} ${p.subtitle} ${p.fabric} ${p.cut}`.toLowerCase();
-        if (selectedSpecialFilter === 'cowl') return hay.includes('cowl') || hay.includes('funnel');
-        if (selectedSpecialFilter === 'cloak') return hay.includes('cloak') || hay.includes('parka') || hay.includes('shroud');
-        if (selectedSpecialFilter === 'silk') return hay.includes('silk');
-        return true;
-      });
+      result = result.filter((p) => p.garmentType === selectedSpecialFilter);
     }
     if (sortBy === 'price-asc') {
       result.sort((a, b) => getProductPrice(a) - getProductPrice(b));
@@ -298,6 +304,10 @@ export default function ProductCatalog({
         >
           {filteredProducts.map((product) => {
             const isWishlisted = wishlist.includes(product.id);
+            const activeSwatchName = selectedSwatches[product.id];
+            const activeSwatch = (product.swatches || []).find((s) => s.name === activeSwatchName);
+            const displayPrimary = activeSwatch?.primaryImage || product.primaryImage;
+            const displaySecondary = activeSwatch?.secondaryImage || product.secondaryImage;
 
             return (
               <article
@@ -311,14 +321,16 @@ export default function ProductCatalog({
                 {/* Clean Image Frame */}
                 <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F7F7F5]">
                   <img
-                    src={product.primaryImage}
+                    key={displayPrimary}
+                    src={displayPrimary}
                     alt={product.name}
                     className="w-full h-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     loading="lazy"
                   />
-                  {product.secondaryImage && product.secondaryImage !== product.primaryImage && (
+                  {displaySecondary && displaySecondary !== displayPrimary && (
                     <img
-                      src={product.secondaryImage}
+                      key={displaySecondary}
+                      src={displaySecondary}
                       alt=""
                       className="absolute inset-0 w-full h-full object-contain opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                       loading="lazy"
@@ -366,9 +378,11 @@ export default function ProductCatalog({
                     <h3 className="font-display-luxury text-base sm:text-lg font-normal text-[#111111] truncate">
                       {product.name}
                     </h3>
-                    <span className="font-mono-luxury text-xs sm:text-sm font-medium text-[#111111] shrink-0">
-                      {formatPrice(product)}
-                    </span>
+                    {product.showPrice !== false && (
+                      <span className="font-mono-luxury text-xs sm:text-sm font-medium text-[#111111] shrink-0">
+                        {formatPrice(product)}
+                      </span>
+                    )}
                   </div>
 
                   <p className="text-xs sm:text-sm text-[#555552] truncate">
@@ -379,14 +393,30 @@ export default function ProductCatalog({
                   <div className="flex items-center justify-between gap-2 pt-1">
                     {product.swatches && product.swatches.length > 0 ? (
                       <div className="flex items-center gap-1.5">
-                        {product.swatches.map((sw) => (
-                          <span
-                            key={sw.name}
-                            title={sw.name}
-                            className="w-2.5 h-2.5 rounded-full border border-black/15"
-                            style={{ backgroundColor: sw.hex }}
-                          />
-                        ))}
+                        {product.swatches.map((sw) => {
+                          const isSwActive = activeSwatchName === sw.name;
+                          return (
+                            <button
+                              key={sw.name}
+                              type="button"
+                              title={sw.name}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                tactileAudio.playClick();
+                                setSelectedSwatches((prev) => ({
+                                  ...prev,
+                                  [product.id]: sw.name,
+                                }));
+                              }}
+                              className={`w-3 h-3 rounded-full border transition-transform cursor-pointer ${
+                                isSwActive
+                                  ? 'border-[#111111] ring-1 ring-[#111111] ring-offset-1 scale-110'
+                                  : 'border-black/20 hover:scale-110'
+                              }`}
+                              style={{ backgroundColor: sw.hex }}
+                            />
+                          );
+                        })}
                       </div>
                     ) : (
                       <span />

@@ -411,6 +411,8 @@ export default function App() {
         {activeView === 'coming-soon' && (
           <ComingSoonView
             upcomingDrops={upcomingDrops}
+            products={products}
+            onSelectProduct={handleSelectProduct}
             onOpenConcierge={() => setIsConciergeModalOpen(true)}
           />
         )}

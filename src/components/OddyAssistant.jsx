@@ -38,7 +38,7 @@ export default function OddyAssistant({
     {
       id: 'welcome',
       role: 'assistant',
-      text: `${getTimeGreeting()}. I'm The Oddy. How may I help you today?`,
+      text: `Hi, I'm The Oddy. Ask me about any piece, colours, sizing, pieces left, upcoming drops, or order tracking.`,
     },
   ]);
   const [isThinking, setIsThinking] = useState(false);
@@ -89,41 +89,88 @@ export default function OddyAssistant({
   };
 
   const buildConversationalReply = (rawQuery) => {
-    const q = rawQuery.toLowerCase().trim();
+    const rawLower = rawQuery.toLowerCase().trim();
+    const q = rawLower
+      .replace(/^(hi|hello|hey|namaste|good morning|good afternoon|good evening|yo|hola)[,!.\s]*/i, '')
+      .trim();
 
-    // Greetings & pleasantries
-    if (/^(hi|hello|hey|namaste|good morning|good afternoon|good evening)\b/.test(q)) {
+    // Pure greeting only (no question attached)
+    if (!q) {
       return {
-        text: `${getTimeGreeting()}. Looking for something specific today, or just browsing the collection?`,
+        text: `Hey! What are you looking for today — Originals, Specials, Upcoming drops, sizing, or tracking an order?`,
       };
     }
 
     if (q.includes('how are you') || q.includes('who are you')) {
       return {
-        text: `Doing well, thank you. I'm here to help you with anything on the platform—from choosing a fabric or checking a fit to tracking an order.`,
+        text: `I'm The Oddy — your ODD ON≡ guide. Tell me what piece, colour, size, or drop you're interested in and I'll pull it up for you.`,
       };
     }
 
     if (q.includes('thank') || q.includes('thanks')) {
       return {
-        text: `Of course. Let me know if anything else comes to mind.`,
+        text: `Anytime. Let me know if you want to check another piece, colour, or size.`,
       };
     }
 
-    // Specific product lookup
-    const matchedProduct = products.find((p) => {
-      const words = p.name.toLowerCase().replace('the ', '').split(' ');
-      return (
-        q.includes(p.name.toLowerCase()) ||
-        words.some((w) => w.length > 4 && q.includes(w))
-      );
-    });
-
-    if (matchedProduct) {
-      setLastTopicProduct(matchedProduct);
-      const sizes = matchedProduct.sizes?.map((s) => s.size.split(' (')[0]).join(', ');
+    // Current time check if explicitly asked
+    if (/\b(what time|current time|time now)\b/.test(q)) {
+      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       return {
-        text: `${matchedProduct.name} is cut from ${matchedProduct.fabric.toLowerCase()}, weighing ${matchedProduct.weight}. It's priced at ${formatPrice(matchedProduct)} and currently available in ${sizes}. Would you like to take a closer look at it?`,
+        text: `It's currently ${nowStr} in your local timezone. Looking for a specific piece or delivery window?`,
+      };
+    }
+
+    // Score live products against query (name, colour, garmentType, fabric, category)
+    const tokens = q.split(/[^a-z0-9]+/).filter((t) => t.length >= 3);
+    const activeCatalog = products.filter((p) => p.isActive !== false);
+    const scoredProducts = activeCatalog
+      .map((p) => {
+        let score = 0;
+        const nameL = (p.name || '').toLowerCase();
+        const subL = (p.subtitle || '').toLowerCase();
+        const fabL = (p.fabric || '').toLowerCase();
+        const typeL = (p.garmentType || '').toLowerCase();
+        const catL = (p.category || '').toLowerCase();
+        const swatchNames = (p.swatches || []).map((s) => (s.name || '').toLowerCase()).join(' ');
+
+        if (nameL && q.includes(nameL)) score += 10;
+        for (const t of tokens) {
+          if (nameL.includes(t)) score += 4;
+          if (swatchNames.includes(t)) score += 3;
+          if (typeL === t || (t === 'tee' && typeL === 'tshirt') || (t === 'tshirts' && typeL === 'tshirt') || (t === 'hoodies' && typeL === 'hoodie') || (t === 'shirts' && typeL === 'shirt')) score += 3;
+          if (catL === t) score += 2;
+          if (fabL.includes(t) || subL.includes(t)) score += 1;
+        }
+        return { p, score };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score);
+
+    const matchedProduct = scoredProducts[0]?.p || null;
+
+    if (matchedProduct && scoredProducts[0].score >= 3) {
+      setLastTopicProduct(matchedProduct);
+      const sizesList = (matchedProduct.sizes || []).map((s) => `${s.size.split(' (')[0]} (${s.stock ?? 0} left)`).join(', ');
+      const coloursList = (matchedProduct.swatches || []).map((s) => s.name).join(', ');
+      const priceText = matchedProduct.showPrice === false ? 'price TBA (Upcoming)' : formatPrice(matchedProduct);
+
+      if (q.includes('stock') || q.includes('left') || q.includes('available')) {
+        return {
+          text: `${matchedProduct.name} currently has: ${sizesList || 'limited availability'}.${coloursList ? ` Colours: ${coloursList}.` : ''}`,
+          action: { label: `Open ${matchedProduct.name}`, type: 'product', product: matchedProduct },
+        };
+      }
+
+      if (q.includes('colour') || q.includes('color') || q.includes('finish')) {
+        return {
+          text: `${matchedProduct.name} is available in ${coloursList || 'signature finish'}. Click below to switch colours and preview each look.`,
+          action: { label: `View ${matchedProduct.name}`, type: 'product', product: matchedProduct },
+        };
+      }
+
+      return {
+        text: `${matchedProduct.name} (${matchedProduct.category}) — ${priceText}. ${matchedProduct.fabric ? `Made from ${matchedProduct.fabric}. ` : ''}${coloursList ? `Colours: ${coloursList}.` : ''}`,
         action: { label: `Open ${matchedProduct.name}`, type: 'product', product: matchedProduct },
       };
     }
@@ -131,22 +178,69 @@ export default function OddyAssistant({
     // Follow-up about previously discussed product
     if (
       lastTopicProduct &&
-      (q.includes('price') || q.includes('cost') || q.includes('how much') || q.includes('size') || q.includes('fabric') || q.includes('color') || q.includes('colour'))
+      (q.includes('price') || q.includes('cost') || q.includes('how much') || q.includes('size') || q.includes('fabric') || q.includes('color') || q.includes('colour') || q.includes('left') || q.includes('stock'))
     ) {
       if (q.includes('price') || q.includes('cost') || q.includes('how much')) {
         return {
-          text: `${lastTopicProduct.name} is ${formatPrice(lastTopicProduct)}.`,
+          text:
+            lastTopicProduct.showPrice === false
+              ? `${lastTopicProduct.name} is an upcoming release — pricing will be announced at launch.`
+              : `${lastTopicProduct.name} is ${formatPrice(lastTopicProduct)}.`,
           action: { label: 'View piece', type: 'product', product: lastTopicProduct },
         };
       }
       if (q.includes('color') || q.includes('colour') || q.includes('finish')) {
-        const finishes = lastTopicProduct.swatches?.map((s) => s.name).join(', ');
+        const finishes = (lastTopicProduct.swatches || []).map((s) => s.name).join(', ');
         return {
-          text: `It comes in ${finishes}.`,
+          text: finishes
+            ? `${lastTopicProduct.name} comes in ${finishes}.`
+            : `${lastTopicProduct.name} comes in its signature finish.`,
+          action: { label: 'View colours', type: 'product', product: lastTopicProduct },
+        };
+      }
+      if (q.includes('left') || q.includes('stock')) {
+        const sizesList = (lastTopicProduct.sizes || []).map((s) => `${s.size.split(' (')[0]}: ${s.stock ?? 0} left`).join(' · ');
+        return {
+          text: `${lastTopicProduct.name} stock — ${sizesList || 'check product page'}.`,
+          action: { label: 'View piece', type: 'product', product: lastTopicProduct },
         };
       }
       return {
-        text: `${lastTopicProduct.name} uses ${lastTopicProduct.fabric.toLowerCase()} from ${lastTopicProduct.mill}, with a ${lastTopicProduct.cut.toLowerCase()}.`,
+        text: `${lastTopicProduct.name} uses ${(lastTopicProduct.fabric || 'signature house textile').toLowerCase()}${lastTopicProduct.cut ? ` with a ${lastTopicProduct.cut.toLowerCase()}` : ''}.`,
+        action: { label: 'View piece', type: 'product', product: lastTopicProduct },
+      };
+    }
+
+    // Upcoming / Notify Me / Coming Soon / Drop timing
+    if (q.includes('upcoming') || q.includes('coming soon') || q.includes('notify') || q.includes('next drop') || q.includes('when')) {
+      const upcomingList = activeCatalog.filter((p) => p.category === 'upcoming');
+      if (upcomingList.length > 0) {
+        setLastTopicProduct(upcomingList[0]);
+        return {
+          text: `We have ${upcomingList.length} upcoming ${upcomingList.length === 1 ? 'piece' : 'pieces'} in Coming Soon (${upcomingList.map((u) => u.name).join(', ')}). Open any piece and tap "Notify Me" to get alerted on drop.`,
+          action: { label: 'View Coming Soon', type: 'nav', view: 'coming-soon' },
+        };
+      }
+      return {
+        text: `Check our Coming Soon page for upcoming releases and tap "Notify Me" on any piece for launch alerts.`,
+        action: { label: 'View Coming Soon', type: 'nav', view: 'coming-soon' },
+      };
+    }
+
+    // Show Interest / Specials / Originals browsing intent
+    if (q.includes('interest') || q.includes('special') || q.includes('reserve') || q.includes('request')) {
+      const specialsList = activeCatalog.filter((p) => p.category === 'specials');
+      return {
+        text: `Specials are limited-run pieces (${specialsList.length} currently listed). Open any Specials piece and click "Show Interest" to request priority allocation — no payment needed upfront.`,
+        action: { label: 'Browse Specials', type: 'nav', view: 'collection', category: 'specials' },
+      };
+    }
+
+    if (q.includes('original') || q.includes('tee') || q.includes('tshirt') || q.includes('t-shirt') || q.includes('shirt') || q.includes('hoodie')) {
+      const targetCat = q.includes('original') ? 'originals' : 'all';
+      return {
+        text: `You can browse our live ${targetCat === 'originals' ? 'Originals' : 'Specials & Originals'} collection, switch colours directly on each card, and check exact pieces left per size.`,
+        action: { label: targetCat === 'originals' ? 'Browse Originals' : 'Browse Collection', type: 'nav', view: 'collection', category: targetCat },
       };
     }
 
@@ -300,38 +394,34 @@ export default function OddyAssistant({
   const canSend = input.trim().length > 0 && !isThinking && !streamingId;
 
   return (
-    <div className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-40 flex flex-col items-end gap-3.5">
-      {/* Architectural Editorial Transcript Folio (Outline View) */}
+    <div className="fixed bottom-4 right-4 sm:bottom-7 sm:right-7 z-40 flex flex-col items-end gap-3">
+      {/* Modern Editorial Chat Panel */}
       {isOpen && (
         <div
-          className={`odd-oddy-panel relative bg-[#FAF9F6]/95 backdrop-blur-xl border border-[#111111] shadow-[0_32px_90px_rgba(17,17,17,0.16)] flex flex-col animate-modal-slide overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`odd-oddy-panel relative bg-[#FAF9F6] border border-[#111111]/12 rounded-2xl shadow-[0_24px_70px_rgba(17,17,17,0.18)] flex flex-col animate-modal-slide overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             isExpanded
-              ? 'w-[calc(100vw-3rem)] sm:w-[520px] h-[620px] max-h-[82vh]'
-              : 'w-[calc(100vw-3rem)] sm:w-[420px] h-[520px] max-h-[76vh]'
+              ? 'w-[calc(100vw-2rem)] sm:w-[480px] h-[600px] max-h-[82dvh]'
+              : 'w-[calc(100vw-2rem)] sm:w-[390px] h-[510px] max-h-[76dvh]'
           }`}
         >
-
-          {/* Folio Top Margin */}
-          <div className="px-6 py-3.5 border-b border-[#111111]/12 bg-white/80 flex items-center justify-between shrink-0">
+          {/* Clean Header */}
+          <div className="px-5 py-3.5 border-b border-[#111111]/8 bg-white flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">
-              <div className="relative p-1.5 border border-[#111111]/15 bg-[#FAF9F6]">
+              <div className="w-9 h-9 rounded-full border border-[#111111]/12 bg-[#FAF9F6] flex items-center justify-center">
                 <OddOneMonogram className="w-4 h-4" tone="dark" />
               </div>
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <span className="font-crest-luxury text-[11px] tracking-[0.3em] uppercase text-[#111111] font-semibold">
+                  <span className="font-display-luxury text-sm font-semibold tracking-tight text-[#111111]">
                     The Oddy
                   </span>
-                  <span className="inline-flex items-center gap-1.5 font-mono-luxury text-[8.5px] uppercase tracking-[0.2em] text-[#787873]">
-                    <span className="relative flex h-1.5 w-1.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#111111] opacity-30" />
-                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#111111]" />
-                    </span>
-                    Live
+                  <span className="inline-flex items-center gap-1 font-mono-luxury text-[8.5px] uppercase tracking-[0.16em] text-emerald-700 bg-emerald-500/10 px-1.5 py-0.5 rounded-full">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                    Online
                   </span>
                 </div>
-                <span className="font-mono-luxury text-[8px] tracking-[0.22em] uppercase text-[#8A8A85]">
-                  Style Assistant
+                <span className="text-[11px] text-[#787873]">
+                  Sizing, pieces &amp; order help
                 </span>
               </div>
             </div>
@@ -342,10 +432,10 @@ export default function OddyAssistant({
                   tactileAudio.playClick();
                   setIsExpanded((prev) => !prev);
                 }}
-                className="hidden sm:inline-flex p-1.5 text-[#787873] hover:text-[#111111] hover:bg-[#111111]/5 transition-colors"
-                title={isExpanded ? 'Compact view' : 'Expand folio'}
+                className="hidden sm:inline-flex p-2 rounded-full text-[#787873] hover:text-[#111111] hover:bg-[#111111]/5 transition-colors cursor-pointer"
+                title={isExpanded ? 'Compact view' : 'Expand view'}
               >
-                {isExpanded ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+                {isExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
               </button>
               <button
                 onClick={() => {
@@ -355,21 +445,21 @@ export default function OddyAssistant({
                     {
                       id: 'welcome',
                       role: 'assistant',
-                      text: `${getTimeGreeting()}. I'm The Oddy. How may I help you today?`,
+                      text: `Hi, I'm The Oddy. Ask me about any piece, colours, sizing, pieces left, upcoming drops, or order tracking.`,
                     },
                   ]);
                 }}
-                className="p-1.5 text-[#787873] hover:text-[#111111] hover:bg-[#111111]/5 transition-colors"
-                title="New transcript"
+                className="p-2 rounded-full text-[#787873] hover:text-[#111111] hover:bg-[#111111]/5 transition-colors cursor-pointer"
+                title="New conversation"
               >
-                <RotateCcw size={13} />
+                <RotateCcw size={14} />
               </button>
               <button
                 onClick={() => {
                   tactileAudio.playClick();
                   setIsOpen(false);
                 }}
-                className="p-1.5 text-[#787873] hover:text-[#111111] hover:bg-[#111111]/5 transition-colors"
+                className="p-2 rounded-full text-[#787873] hover:text-[#111111] hover:bg-[#111111]/5 transition-colors cursor-pointer"
                 title="Close (Esc)"
               >
                 <X size={15} />
@@ -377,116 +467,106 @@ export default function OddyAssistant({
             </div>
           </div>
 
-          {/* Typeset Salon Transcript (Architectural Outline Entries) */}
+          {/* Conversation Thread */}
           <div
             ref={scrollRef}
-            className="flex-1 overflow-y-auto px-5 py-5 space-y-4 bg-[#FAF9F6]/40"
+            className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-[#FAF9F6]"
           >
-            {messages.map((msg, idx) => {
-              const entryNum = String(idx + 1).padStart(2, '0');
+            {messages.map((msg) => {
               const isStreaming = streamingId === msg.id;
               const isUser = msg.role === 'user';
               return (
                 <div
                   key={msg.id}
-                  className={`relative p-3.5 transition-colors ${
-                    isUser
-                      ? 'ml-6 bg-[#FAF9F6] border border-[#111111]/12 border-r-[2px] border-r-[#787873] text-right'
-                      : 'mr-3 bg-white border border-[#111111]/18 border-l-[2px] border-l-[#111111] text-left shadow-[0_2px_12px_rgba(17,17,17,0.03)]'
-                  }`}
+                  className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
                 >
                   <div
-                    className={`flex items-center gap-2 font-mono-luxury text-[8px] tracking-[0.26em] uppercase text-[#8A8A85] mb-1.5 ${
-                      isUser ? 'justify-end' : 'justify-start'
+                    className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-[13.5px] leading-relaxed ${
+                      isUser
+                        ? 'bg-[#111111] text-white rounded-br-sm'
+                        : 'bg-white text-[#111111] border border-[#111111]/10 rounded-bl-sm shadow-[0_2px_10px_rgba(17,17,17,0.04)]'
                     }`}
                   >
-                    <span>{entryNum}</span>
-                    <span className="text-[#D4D3CE]">/</span>
-                    <span className={isUser ? 'text-[#787873]' : 'text-[#111111] font-semibold'}>
-                      {isUser ? 'YOU' : 'THE ODDY'}
-                    </span>
-                  </div>
+                    <p className="whitespace-pre-wrap">
+                      {msg.text}
+                      {isStreaming && (
+                        <span className="inline-block w-[1.5px] h-[14px] bg-[#111111] ml-1 align-middle animate-pulse" />
+                      )}
+                    </p>
 
-                  <p
-                    className={`font-serif-luxury text-[15.5px] leading-relaxed whitespace-pre-wrap ${
-                      isUser ? 'italic text-[#4A4A48]' : 'text-[#111111]'
-                    }`}
-                  >
-                    {msg.text}
-                    {isStreaming && (
-                      <span className="inline-block w-[1.5px] h-[14px] bg-[#111111] ml-1 align-middle animate-pulse" />
-                    )}
-                  </p>
-
-                  {/* Rich Inline Garment Preview Card when referencing a piece */}
-                  {msg.action?.type === 'product' && msg.action?.product && !isStreaming && (
-                    <button
-                      onClick={() => handleAction(msg.action)}
-                      className="mt-3 w-full text-left group border border-[#111111]/18 hover:border-[#111111] bg-[#FAF9F6] p-2.5 flex items-center gap-3 transition-all duration-200"
-                    >
-                      <div className="w-12 h-14 shrink-0 overflow-hidden border border-[#111111]/10 bg-[#EFECE6]">
-                        <img
-                          src={msg.action.product.primaryImage}
-                          alt={msg.action.product.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <span className="font-mono-luxury text-[8px] uppercase tracking-[0.22em] text-[#787873] block truncate">
-                          {msg.action.product.edition}
-                        </span>
-                        <p className="font-serif-luxury text-[14.5px] text-[#111111] font-medium truncate">
-                          {msg.action.product.name}
-                        </p>
-                        <div className="flex items-center justify-between mt-1">
-                          <span className="font-mono-luxury text-[10px] text-[#111111]">
-                            {formatPrice(msg.action.product)}
-                          </span>
-                          <span className="font-mono-luxury text-[8.5px] uppercase tracking-[0.18em] text-[#787873] group-hover:text-[#111111] inline-flex items-center gap-1 transition-colors">
-                            Inspect <ArrowUpRight size={10} />
-                          </span>
-                        </div>
-                      </div>
-                    </button>
-                  )}
-
-                  {/* Standard Action Link (nav / cart / concierge) */}
-                  {msg.action && msg.action.type !== 'product' && !isStreaming && (
-                    <div className="pt-2">
+                    {/* Rich Inline Garment Preview Card */}
+                    {msg.action?.type === 'product' && msg.action?.product && !isStreaming && (
                       <button
                         onClick={() => handleAction(msg.action)}
-                        className="font-mono-luxury text-[9.5px] uppercase tracking-[0.18em] text-[#111111] border border-[#111111]/25 hover:border-[#111111] hover:bg-[#111111] hover:text-white px-2.5 py-1 inline-flex items-center gap-1.5 transition-all"
+                        className="mt-2.5 w-full text-left group rounded-xl border border-[#111111]/12 hover:border-[#111111] bg-[#FAF9F6] p-2 flex items-center gap-3 transition-all duration-200 cursor-pointer"
                       >
-                        <span>{msg.action.label}</span>
-                        <ArrowUpRight size={10} />
+                        <div className="w-11 h-14 shrink-0 overflow-hidden rounded-lg border border-[#111111]/10 bg-[#EFECE6]">
+                          <img
+                            src={msg.action.product.primaryImage}
+                            alt={msg.action.product.name}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <span className="font-mono-luxury text-[8.5px] uppercase tracking-[0.16em] text-[#787873] block truncate">
+                            {msg.action.product.edition}
+                          </span>
+                          <p className="font-display-luxury text-[13.5px] text-[#111111] font-medium truncate">
+                            {msg.action.product.name}
+                          </p>
+                          <div className="flex items-center justify-between mt-0.5">
+                            {msg.action.product.showPrice !== false ? (
+                              <span className="font-mono-luxury text-[10.5px] text-[#111111]">
+                                {formatPrice(msg.action.product)}
+                              </span>
+                            ) : (
+                              <span className="font-mono-luxury text-[9.5px] uppercase text-[#787873]">
+                                Upcoming
+                              </span>
+                            )}
+                            <span className="font-mono-luxury text-[8.5px] uppercase tracking-[0.14em] text-[#787873] group-hover:text-[#111111] inline-flex items-center gap-1 transition-colors">
+                              View <ArrowUpRight size={10} />
+                            </span>
+                          </div>
+                        </div>
                       </button>
-                    </div>
-                  )}
+                    )}
+
+                    {/* Standard Action Pill */}
+                    {msg.action && msg.action.type !== 'product' && !isStreaming && (
+                      <div className="pt-2.5">
+                        <button
+                          onClick={() => handleAction(msg.action)}
+                          className="rounded-full font-mono-luxury text-[9.5px] uppercase tracking-[0.14em] text-[#111111] border border-[#111111]/20 hover:border-[#111111] hover:bg-[#111111] hover:text-white px-3 py-1.5 inline-flex items-center gap-1.5 transition-all cursor-pointer"
+                        >
+                          <span>{msg.action.label}</span>
+                          <ArrowUpRight size={10} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               );
             })}
 
             {isThinking && (
-              <div className="mr-3 p-3.5 bg-white border border-[#111111]/12 border-l-[2px] border-l-[#D4D3CE] space-y-1">
-                <span className="font-mono-luxury text-[8px] tracking-[0.26em] uppercase text-[#8A8A85] block">
-                  THE ODDY
-                </span>
-                <p className="font-serif-luxury italic text-sm text-[#787873]">
-                  Composing<span className="animate-pulse">...</span>
-                </p>
+              <div className="flex items-start">
+                <div className="rounded-2xl rounded-bl-sm px-4 py-2.5 bg-white border border-[#111111]/10 text-xs text-[#787873]">
+                  Thinking<span className="animate-pulse">...</span>
+                </div>
               </div>
             )}
           </div>
 
-          {/* Contextual & Quick-Inquiry Outline Chips (Available throughout conversation) */}
+          {/* Quick-Inquiry Pill Chips */}
           {!isThinking && !streamingId && (
-            <div className="px-5 py-2 border-t border-[#111111]/10 bg-[#FAF9F6] flex items-center gap-1.5 overflow-x-auto shrink-0">
+            <div className="px-4 py-2 border-t border-[#111111]/8 bg-white/70 flex items-center gap-1.5 overflow-x-auto shrink-0">
               {(lastTopicProduct
                 ? [
                     { label: 'Price', query: 'What is the price?' },
-                    { label: 'Finishes', query: 'What colours or finishes does it come in?' },
-                    { label: 'Fabric & mill', query: 'Tell me about the fabric and mill' },
-                    { label: 'Sizing & fit', query: 'How do sizing and measurements work?' },
+                    { label: 'Colours', query: 'What colours or finishes does it come in?' },
+                    { label: 'Pieces left', query: 'How many pieces are left?' },
+                    { label: 'Sizing', query: 'How do sizing and measurements work?' },
                   ]
                 : QUICK_PROMPTS
               ).map((chip) => (
@@ -494,7 +574,7 @@ export default function OddyAssistant({
                   key={chip.label}
                   type="button"
                   onClick={() => submitQuery(chip.query)}
-                  className="shrink-0 font-mono-luxury text-[8.5px] uppercase tracking-[0.16em] text-[#4A4A48] hover:text-[#111111] border border-[#111111]/15 hover:border-[#111111] bg-white px-2.5 py-1 transition-colors"
+                  className="shrink-0 rounded-full font-mono-luxury text-[9px] uppercase tracking-[0.12em] text-[#4A4A48] hover:text-[#111111] border border-[#111111]/15 hover:border-[#111111] bg-white px-3 py-1 transition-colors cursor-pointer"
                 >
                   {chip.label}
                 </button>
@@ -502,13 +582,12 @@ export default function OddyAssistant({
             </div>
           )}
 
-          {/* Architectural Outlined Chatbox Input */}
+          {/* Clean Chat Input Bar */}
           <form
             onSubmit={sendMessage}
-            className="px-5 py-3.5 border-t border-[#111111]/12 bg-[#FAF9F6] shrink-0"
+            className="px-4 py-3 border-t border-[#111111]/8 bg-white shrink-0"
           >
-            <div className="group/box relative flex items-end gap-2.5 bg-white border border-[#111111]/20 focus-within:border-[#111111] px-3 py-2 transition-colors">
-              <span className="font-mono-luxury text-xs text-[#8A8A85] select-none pb-1.5">≡</span>
+            <div className="flex items-end gap-2 bg-[#FAF9F6] border border-[#111111]/15 focus-within:border-[#111111] rounded-2xl px-3.5 py-2 transition-colors">
               <textarea
                 ref={inputRef}
                 rows={1}
@@ -520,50 +599,48 @@ export default function OddyAssistant({
                     if (canSend) sendMessage(e);
                   }
                 }}
-                placeholder="Write your inquiry..."
-                className="flex-1 resize-none bg-transparent py-1 font-serif-luxury text-[15px] leading-snug text-[#111111] placeholder:text-[#8A8A85] focus:outline-none max-h-24"
+                placeholder="Ask anything about pieces, colours, sizing..."
+                className="flex-1 resize-none bg-transparent py-1 text-[13.5px] leading-snug text-[#111111] placeholder:text-[#8A8A85] focus:outline-none max-h-24"
               />
               <button
                 type="submit"
                 disabled={!canSend}
-                className={`font-crest-luxury text-[9.5px] tracking-[0.22em] uppercase shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 border transition-all ${
+                className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center transition-all ${
                   canSend
-                    ? 'border-[#111111] bg-[#111111] text-white hover:bg-[#2B2B29] cursor-pointer'
-                    : 'border-[#111111]/10 text-[#A8A8A2] bg-[#FAF9F6] cursor-not-allowed'
+                    ? 'bg-[#111111] text-white hover:bg-[#2B2B29] cursor-pointer'
+                    : 'bg-[#E6E5E2] text-[#9A9A94] cursor-not-allowed'
                 }`}
                 aria-label="Send inquiry"
               >
-                <span>Ask</span>
-                <Send size={10} />
+                <Send size={13} />
               </button>
             </div>
           </form>
         </div>
       )}
 
-      {/* Clean Single-Border Trigger */}
+      {/* Sleek Rounded Pill Trigger */}
       <button
         onClick={() => {
           tactileAudio.playClick();
           setIsOpen((prev) => !prev);
         }}
-        className={`odd-oddy-trigger group relative bg-white/95 backdrop-blur-md border px-4 py-3 shadow-[0_14px_36px_rgba(17,17,17,0.10)] flex items-center gap-3 transition-all duration-300 hover:-translate-y-0.5 ${
+        className={`odd-oddy-trigger group relative rounded-full bg-white/95 backdrop-blur-md border px-4 py-2.5 shadow-[0_12px_32px_rgba(17,17,17,0.14)] flex items-center gap-2.5 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer ${
           isOpen
             ? 'border-[#111111] bg-[#FAF9F6]'
-            : 'border-[#111111]/20 hover:border-[#111111]/55'
+            : 'border-[#111111]/20 hover:border-[#111111]/60'
         }`}
         aria-label="Toggle The Oddy"
       >
-        <OddOneMonogram className="w-5 h-5" tone="dark" />
-        <div className="flex flex-col items-start leading-none">
-          <div className="flex items-center gap-1.5">
-            <span className="font-crest-luxury text-[10px] tracking-[0.28em] uppercase text-[#111111]">
-              The Oddy
-            </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#111111]/70" />
-          </div>
-          <span className="font-serif-luxury italic text-[11px] text-[#787873] mt-0.5">
-            {isOpen ? 'Close · Esc' : 'Inquire · ⌘.'}
+        <div className="w-7 h-7 rounded-full bg-[#111111] flex items-center justify-center shrink-0">
+          <OddOneMonogram className="w-3.5 h-3.5" tone="light" />
+        </div>
+        <div className="flex flex-col items-start leading-none pr-1">
+          <span className="font-display-luxury text-xs font-semibold tracking-wide text-[#111111]">
+            The Oddy
+          </span>
+          <span className="text-[10px] text-[#787873] mt-0.5">
+            {isOpen ? 'Close · Esc' : 'Ask me anything'}
           </span>
         </div>
       </button>

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Check, ArrowUpRight, Sparkles } from 'lucide-react';
+import { X, Check, ArrowUpRight, Sparkles, Bell } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
 import { submitInterestSubmission } from '../lib/supabase';
 
@@ -46,6 +46,8 @@ export default function ShowInterestModal({
 
   if (!isOpen || !product) return null;
 
+  const isUpcoming = product.category === 'upcoming';
+
   const handleMouseMove = (e) => {
     if (window.innerWidth < 768 || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
@@ -67,18 +69,20 @@ export default function ShowInterestModal({
     e.preventDefault();
     tactileAudio.playVaultUnlock();
 
-    const passCode = `DROP-001 #${String(Math.floor(100 + Math.random() * 899))}`;
+    const passCode = isUpcoming
+      ? `NOTIFY #${String(Math.floor(100 + Math.random() * 899))}`
+      : `DROP-001 #${String(Math.floor(100 + Math.random() * 899))}`;
     const entry = {
       passCode,
       name,
       phone: `${countryCode} ${contact}`.trim(),
       email,
-      category: 'ODD ONE SPECIALS',
+      category: isUpcoming ? 'ODD ONE UPCOMING' : 'ODD ONE SPECIALS',
       product: product.name,
       size: selectedSize,
       swatch: selectedSwatch,
       note,
-      source: 'specials_popup',
+      source: isUpcoming ? 'upcoming_notify' : 'specials_popup',
       createdAt: new Date().toISOString(),
     };
 
@@ -181,15 +185,16 @@ export default function ShowInterestModal({
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="space-y-1.5 pr-8">
                   <div className="odd-interest-accent-text flex items-center gap-1.5 font-mono-luxury text-[9.5px] tracking-[0.22em] uppercase">
-                    <Sparkles size={11} />
-                    <span>Priority Allocation Request</span>
+                    {isUpcoming ? <Bell size={11} /> : <Sparkles size={11} />}
+                    <span>{isUpcoming ? 'Upcoming Release Alert' : 'Priority Allocation Request'}</span>
                   </div>
                   <h3 className="font-display-luxury text-2xl sm:text-3xl font-bold tracking-tight">
-                    Show Interest.
+                    {isUpcoming ? 'Notify Me.' : 'Show Interest.'}
                   </h3>
                   <p className="text-xs opacity-75 leading-relaxed">
-                    No payment required now. Leave your details and we&apos;ll notify you first
-                    when this Specials piece opens.
+                    {isUpcoming
+                      ? 'Leave your contact details and we’ll alert you the moment this upcoming piece drops.'
+                      : "No payment required now. Leave your details and we'll notify you first when this Specials piece opens."}
                   </p>
                 </div>
 
@@ -249,25 +254,27 @@ export default function ShowInterestModal({
                     />
                   </div>
 
-                  <div>
-                    <label className="block font-mono-luxury text-[9px] tracking-[0.18em] uppercase opacity-70 mb-1.5">
-                      Preference Note (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      value={note}
-                      onChange={(e) => setNote(e.target.value)}
-                      placeholder="Custom fit note, city, or timing..."
-                      className="odd-interest-input w-full px-3.5 py-2.5 border text-sm focus:outline-none transition-colors"
-                    />
-                  </div>
+                  {!isUpcoming && (
+                    <div>
+                      <label className="block font-mono-luxury text-[9px] tracking-[0.18em] uppercase opacity-70 mb-1.5">
+                        Preference Note (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                        placeholder="Custom fit note, city, or timing..."
+                        className="odd-interest-input w-full px-3.5 py-2.5 border text-sm focus:outline-none transition-colors"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <button
                   type="submit"
                   className="odd-interest-submit w-full py-3.5 font-mono-luxury text-[10.5px] font-medium tracking-[0.22em] uppercase flex items-center justify-center gap-2 transition-transform active:scale-[0.99] cursor-pointer"
                 >
-                  <span>CONFIRM INTEREST PASS</span>
+                  <span>{isUpcoming ? 'NOTIFY ME ON DROP' : 'CONFIRM INTEREST PASS'}</span>
                   <ArrowUpRight size={13} />
                 </button>
               </form>
@@ -276,7 +283,7 @@ export default function ShowInterestModal({
                 <div className="flex items-center justify-between border-b pb-3 odd-interest-divider">
                   <div className="odd-interest-accent-text flex items-center gap-2 font-mono-luxury text-[10px] tracking-[0.22em] uppercase">
                     <Check size={14} />
-                    <span>Interest Pass Issued</span>
+                    <span>{isUpcoming ? 'Release Alert Active' : 'Interest Pass Issued'}</span>
                   </div>
                   <span className="font-mono-luxury text-[10px] tracking-[0.18em] uppercase opacity-80">
                     {submittedPass.passCode}
@@ -285,13 +292,25 @@ export default function ShowInterestModal({
 
                 <div className="space-y-2">
                   <h3 className="font-display-luxury text-2xl sm:text-3xl font-bold tracking-tight">
-                    You&apos;re on the list, {submittedPass.name || 'Friend'}.
+                    {isUpcoming
+                      ? `We'll alert you, ${submittedPass.name || 'Friend'}.`
+                      : `You're on the list, ${submittedPass.name || 'Friend'}.`}
                   </h3>
                   <p className="text-xs opacity-80 leading-relaxed">
-                    Your priority interest for <strong>{submittedPass.product}</strong> has been
-                    recorded. We&apos;ll reach out via{' '}
-                    <strong>{submittedPass.phone || submittedPass.email}</strong> before public
-                    release.
+                    {isUpcoming ? (
+                      <>
+                        Your drop alert for <strong>{submittedPass.product}</strong> is set. We&apos;ll
+                        message you via <strong>{submittedPass.phone || submittedPass.email}</strong>{' '}
+                        as soon as it launches.
+                      </>
+                    ) : (
+                      <>
+                        Your priority interest for <strong>{submittedPass.product}</strong> has been
+                        recorded. We&apos;ll reach out via{' '}
+                        <strong>{submittedPass.phone || submittedPass.email}</strong> before public
+                        release.
+                      </>
+                    )}
                   </p>
                 </div>
 

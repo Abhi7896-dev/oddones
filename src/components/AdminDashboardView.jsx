@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Plus,
   Pencil,
@@ -48,16 +48,19 @@ const EMPTY_PRODUCT = {
   edition: 'DROP 001',
   badge: 'ACTIVE',
   showTag: true,
+  showPrice: true,
   isLocked: false,
   clickCount: 0,
   mill: 'Mumbai, India',
   fabric: 'Heavyweight Combed Cotton Fleece',
   weight: 'Heavyweight Drape',
   cut: 'Boxy Drop-Shoulder',
+  sartorialDetails: [],
   description: '',
   primaryImage: '/assets/hoodie-back-editorial.jpg',
   secondaryImage: '/assets/signature-hoodie.jpg',
   detailImage: '/assets/hoodie-back-editorial.jpg',
+  extraImages: [],
   swatches: [{ name: 'Obsidian Black', hex: '#141316' }],
   sizes: [
     { size: 'Size I (Chest 40-42)', stock: 5 },
@@ -98,8 +101,11 @@ export default function AdminDashboardView({
   const [dropForm, setDropForm] = useState(EMPTY_UPCOMING);
   const [cmsForm, setCmsForm] = useState(siteSettings);
   const [newPromo, setNewPromo] = useState({ code: '', discountPercent: 10, label: '' });
+  const [newFabricPoint, setNewFabricPoint] = useState('');
+  const productEditorRef = useRef(null);
   const [saving, setSaving] = useState(false);
-  const [uploadingField, setUploadingField] = useState(null);
+  const [uploadingFields, setUploadingFields] = useState({});
+  const [previewSwatchIdx, setPreviewSwatchIdx] = useState(null);
   const [statusMsg, setStatusMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -160,27 +166,46 @@ export default function AdminDashboardView({
   }, [adminData, products]);
 
   // PRODUCT HANDLERS
+  const scrollToProductEditor = () => {
+    requestAnimationFrame(() => {
+      productEditorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
   const openNewProduct = () => {
     tactileAudio.playClick();
     setEditingProduct('new');
-    setProductForm({ ...EMPTY_PRODUCT, id: `oo-${Date.now().toString(36)}` });
+    setProductForm({
+      ...EMPTY_PRODUCT,
+      id: `oo-${Date.now().toString(36)}`,
+      listInUpcoming: false,
+      upcomingWindow: 'Upcoming Drop',
+    });
     setErrorMsg('');
     setStatusMsg('');
+    scrollToProductEditor();
   };
 
   const openEditProduct = (p) => {
     tactileAudio.playClick();
+    const existingDrop = upcomingDrops.find((d) => d.id === p.id);
     setEditingProduct(p.id);
-    setProductForm({ ...EMPTY_PRODUCT, ...p });
+    setProductForm({
+      ...EMPTY_PRODUCT,
+      ...p,
+      listInUpcoming: Boolean(existingDrop),
+      upcomingWindow: existingDrop?.window || 'Upcoming Drop',
+    });
     setErrorMsg('');
     setStatusMsg('');
+    scrollToProductEditor();
   };
 
   const handleImageUpload = async (e, field, target = 'product') => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    setUploadingField(field);
+    setUploadingFields((prev) => ({ ...prev, [field]: true }));
     setErrorMsg('');
     setStatusMsg('');
     try {
@@ -194,7 +219,54 @@ export default function AdminDashboardView({
     } catch (err) {
       setErrorMsg(err?.message || 'Image upload failed.');
     } finally {
-      setUploadingField(null);
+      setUploadingFields((prev) => ({ ...prev, [field]: false }));
+    }
+  };
+
+  const handleExtraImageUpload = async (e, extraIdx) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const key = `extra-${extraIdx}`;
+    setUploadingFields((prev) => ({ ...prev, [key]: true }));
+    setErrorMsg('');
+    setStatusMsg('');
+    try {
+      const publicUrl = await uploadProductImage(file, 'products');
+      setProductForm((prev) => {
+        const next = [...(prev.extraImages || [])];
+        next[extraIdx] = publicUrl;
+        return { ...prev, extraImages: next };
+      });
+      setStatusMsg('Extra image uploaded to Supabase Storage.');
+    } catch (err) {
+      setErrorMsg(err?.message || 'Extra image upload failed.');
+    } finally {
+      setUploadingFields((prev) => ({ ...prev, [key]: false }));
+    }
+  };
+
+  const handleSwatchImageUpload = async (e, swatchIdx, field) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const key = `swatch-${swatchIdx}-${field}`;
+    setUploadingFields((prev) => ({ ...prev, [key]: true }));
+    setErrorMsg('');
+    setStatusMsg('');
+    try {
+      const publicUrl = await uploadProductImage(file, 'swatches');
+      setProductForm((prev) => {
+        const next = [...(prev.swatches || [])];
+        next[swatchIdx] = { ...next[swatchIdx], [field]: publicUrl };
+        return { ...prev, swatches: next };
+      });
+      setPreviewSwatchIdx(swatchIdx);
+      setStatusMsg(`Colour "${productForm.swatches?.[swatchIdx]?.name || swatchIdx + 1}" image uploaded. Click Save Product to publish.`);
+    } catch (err) {
+      setErrorMsg(err?.message || 'Colour image upload failed.');
+    } finally {
+      setUploadingFields((prev) => ({ ...prev, [key]: false }));
     }
   };
 
@@ -205,6 +277,29 @@ export default function AdminDashboardView({
     setStatusMsg('');
     try {
       await upsertProduct(productForm);
+      const shouldBeUpcoming = productForm.category === 'upcoming' || productForm.listInUpcoming;
+      if (shouldBeUpcoming) {
+        await upsertUpcomingDrop({
+          id: productForm.id,
+          code: productForm.edition || 'DROP 001',
+          line:
+            productForm.category === 'upcoming'
+              ? 'Upcoming Release'
+              : productForm.category === 'specials'
+              ? 'Odd Ones Specials'
+              : 'Odd Ones Originals',
+          title: productForm.name,
+          window: productForm.upcomingWindow || productForm.badge || 'Upcoming Drop',
+          material: productForm.fabric || '',
+          allocation: `${productForm.allocationTotal || 10} Pieces Worldwide`,
+          image: productForm.primaryImage,
+          isActive: true,
+        });
+        await onRefreshUpcoming?.();
+      } else if (upcomingDrops.some((d) => d.id === productForm.id)) {
+        await deleteUpcomingDrop(productForm.id);
+        await onRefreshUpcoming?.();
+      }
       tactileAudio.playVaultUnlock();
       setStatusMsg(`Saved product "${productForm.name}".`);
       setEditingProduct(null);
@@ -559,8 +654,9 @@ export default function AdminDashboardView({
         <div className="space-y-6 animate-fadeIn">
           {editingProduct && (
             <form
+              ref={productEditorRef}
               onSubmit={handleSaveProduct}
-              className="p-6 sm:p-8 bg-white border border-[#111111] space-y-5 animate-fadeIn"
+              className="scroll-mt-24 p-6 sm:p-8 bg-white border border-[#111111] space-y-5 animate-fadeIn"
             >
               <div className="flex items-center justify-between border-b border-[#E6E5E2] pb-3">
                 <h2 className="font-display-luxury text-xl font-bold">
@@ -596,6 +692,7 @@ export default function AdminDashboardView({
                   >
                     <option value="originals">Originals</option>
                     <option value="specials">Specials</option>
+                    <option value="upcoming">Upcoming</option>
                   </select>
                 </div>
                 <div>
@@ -618,17 +715,39 @@ export default function AdminDashboardView({
                   </label>
                   <input
                     type="number"
+                    min={0}
                     required
                     value={productForm.priceInr}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      if (raw === '') {
+                        setProductForm({
+                          ...productForm,
+                          priceInr: '',
+                          price: 0,
+                          priceEur: 0,
+                          priceGbp: 0,
+                        });
+                        return;
+                      }
+                      const inr = Math.max(0, Number(raw));
+                      const usd = Math.round(inr / 83);
                       setProductForm({
                         ...productForm,
-                        priceInr: Number(e.target.value),
-                        price: Math.round(Number(e.target.value) / 83),
-                      })
-                    }
-                    className="w-full p-2.5 border border-[#D4D3CE] bg-transparent"
+                        priceInr: inr,
+                        price: usd,
+                        priceEur: Math.round(usd * 0.92),
+                        priceGbp: Math.round(usd * 0.79),
+                      });
+                    }}
+                    className="w-full p-2.5 border border-[#D4D3CE] bg-transparent font-mono-luxury"
                   />
+                  <div className="mt-1 font-mono-luxury text-[9px] text-[#787873]">
+                    ₹{Number(productForm.priceInr || 0).toLocaleString('en-IN')} · $
+                    {Number(productForm.price || 0).toLocaleString('en-IN')} · €
+                    {Number(productForm.priceEur || 0).toLocaleString('en-IN')} · £
+                    {Number(productForm.priceGbp || 0).toLocaleString('en-IN')}
+                  </div>
                 </div>
                 <div>
                   <label className="block font-mono-luxury text-[9.5px] uppercase mb-1">
@@ -665,12 +784,12 @@ export default function AdminDashboardView({
                     />
                     <label className="px-2.5 py-2 border border-[#111111] bg-[#111111] text-white font-mono-luxury text-[9px] uppercase tracking-wider flex items-center gap-1 cursor-pointer shrink-0">
                       <Upload size={11} />
-                      <span>{uploadingField === 'primaryImage' ? '...' : 'Upload'}</span>
+                      <span>{uploadingFields['primaryImage'] ? '...' : 'Upload'}</span>
                       <input
                         type="file"
                         accept="image/*"
                         className="hidden"
-                        disabled={uploadingField !== null}
+                        disabled={Boolean(uploadingFields['primaryImage'])}
                         onChange={(e) => handleImageUpload(e, 'primaryImage', 'product')}
                       />
                     </label>
@@ -702,12 +821,12 @@ export default function AdminDashboardView({
                     />
                     <label className="px-2.5 py-2 border border-[#D4D3CE] bg-[#F7F7F5] text-[#111111] font-mono-luxury text-[9px] uppercase tracking-wider flex items-center gap-1 cursor-pointer shrink-0 hover:border-[#111111]">
                       <Upload size={11} />
-                      <span>{uploadingField === 'secondaryImage' ? '...' : 'Upload'}</span>
+                      <span>{uploadingFields['secondaryImage'] ? '...' : 'Upload'}</span>
                       <input
                         type="file"
                         accept="image/*"
                         className="hidden"
-                        disabled={uploadingField !== null}
+                        disabled={Boolean(uploadingFields['secondaryImage'])}
                         onChange={(e) => handleImageUpload(e, 'secondaryImage', 'product')}
                       />
                     </label>
@@ -739,12 +858,12 @@ export default function AdminDashboardView({
                     />
                     <label className="px-2.5 py-2 border border-[#D4D3CE] bg-[#F7F7F5] text-[#111111] font-mono-luxury text-[9px] uppercase tracking-wider flex items-center gap-1 cursor-pointer shrink-0 hover:border-[#111111]">
                       <Upload size={11} />
-                      <span>{uploadingField === 'detailImage' ? '...' : 'Upload'}</span>
+                      <span>{uploadingFields['detailImage'] ? '...' : 'Upload'}</span>
                       <input
                         type="file"
                         accept="image/*"
                         className="hidden"
-                        disabled={uploadingField !== null}
+                        disabled={Boolean(uploadingFields['detailImage'])}
                         onChange={(e) => handleImageUpload(e, 'detailImage', 'product')}
                       />
                     </label>
@@ -762,6 +881,188 @@ export default function AdminDashboardView({
                     </div>
                   )}
                 </div>
+
+                {/* Image View Order Arranger (1, 2, 3) */}
+                <div className="sm:col-span-2 lg:col-span-3 p-3 border border-[#E6E5E2] bg-[#F7F7F5]/70 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono-luxury text-[9.5px] uppercase tracking-[0.18em] text-[#4A4A48]">
+                      Arrange Image View Order (1 · 2 · 3)
+                    </span>
+                    <span className="font-mono-luxury text-[9px] text-[#787873]">
+                      1 = Main Poster · 2 = Hover / Back · 3 = Detail
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {[
+                      { key: 'primaryImage', label: '1 · Poster' },
+                      { key: 'secondaryImage', label: '2 · Hover' },
+                      { key: 'detailImage', label: '3 · Detail' },
+                    ].map((slot, idx, allSlots) => {
+                      const imgVal = productForm[slot.key] || '';
+                      const swapWith = (targetIdx) => {
+                        const targetKey = allSlots[targetIdx].key;
+                        setProductForm((prev) => ({
+                          ...prev,
+                          [slot.key]: prev[targetKey] || '',
+                          [targetKey]: prev[slot.key] || '',
+                        }));
+                      };
+                      return (
+                        <div
+                          key={slot.key}
+                          className="p-2 bg-white border border-[#D4D3CE] flex flex-col gap-2"
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="font-mono-luxury text-[9px] uppercase font-semibold text-[#111111]">
+                              {slot.label}
+                            </span>
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                disabled={idx === 0}
+                                onClick={() => swapWith(idx - 1)}
+                                className="px-1.5 py-0.5 border border-[#D4D3CE] text-[9px] font-mono-luxury disabled:opacity-30 hover:border-[#111111] cursor-pointer"
+                                title="Move left"
+                              >
+                                ←
+                              </button>
+                              <button
+                                type="button"
+                                disabled={idx === allSlots.length - 1}
+                                onClick={() => swapWith(idx + 1)}
+                                className="px-1.5 py-0.5 border border-[#D4D3CE] text-[9px] font-mono-luxury disabled:opacity-30 hover:border-[#111111] cursor-pointer"
+                                title="Move right"
+                              >
+                                →
+                              </button>
+                            </div>
+                          </div>
+                          <div className="aspect-[3/4] w-full bg-[#F7F7F5] border border-[#E6E5E2] overflow-hidden flex items-center justify-center">
+                            {imgVal ? (
+                              <img
+                                src={imgVal}
+                                alt={slot.label}
+                                className="w-full h-full object-contain"
+                              />
+                            ) : (
+                              <span className="font-mono-luxury text-[8.5px] uppercase text-[#8A8A85]">
+                                Empty
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Additional Gallery Images (4, 5, 6+) */}
+                <div className="sm:col-span-2 lg:col-span-3 p-3 border border-[#E6E5E2] bg-[#F7F7F5]/60 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono-luxury text-[9.5px] uppercase tracking-[0.16em] text-[#4A4A48]">
+                      Additional Gallery Images (4, 5, 6+)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setProductForm((prev) => ({
+                          ...prev,
+                          extraImages: [...(prev.extraImages || []), ''],
+                        }))
+                      }
+                      className="font-mono-luxury text-[9.5px] uppercase underline underline-offset-4 cursor-pointer"
+                    >
+                      + Add Image
+                    </button>
+                  </div>
+
+                  {(productForm.extraImages || []).length === 0 ? (
+                    <p className="font-mono-luxury text-[9.5px] text-[#787873]">
+                      No extra images yet. Click &quot;+ Add Image&quot; to add more gallery views.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {(productForm.extraImages || []).map((url, idx) => {
+                        const busyKey = `extra-${idx}`;
+                        return (
+                          <div key={idx} className="flex items-center gap-2 bg-white p-2 border border-[#D4D3CE]">
+                            <span className="font-mono-luxury text-[9.5px] text-[#787873] w-6 text-center shrink-0">
+                              #{idx + 4}
+                            </span>
+                            {url && (
+                              <img
+                                src={url}
+                                alt={`View ${idx + 4}`}
+                                className="w-9 h-11 object-cover border border-[#D4D3CE] bg-[#F7F7F5] shrink-0"
+                              />
+                            )}
+                            <input
+                              type="text"
+                              value={url}
+                              onChange={(e) => {
+                                const next = [...(productForm.extraImages || [])];
+                                next[idx] = e.target.value;
+                                setProductForm({ ...productForm, extraImages: next });
+                              }}
+                              placeholder="Paste image URL or click Upload"
+                              className="flex-1 min-w-0 p-2 border border-[#D4D3CE] bg-transparent text-xs"
+                            />
+                            <label className="px-2.5 py-2 border border-[#111111] bg-[#111111] text-white font-mono-luxury text-[9px] uppercase flex items-center gap-1 cursor-pointer shrink-0">
+                              <Upload size={10} />
+                              <span>{uploadingFields[busyKey] ? '...' : 'Upload'}</span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                disabled={Boolean(uploadingFields[busyKey])}
+                                onChange={(e) => handleExtraImageUpload(e, idx)}
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              disabled={idx === 0}
+                              onClick={() => {
+                                const next = [...(productForm.extraImages || [])];
+                                [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                                setProductForm({ ...productForm, extraImages: next });
+                              }}
+                              className="px-2 py-1.5 border border-[#D4D3CE] text-[10px] font-mono-luxury disabled:opacity-30 cursor-pointer shrink-0"
+                              title="Move up"
+                            >
+                              ↑
+                            </button>
+                            <button
+                              type="button"
+                              disabled={idx === (productForm.extraImages || []).length - 1}
+                              onClick={() => {
+                                const next = [...(productForm.extraImages || [])];
+                                [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
+                                setProductForm({ ...productForm, extraImages: next });
+                              }}
+                              className="px-2 py-1.5 border border-[#D4D3CE] text-[10px] font-mono-luxury disabled:opacity-30 cursor-pointer shrink-0"
+                              title="Move down"
+                            >
+                              ↓
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = (productForm.extraImages || []).filter(
+                                  (_, i) => i !== idx
+                                );
+                                setProductForm({ ...productForm, extraImages: next });
+                              }}
+                              className="p-2 border border-red-600/30 text-red-600 hover:bg-red-600 hover:text-white transition-colors cursor-pointer shrink-0"
+                              title="Remove image"
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
                 <div>
                   <label className="block font-mono-luxury text-[9.5px] uppercase mb-1">
                     Fabric / Material
@@ -769,6 +1070,26 @@ export default function AdminDashboardView({
                   <input
                     value={productForm.fabric}
                     onChange={(e) => setProductForm({ ...productForm, fabric: e.target.value })}
+                    className="w-full p-2.5 border border-[#D4D3CE] bg-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono-luxury text-[9.5px] uppercase mb-1">
+                    Weight / Drape
+                  </label>
+                  <input
+                    value={productForm.weight || ''}
+                    onChange={(e) => setProductForm({ ...productForm, weight: e.target.value })}
+                    className="w-full p-2.5 border border-[#D4D3CE] bg-transparent"
+                  />
+                </div>
+                <div className="sm:col-span-2 lg:col-span-3">
+                  <label className="block font-mono-luxury text-[9.5px] uppercase mb-1">
+                    Silhouette / Cut
+                  </label>
+                  <input
+                    value={productForm.cut || ''}
+                    onChange={(e) => setProductForm({ ...productForm, cut: e.target.value })}
                     className="w-full p-2.5 border border-[#D4D3CE] bg-transparent"
                   />
                 </div>
@@ -794,6 +1115,90 @@ export default function AdminDashboardView({
                     }
                     className="w-full p-2.5 border border-[#D4D3CE] bg-transparent"
                   />
+                </div>
+
+                {/* Fabric & Usage Details (Multi-point Editor) */}
+                <div className="sm:col-span-2 lg:col-span-3 p-3 border border-[#E6E5E2] bg-[#F7F7F5]/60 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <label className="block font-mono-luxury text-[9.5px] uppercase tracking-[0.16em] text-[#4A4A48]">
+                      Fabric &amp; Usage Details (Points)
+                    </label>
+                    <span className="font-mono-luxury text-[9px] text-[#787873]">
+                      {(productForm.sartorialDetails || []).length} points
+                    </span>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={newFabricPoint}
+                      onChange={(e) => setNewFabricPoint(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          const trimmed = newFabricPoint.trim();
+                          if (!trimmed) return;
+                          setProductForm((prev) => ({
+                            ...prev,
+                            sartorialDetails: [...(prev.sartorialDetails || []), trimmed],
+                          }));
+                          setNewFabricPoint('');
+                        }
+                      }}
+                      placeholder="e.g. Dry clean or cold hand wash inside out · Do not tumble dry"
+                      className="flex-1 min-w-0 p-2 border border-[#D4D3CE] bg-white text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const trimmed = newFabricPoint.trim();
+                        if (!trimmed) return;
+                        setProductForm((prev) => ({
+                          ...prev,
+                          sartorialDetails: [...(prev.sartorialDetails || []), trimmed],
+                        }));
+                        setNewFabricPoint('');
+                      }}
+                      className="px-3.5 py-2 bg-[#111111] text-white font-mono-luxury text-[9.5px] uppercase tracking-wider shrink-0 cursor-pointer"
+                    >
+                      + Add Point
+                    </button>
+                  </div>
+
+                  {(productForm.sartorialDetails || []).length > 0 && (
+                    <div className="space-y-1.5">
+                      {(productForm.sartorialDetails || []).map((pt, idx) => (
+                        <div key={idx} className="flex items-center gap-2">
+                          <span className="font-mono-luxury text-[9.5px] text-[#787873] w-5 text-center shrink-0">
+                            {idx + 1}.
+                          </span>
+                          <input
+                            type="text"
+                            value={pt}
+                            onChange={(e) => {
+                              const next = [...(productForm.sartorialDetails || [])];
+                              next[idx] = e.target.value;
+                              setProductForm({ ...productForm, sartorialDetails: next });
+                            }}
+                            className="flex-1 min-w-0 p-2 border border-[#D4D3CE] bg-white text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = (productForm.sartorialDetails || []).filter(
+                                (_, i) => i !== idx
+                              );
+                              setProductForm({ ...productForm, sartorialDetails: next });
+                            }}
+                            className="p-2 border border-red-600/30 text-red-600 hover:bg-red-600 hover:text-white transition-colors cursor-pointer shrink-0"
+                            title="Delete point"
+                          >
+                            <Trash2 size={12} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Stock / Pieces Left Controls */}
@@ -891,6 +1296,143 @@ export default function AdminDashboardView({
                     ))}
                   </div>
                 </div>
+
+                {/* Colours & Colour-Based Images */}
+                <div className="sm:col-span-2 lg:col-span-3 p-3 border border-[#E6E5E2] bg-[#F7F7F5]/60 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <label className="block font-mono-luxury text-[9.5px] uppercase tracking-[0.16em] text-[#4A4A48]">
+                      Colours &amp; Colour-Based Images
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setProductForm((prev) => ({
+                          ...prev,
+                          swatches: [
+                            ...(prev.swatches || []),
+                            {
+                              name: `Colour ${(prev.swatches?.length || 0) + 1}`,
+                              hex: '#111111',
+                              primaryImage: '',
+                              secondaryImage: '',
+                              detailImage: '',
+                            },
+                          ],
+                        }))
+                      }
+                      className="font-mono-luxury text-[9.5px] uppercase underline underline-offset-4 cursor-pointer"
+                    >
+                      + Add Colour
+                    </button>
+                  </div>
+
+                  <div className="space-y-3">
+                    {(productForm.swatches || []).map((sw, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3 bg-white border border-[#D4D3CE] space-y-2.5"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <input
+                            type="color"
+                            value={sw.hex || '#111111'}
+                            onChange={(e) => {
+                              const next = [...(productForm.swatches || [])];
+                              next[idx] = { ...next[idx], hex: e.target.value };
+                              setProductForm({ ...productForm, swatches: next });
+                            }}
+                            className="w-8 h-8 p-0 border border-[#D4D3CE] cursor-pointer shrink-0"
+                            title="Pick colour"
+                          />
+                          <input
+                            type="text"
+                            value={sw.name || ''}
+                            onChange={(e) => {
+                              const next = [...(productForm.swatches || [])];
+                              next[idx] = { ...next[idx], name: e.target.value };
+                              setProductForm({ ...productForm, swatches: next });
+                            }}
+                            placeholder="Colour name (e.g. Obsidian Black)"
+                            className="flex-1 min-w-[140px] p-2 border border-[#D4D3CE] bg-transparent text-xs"
+                          />
+                          <input
+                            type="text"
+                            value={sw.hex || ''}
+                            onChange={(e) => {
+                              const next = [...(productForm.swatches || [])];
+                              next[idx] = { ...next[idx], hex: e.target.value };
+                              setProductForm({ ...productForm, swatches: next });
+                            }}
+                            placeholder="#111111"
+                            className="w-24 p-2 border border-[#D4D3CE] bg-transparent font-mono-luxury text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = (productForm.swatches || []).filter((_, i) => i !== idx);
+                              setProductForm({ ...productForm, swatches: next });
+                            }}
+                            className="p-2 border border-red-600/30 text-red-600 hover:bg-red-600 hover:text-white transition-colors cursor-pointer shrink-0"
+                            title="Delete colour"
+                          >
+                            <Trash2 size={12} />
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          {[
+                            { field: 'primaryImage', label: '1 · Poster Image' },
+                            { field: 'secondaryImage', label: '2 · Hover Image' },
+                            { field: 'detailImage', label: '3 · Detail Image' },
+                          ].map((imgSlot) => {
+                            const val = sw[imgSlot.field] || '';
+                            const busyKey = `swatch-${idx}-${imgSlot.field}`;
+                            return (
+                              <div key={imgSlot.field} className="space-y-1">
+                                <span className="font-mono-luxury text-[8.5px] uppercase text-[#787873] block">
+                                  {imgSlot.label}
+                                </span>
+                                <div className="flex gap-1">
+                                  <input
+                                    type="text"
+                                    value={val}
+                                    onChange={(e) => {
+                                      const next = [...(productForm.swatches || [])];
+                                      next[idx] = { ...next[idx], [imgSlot.field]: e.target.value };
+                                      setProductForm({ ...productForm, swatches: next });
+                                    }}
+                                    placeholder="URL or upload"
+                                    className="flex-1 min-w-0 p-1.5 border border-[#D4D3CE] bg-transparent text-[11px]"
+                                  />
+                                  <label className="px-2 py-1.5 border border-[#111111] bg-[#111111] text-white font-mono-luxury text-[8.5px] uppercase flex items-center gap-1 cursor-pointer shrink-0">
+                                    <Upload size={10} />
+                                    <span>{uploadingFields[busyKey] ? '...' : 'Up'}</span>
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      className="hidden"
+                                      disabled={Boolean(uploadingFields[busyKey])}
+                                      onChange={(e) =>
+                                        handleSwatchImageUpload(e, idx, imgSlot.field)
+                                      }
+                                    />
+                                  </label>
+                                </div>
+                                {val && (
+                                  <img
+                                    src={val}
+                                    alt={`${sw.name} ${imgSlot.label}`}
+                                    className="w-9 h-11 object-cover border border-[#D4D3CE] bg-[#F7F7F5]"
+                                  />
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-6 pt-2">
@@ -922,7 +1464,43 @@ export default function AdminDashboardView({
                   />
                   <span>Visible in Store</span>
                 </label>
+                <label className="flex items-center gap-2 text-xs font-mono-luxury uppercase cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(productForm.listInUpcoming)}
+                    onChange={(e) =>
+                      setProductForm({ ...productForm, listInUpcoming: e.target.checked })
+                    }
+                  />
+                  <span>List in Upcoming (Coming Soon)</span>
+                </label>
+                <label className="flex items-center gap-2 text-xs font-mono-luxury uppercase cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={productForm.showPrice === false}
+                    onChange={(e) =>
+                      setProductForm({ ...productForm, showPrice: !e.target.checked })
+                    }
+                  />
+                  <span>Hide Price Tag</span>
+                </label>
               </div>
+
+              {productForm.listInUpcoming && (
+                <div className="max-w-xs">
+                  <label className="block font-mono-luxury text-[9.5px] uppercase mb-1">
+                    Upcoming Release Window
+                  </label>
+                  <input
+                    value={productForm.upcomingWindow || ''}
+                    onChange={(e) =>
+                      setProductForm({ ...productForm, upcomingWindow: e.target.value })
+                    }
+                    placeholder="e.g. Winter 2026"
+                    className="w-full p-2 border border-[#D4D3CE] bg-transparent text-xs"
+                  />
+                </div>
+              )}
 
               <div className="flex justify-end gap-3">
                 <button
@@ -974,12 +1552,17 @@ export default function AdminDashboardView({
                   </div>
                 </div>
 
-                {previewMode === 'card' ? (
+                {previewMode === 'card' ? (() => {
+                  const previewSw =
+                    previewSwatchIdx !== null ? productForm.swatches?.[previewSwatchIdx] : null;
+                  const pvPrimary = previewSw?.primaryImage || productForm.primaryImage;
+                  const pvSecondary = previewSw?.secondaryImage || productForm.secondaryImage;
+                  return (
                   <div className="space-y-3">
                     <div className="group relative aspect-[3/4] w-full overflow-hidden bg-white border border-[#E6E5E2]">
-                      {productForm.primaryImage ? (
+                      {pvPrimary ? (
                         <img
-                          src={productForm.primaryImage}
+                          src={pvPrimary}
                           alt={productForm.name || 'Preview'}
                           className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
                         />
@@ -988,14 +1571,13 @@ export default function AdminDashboardView({
                           No Primary Image
                         </div>
                       )}
-                      {productForm.secondaryImage &&
-                        productForm.secondaryImage !== productForm.primaryImage && (
-                          <img
-                            src={productForm.secondaryImage}
-                            alt=""
-                            className="absolute inset-0 w-full h-full object-contain opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                          />
-                        )}
+                      {pvSecondary && pvSecondary !== pvPrimary && (
+                        <img
+                          src={pvSecondary}
+                          alt=""
+                          className="absolute inset-0 w-full h-full object-contain opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                        />
+                      )}
                       {(productForm.isLocked ||
                         (productForm.showTag !== false && productForm.badge)) && (
                         <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1">
@@ -1018,9 +1600,11 @@ export default function AdminDashboardView({
                         <h4 className="font-display-luxury text-sm text-[#111111] truncate">
                           {productForm.name || 'Untitled Piece'}
                         </h4>
-                        <span className="font-mono-luxury text-xs text-[#111111] shrink-0">
-                          ₹{Number(productForm.priceInr || 0).toLocaleString('en-IN')}
-                        </span>
+                        {productForm.showPrice !== false && (
+                          <span className="font-mono-luxury text-xs text-[#111111] shrink-0">
+                            ₹{Number(productForm.priceInr || 0).toLocaleString('en-IN')}
+                          </span>
+                        )}
                       </div>
                       <p className="text-[11px] text-[#555552] truncate">
                         {productForm.subtitle || 'Product subtitle'}
@@ -1043,9 +1627,30 @@ export default function AdminDashboardView({
                           })()}
                         </span>
                       </div>
+                      {(productForm.swatches || []).length > 0 && (
+                        <div className="flex items-center gap-1.5 pt-1">
+                          {(productForm.swatches || []).map((sw, sIdx) => (
+                            <button
+                              key={sIdx}
+                              type="button"
+                              onClick={() =>
+                                setPreviewSwatchIdx(previewSwatchIdx === sIdx ? null : sIdx)
+                              }
+                              title={sw.name}
+                              className={`w-3.5 h-3.5 rounded-full border cursor-pointer ${
+                                previewSwatchIdx === sIdx
+                                  ? 'border-[#111111] ring-1 ring-[#111111] ring-offset-1'
+                                  : 'border-black/20'
+                              }`}
+                              style={{ backgroundColor: sw.hex || '#111111' }}
+                            />
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
-                ) : (
+                  );
+                })() : (
                   <div className="space-y-3 text-xs bg-white border border-[#E6E5E2] p-4">
                     <div className="font-mono-luxury text-[9px] uppercase tracking-[0.18em] text-[#787873]">
                       {productForm.edition || 'DROP 001'}
@@ -1057,9 +1662,15 @@ export default function AdminDashboardView({
                       {productForm.subtitle || 'No subtitle'}
                     </p>
                     <div className="flex items-center justify-between pt-1 border-t border-[#E6E5E2]">
-                      <span className="font-mono-luxury text-sm font-medium text-[#111111]">
-                        ₹{Number(productForm.priceInr || 0).toLocaleString('en-IN')}
-                      </span>
+                      {productForm.showPrice !== false ? (
+                        <span className="font-mono-luxury text-sm font-medium text-[#111111]">
+                          ₹{Number(productForm.priceInr || 0).toLocaleString('en-IN')}
+                        </span>
+                      ) : (
+                        <span className="font-mono-luxury text-[10px] uppercase text-[#787873]">
+                          Price Hidden
+                        </span>
+                      )}
                       <span className="font-mono-luxury text-[9px] uppercase px-2 py-0.5 border border-[#D4D3CE]">
                         {Number(productForm.allocationRemaining ?? 0)} /{' '}
                         {Number(productForm.allocationTotal ?? 10)} Left
@@ -1095,6 +1706,21 @@ export default function AdminDashboardView({
                       <p className="text-[11px] text-[#4A4A48] leading-relaxed border-t border-[#E6E5E2] pt-2">
                         {productForm.description}
                       </p>
+                    )}
+                    {(productForm.sartorialDetails || []).length > 0 && (
+                      <div className="border-t border-[#E6E5E2] pt-2 space-y-1">
+                        <span className="font-mono-luxury text-[9px] uppercase text-[#787873] block">
+                          Fabric &amp; Usage Details
+                        </span>
+                        <ul className="space-y-1 text-[11px] text-[#4A4A48]">
+                          {(productForm.sartorialDetails || []).map((pt, i) => (
+                            <li key={i} className="flex items-start gap-1.5">
+                              <span className="text-[#111111]">·</span>
+                              <span>{pt}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     )}
                   </div>
                 )}
@@ -1230,12 +1856,12 @@ export default function AdminDashboardView({
                   />
                   <label className="px-2.5 py-2 border border-[#111111] bg-[#111111] text-white font-mono-luxury text-[9px] uppercase tracking-wider flex items-center gap-1 cursor-pointer shrink-0">
                     <Upload size={11} />
-                    <span>{uploadingField === 'image' ? '...' : 'Upload'}</span>
+                    <span>{uploadingFields['image'] ? '...' : 'Upload'}</span>
                     <input
                       type="file"
                       accept="image/*"
                       className="hidden"
-                      disabled={uploadingField !== null}
+                      disabled={Boolean(uploadingFields['image'])}
                       onChange={(e) => handleImageUpload(e, 'image', 'drop')}
                     />
                   </label>
@@ -1270,7 +1896,43 @@ export default function AdminDashboardView({
                   <h4 className="font-display-luxury text-base font-bold">{d.title}</h4>
                   <p className="text-xs text-[#666662]">{d.material}</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      tactileAudio.playClick();
+                      const matched = products.find((p) => p.id === d.id);
+                      setTab('products');
+                      if (matched) {
+                        openEditProduct(matched);
+                      } else {
+                        setEditingProduct(d.id);
+                        setProductForm({
+                          ...EMPTY_PRODUCT,
+                          id: d.id,
+                          name: d.title || '',
+                          subtitle: d.material || '',
+                          category: (d.line || '').toLowerCase().includes('special')
+                            ? 'specials'
+                            : 'originals',
+                          edition: d.code || 'UPCOMING',
+                          badge: d.window || 'COMING SOON',
+                          fabric: d.material || '',
+                          primaryImage: d.image || '',
+                          secondaryImage: d.image || '',
+                          detailImage: d.image || '',
+                          listInUpcoming: true,
+                          upcomingWindow: d.window || 'Upcoming Drop',
+                        });
+                        setErrorMsg('');
+                        setStatusMsg('');
+                        scrollToProductEditor();
+                      }
+                    }}
+                    className="px-3 py-1 bg-[#111111] text-white font-mono-luxury text-[9.5px] uppercase cursor-pointer"
+                  >
+                    Edit Full Details
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
@@ -1279,7 +1941,7 @@ export default function AdminDashboardView({
                     }}
                     className="px-3 py-1 border border-[#D4D3CE] font-mono-luxury text-[9.5px] uppercase cursor-pointer"
                   >
-                    Edit
+                    Quick Edit
                   </button>
                   <button
                     type="button"
