@@ -1216,38 +1216,68 @@ html[data-theme="acid"] .odd-landing .odd-showcase-card:hover {
 
 @media (max-width: 760px) {
   .odd-landing .odd-hero {
-    height: min(76dvh, 540px);
-    min-height: 440px;
+    height: auto;
+    min-height: calc(100svh - 84px);
+    padding: 84px 5vw 28px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 14px;
   }
 
   .odd-landing .odd-hero-title {
-    font-size: clamp(64px, 17.5vw, 130px);
-    left: 2vw;
-    right: 2vw;
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    transform: none !important;
+    font-size: clamp(46px, 15.5vw, 84px);
+    line-height: 0.88;
+    text-align: left;
+    margin-top: 6px;
+    z-index: 3;
+  }
+
+  .odd-landing .odd-hero-e {
+    color: var(--t-ink, #080808) !important;
   }
 
   .odd-landing .odd-hero-model {
-    height: 76%;
-    max-width: 68%;
-    right: -4%;
+    position: relative;
+    height: clamp(230px, 38dvh, 330px);
+    width: 100%;
+    max-width: 100%;
+    right: auto;
+    bottom: auto;
+    object-fit: contain;
+    object-position: center bottom;
+    margin: 4px auto 0;
   }
 
   .odd-landing .odd-hero-kicker {
-    left: 5%;
-    top: 12%;
-    font-size: 7px;
+    position: relative;
+    left: auto;
+    top: auto;
+    font-size: 9px;
+    line-height: 1.5;
+  }
+
+  .odd-landing .odd-hero-kicker::after {
+    margin-top: 8px;
   }
 
   .odd-landing .odd-hero-note {
-    right: 5%;
-    top: 12%;
-    font-size: 7px;
+    display: none;
   }
 
   .odd-landing .odd-hero-actions {
-    left: 5%;
-    bottom: 7%;
-    gap: 12px;
+    position: relative;
+    left: auto;
+    bottom: auto;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-top: 8px;
+    z-index: 3;
   }
 
   .odd-landing .odd-hero-cue {
@@ -1921,16 +1951,16 @@ html[data-theme]:not([data-theme="paper"]) .odd-cod-disabled-box {
 
 @media (max-width: 420px) {
   .odd-landing .odd-hero {
-    height: 510px;
+    min-height: calc(100svh - 80px);
+    padding-top: 78px;
   }
 
   .odd-landing .odd-hero-model {
-    height: 72%;
-    right: -6%;
+    height: clamp(210px, 35dvh, 280px);
   }
 
   .odd-landing .odd-hero-title {
-    font-size: 18.5vw;
+    font-size: clamp(44px, 15vw, 68px);
   }
 
   .odd-landing .odd-category-card {
@@ -1948,5 +1978,69 @@ html[data-theme]:not([data-theme="paper"]) .odd-cod-disabled-box {
   .odd-landing .odd-form-foot {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+/* Theme-Aware Top-Right Product Watermark */
+.odd-card-watermark {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(17, 17, 17, 0.16);
+  box-shadow: 0 4px 14px rgba(17, 17, 17, 0.08);
+}
+
+html[data-theme="obsidian"] .odd-card-watermark {
+  background: rgba(14, 14, 16, 0.84);
+  border: 1px solid rgba(244, 241, 234, 0.28);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme="obsidian"] .odd-card-watermark svg {
+  filter: brightness(0) invert(1);
+}
+
+html[data-theme="gold"] .odd-card-watermark {
+  background: rgba(18, 15, 9, 0.88);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="gold"] .odd-card-watermark svg {
+  filter: brightness(0) saturate(100%) invert(78%) sepia(42%) saturate(650%) hue-rotate(6deg) brightness(96%) contrast(92%);
+}
+
+/* Prevent direct image saving, dragging, and mobile long-press save callouts */
+img {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  pointer-events: none;
+}
+
+/* Smooth GPU-accelerated mobile & desktop transitions */
+@media (max-width: 760px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .animate-fadeIn {
+    animation: mobileFadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-odd-enter {
+    animation: mobileFadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes mobileFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }

@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUpRight, Check, Sparkles, X } from 'lucide-react';
 import { CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
 import { submitInterestSubmission, DEFAULT_SITE_SETTINGS } from '../lib/supabase';
+import { OddOneMonogram } from './BrandLogo';
 
 const CRAFT_STUDIES = [
   {
@@ -251,6 +252,9 @@ export default function PreorderLanding({
           className="odd-hero-model transition-transform duration-300 ease-out"
           src={siteSettings.heroImage || '/assets/hoodie-back-editorial.jpg'}
           alt="ODD ONE signature hoodie worn by model"
+          loading="eager"
+          decoding="sync"
+          fetchPriority="high"
           style={{
             transform: `translate3d(${heroOffset.x * 0.7}px, ${heroOffset.y * 0.45}px, 0)`,
           }}
@@ -467,9 +471,16 @@ export default function PreorderLanding({
                   <img
                     src={piece.primaryImage || piece.image}
                     alt={piece.name}
-                    loading="lazy"
+                    loading="eager"
+                    decoding="async"
                   />
                   <span className="odd-showcase-tag odd-micro">MOST LOVED ★</span>
+                  <span
+                    aria-hidden="true"
+                    className="odd-card-watermark pointer-events-none select-none absolute top-3 right-3 z-10 p-1.5 rounded-full backdrop-blur-sm"
+                  >
+                    <OddOneMonogram className="w-4 h-4" tone="dark" />
+                  </span>
                 </div>
                 <div className="p-5 space-y-2">
                   <div className="flex items-center justify-between odd-micro text-[#77766f]">
@@ -643,7 +654,7 @@ export default function PreorderLanding({
               </div>
 
               <div className="relative z-10 flex items-center justify-between pt-4 border-t border-white/10 odd-micro text-[#9a978e]">
-                <span>PRIVATE · SOVEREIGN</span>
+                <span>PRIVATE · INVITATION ONLY</span>
                 <span className="text-[#f2d675] group-hover:translate-x-0.5 transition-transform">
                   PREVIEW 3D CARD ↗
                 </span>
@@ -838,7 +849,10 @@ export default function PreorderLanding({
                 <div className="odd-field">
                   <label>Preferred size (optional)</label>
                   <div className="flex flex-wrap gap-1.5 pt-1.5">
-                    {SIZES.map((s) => {
+                    {(siteSettings.defaultSizes && siteSettings.defaultSizes.length > 0
+                      ? siteSettings.defaultSizes.map((s) => s.split(' (')[0])
+                      : SIZES
+                    ).map((s) => {
                       const active = size === s;
                       return (
                         <button

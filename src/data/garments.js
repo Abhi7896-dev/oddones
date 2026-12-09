@@ -347,7 +347,7 @@ export const PRODUCTS = [
     priceInr: 430000,
     priceEur: 4800,
     priceGbp: 4100,
-    edition: 'SPECIALS • ARCHIVE 02',
+    edition: 'SPECIALS • EDITION 05',
     badge: 'FINAL UNIT',
     isVaultOnly: false,
     rating: 5.0,
@@ -815,31 +815,21 @@ export const PRODUCTS = [
   },
 ];
 
+const SINGLE_ODD_PASS = {
+  name: 'The Odd Pass',
+  code: 'PASS',
+  cardMaterial: 'Brushed Obsidian Titanium',
+  access: 'Early Drop Access & Priority Delivery',
+  privileges: [
+    'Early Access Window for Limited Drops',
+    'Priority Support & Free Alterations',
+    'Signature Gift Box Packaging',
+    'Priority Insured Doorstep Delivery',
+  ],
+};
+
 export const PATRON_TIERS = {
-  PRIVE: {
-    name: 'Odd Pass Silver',
-    code: 'TIER-I',
-    cardMaterial: 'Brushed Obsidian Titanium',
-    access: 'Full Collection & Early Drop Access',
-    privileges: [
-      'Early Access Window for Limited Drops',
-      'Priority Support & Free Alterations',
-      'Signature Gift Box Packaging',
-      'Guaranteed Custom Fit Adjustments',
-    ],
-  },
-  SOVEREIGN: {
-    name: 'Odd Pass Gold',
-    code: 'TIER-II',
-    cardMaterial: 'Forged Carbon & 24K Gold Foil',
-    access: 'Priority Access & Custom Sizing',
-    privileges: [
-      'Guaranteed Early Drop Access',
-      'Direct Team Support',
-      'Custom Fit Adjustments',
-      'Priority Express Insured Shipping',
-    ],
-  },
+  PRIVE: SINGLE_ODD_PASS,
 };
 
 export const REVIEWS = [

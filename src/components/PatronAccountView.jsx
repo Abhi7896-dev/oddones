@@ -30,7 +30,7 @@ export default function PatronAccountView({
 }) {
   const [isLoggedOut, setIsLoggedOut] = useState(false);
   const [authMode, setAuthMode] = useState('signin'); // 'signin' | 'signup'
-  const [loginName, setLoginName] = useState(patronName || '');
+  const [loginName, setLoginName] = useState('');
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [authError, setAuthError] = useState('');
@@ -186,6 +186,10 @@ export default function PatronAccountView({
     if (isSupabaseConfigured && supabase) {
       await supabase.auth.signOut();
     }
+    setPatronName?.('');
+    setLoginName('');
+    setLoginEmail('');
+    setLoginPassword('');
     setIsLoggedOut(true);
   };
 

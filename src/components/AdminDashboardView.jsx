@@ -102,6 +102,7 @@ export default function AdminDashboardView({
   const [cmsForm, setCmsForm] = useState(siteSettings);
   const [newPromo, setNewPromo] = useState({ code: '', discountPercent: 10, label: '' });
   const [newFabricPoint, setNewFabricPoint] = useState('');
+  const [newGlobalSize, setNewGlobalSize] = useState('');
   const productEditorRef = useRef(null);
   const [saving, setSaving] = useState(false);
   const [uploadingFields, setUploadingFields] = useState({});
@@ -174,10 +175,15 @@ export default function AdminDashboardView({
 
   const openNewProduct = () => {
     tactileAudio.playClick();
+    const globalSizes = (siteSettings.defaultSizes || DEFAULT_SITE_SETTINGS.defaultSizes || []).map(
+      (size) => ({ size, stock: 5 })
+    );
     setEditingProduct('new');
     setProductForm({
       ...EMPTY_PRODUCT,
       id: `oo-${Date.now().toString(36)}`,
+      sizes: globalSizes.length > 0 ? globalSizes : EMPTY_PRODUCT.sizes,
+      allocationRemaining: globalSizes.reduce((acc, s) => acc + s.stock, 0),
       listInUpcoming: false,
       upcomingWindow: 'Upcoming Drop',
     });
@@ -426,15 +432,81 @@ export default function AdminDashboardView({
     setNewPromo({ code: '', discountPercent: 10, label: '' });
   };
 
+  const rewriteAllProductsWithSizes = async (sizeLabels) => {
+    await Promise.all(
+      products.map((p) => {
+        const nextSizes = sizeLabels.map((label, idx) => ({
+          size: label,
+          stock: p.sizes?.[idx]?.stock ?? 5,
+        }));
+        const sum = nextSizes.reduce((acc, s) => acc + Number(s.stock || 0), 0);
+        return upsertProduct({
+          ...p,
+          sizes: nextSizes,
+          allocationRemaining: sum,
+        });
+      })
+    );
+    await onRefreshProducts?.();
+  };
+
+  const handleApplyGlobalSizesToAllProducts = async () => {
+    const baseLabels = [...(cmsForm.defaultSizes || DEFAULT_SITE_SETTINGS.defaultSizes || [])];
+    if (newGlobalSize.trim()) {
+      baseLabels.push(newGlobalSize.trim());
+      setNewGlobalSize('');
+    }
+    const sizeLabels = baseLabels.map((s) => s.trim()).filter(Boolean);
+    if (sizeLabels.length === 0) {
+      setErrorMsg('Add at least one size before applying to all products.');
+      return;
+    }
+    setSaving(true);
+    setErrorMsg('');
+    setStatusMsg('');
+    try {
+      const nextCms = { ...cmsForm, defaultSizes: sizeLabels };
+      setCmsForm(nextCms);
+      const saved = await saveSiteSettings(nextCms);
+      onUpdateSiteSettings?.(saved);
+      await rewriteAllProductsWithSizes(sizeLabels);
+      tactileAudio.playVaultUnlock();
+      setStatusMsg(`Universal sizes (${sizeLabels.join(', ')}) applied across all ${products.length} products.`);
+    } catch (err) {
+      setErrorMsg(err?.message || 'Failed to apply global sizes.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleSaveCms = async (e) => {
     e.preventDefault();
     setSaving(true);
     setErrorMsg('');
+    setStatusMsg('');
     try {
-      const saved = await saveSiteSettings(cmsForm);
-      tactileAudio.playVaultUnlock();
+      const baseLabels = [...(cmsForm.defaultSizes || DEFAULT_SITE_SETTINGS.defaultSizes || [])];
+      if (newGlobalSize.trim()) {
+        baseLabels.push(newGlobalSize.trim());
+        setNewGlobalSize('');
+      }
+      const sizeLabels = baseLabels.map((s) => s.trim()).filter(Boolean);
+      const nextCms = { ...cmsForm, defaultSizes: sizeLabels };
+      setCmsForm(nextCms);
+
+      const prevSizes = JSON.stringify(siteSettings.defaultSizes || []);
+      const nextSizes = JSON.stringify(sizeLabels);
+
+      const saved = await saveSiteSettings(nextCms);
       onUpdateSiteSettings?.(saved);
-      setStatusMsg('Website content & copy updated.');
+
+      if (sizeLabels.length > 0 && prevSizes !== nextSizes) {
+        await rewriteAllProductsWithSizes(sizeLabels);
+        setStatusMsg(`Saved settings & rewrote universal sizes across all ${products.length} products.`);
+      } else {
+        setStatusMsg('Website content & copy updated.');
+      }
+      tactileAudio.playVaultUnlock();
     } catch (err) {
       setErrorMsg(err?.message || 'Failed to save site settings.');
     } finally {
@@ -1085,7 +1157,7 @@ export default function AdminDashboardView({
                 </div>
                 <div className="sm:col-span-2 lg:col-span-3">
                   <label className="block font-mono-luxury text-[9.5px] uppercase mb-1">
-                    Silhouette / Cut
+                    Fit / Cut
                   </label>
                   <input
                     value={productForm.cut || ''}
@@ -1238,25 +1310,49 @@ export default function AdminDashboardView({
                 </div>
 
                 <div className="sm:col-span-2 lg:col-span-3 pt-1">
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <label className="block font-mono-luxury text-[9.5px] uppercase">
-                      Pieces Left Per Size
+                      Pieces Left Per Size (Product Specific)
                     </label>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setProductForm({
-                          ...productForm,
-                          sizes: [
-                            ...(productForm.sizes || []),
-                            { size: `Size ${(productForm.sizes?.length || 0) + 1}`, stock: 1 },
-                          ],
-                        })
-                      }
-                      className="font-mono-luxury text-[9.5px] uppercase underline underline-offset-4 cursor-pointer"
-                    >
-                      + Add Size
-                    </button>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const globalSizes = (
+                            siteSettings.defaultSizes ||
+                            DEFAULT_SITE_SETTINGS.defaultSizes ||
+                            []
+                          ).map((size, idx) => ({
+                            size,
+                            stock: productForm.sizes?.[idx]?.stock ?? 5,
+                          }));
+                          const sum = globalSizes.reduce((acc, s) => acc + Number(s.stock || 0), 0);
+                          setProductForm({
+                            ...productForm,
+                            sizes: globalSizes,
+                            allocationRemaining: sum,
+                          });
+                        }}
+                        className="font-mono-luxury text-[9.5px] uppercase text-[#666662] hover:text-[#111111] underline underline-offset-4 cursor-pointer"
+                      >
+                        Reset to Platform Defaults
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setProductForm({
+                            ...productForm,
+                            sizes: [
+                              ...(productForm.sizes || []),
+                              { size: `Size ${(productForm.sizes?.length || 0) + 1}`, stock: 1 },
+                            ],
+                          })
+                        }
+                        className="font-mono-luxury text-[9.5px] uppercase underline underline-offset-4 cursor-pointer"
+                      >
+                        + Add Size
+                      </button>
+                    </div>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                     {(productForm.sizes || []).map((sz, idx) => (
@@ -1292,6 +1388,22 @@ export default function AdminDashboardView({
                           className="w-16 p-1.5 border border-[#D4D3CE] bg-white text-center font-mono-luxury text-xs"
                           title="Pieces left for this size"
                         />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextSizes = (productForm.sizes || []).filter((_, i) => i !== idx);
+                            const sum = nextSizes.reduce((acc, s) => acc + Number(s.stock || 0), 0);
+                            setProductForm({
+                              ...productForm,
+                              sizes: nextSizes,
+                              allocationRemaining: sum,
+                            });
+                          }}
+                          className="p-1.5 border border-red-600/30 text-red-600 hover:bg-red-600 hover:text-white transition-colors cursor-pointer shrink-0"
+                          title="Delete size"
+                        >
+                          <Trash2 size={11} />
+                        </button>
                       </div>
                     ))}
                   </div>
@@ -1327,110 +1439,304 @@ export default function AdminDashboardView({
                   </div>
 
                   <div className="space-y-3">
-                    {(productForm.swatches || []).map((sw, idx) => (
-                      <div
-                        key={idx}
-                        className="p-3 bg-white border border-[#D4D3CE] space-y-2.5"
-                      >
-                        <div className="flex flex-wrap items-center gap-2">
-                          <input
-                            type="color"
-                            value={sw.hex || '#111111'}
-                            onChange={(e) => {
-                              const next = [...(productForm.swatches || [])];
-                              next[idx] = { ...next[idx], hex: e.target.value };
-                              setProductForm({ ...productForm, swatches: next });
-                            }}
-                            className="w-8 h-8 p-0 border border-[#D4D3CE] cursor-pointer shrink-0"
-                            title="Pick colour"
-                          />
-                          <input
-                            type="text"
-                            value={sw.name || ''}
-                            onChange={(e) => {
-                              const next = [...(productForm.swatches || [])];
-                              next[idx] = { ...next[idx], name: e.target.value };
-                              setProductForm({ ...productForm, swatches: next });
-                            }}
-                            placeholder="Colour name (e.g. Obsidian Black)"
-                            className="flex-1 min-w-[140px] p-2 border border-[#D4D3CE] bg-transparent text-xs"
-                          />
-                          <input
-                            type="text"
-                            value={sw.hex || ''}
-                            onChange={(e) => {
-                              const next = [...(productForm.swatches || [])];
-                              next[idx] = { ...next[idx], hex: e.target.value };
-                              setProductForm({ ...productForm, swatches: next });
-                            }}
-                            placeholder="#111111"
-                            className="w-24 p-2 border border-[#D4D3CE] bg-transparent font-mono-luxury text-xs"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const next = (productForm.swatches || []).filter((_, i) => i !== idx);
-                              setProductForm({ ...productForm, swatches: next });
-                            }}
-                            className="p-2 border border-red-600/30 text-red-600 hover:bg-red-600 hover:text-white transition-colors cursor-pointer shrink-0"
-                            title="Delete colour"
-                          >
-                            <Trash2 size={12} />
-                          </button>
-                        </div>
+                    {(productForm.swatches || []).map((sw, idx) => {
+                      const totalSwatches = (productForm.swatches || []).length;
+                      const isPreviewing = previewSwatchIdx === idx;
+                      const moveSwatch = (dir) => {
+                        const target = idx + dir;
+                        if (target < 0 || target >= totalSwatches) return;
+                        setProductForm((prev) => {
+                          const next = [...(prev.swatches || [])];
+                          const [item] = next.splice(idx, 1);
+                          next.splice(target, 0, item);
+                          return { ...prev, swatches: next };
+                        });
+                        if (previewSwatchIdx === idx) setPreviewSwatchIdx(target);
+                        else if (previewSwatchIdx === target) setPreviewSwatchIdx(idx);
+                      };
 
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                          {[
-                            { field: 'primaryImage', label: '1 · Poster Image' },
-                            { field: 'secondaryImage', label: '2 · Hover Image' },
-                            { field: 'detailImage', label: '3 · Detail Image' },
-                          ].map((imgSlot) => {
-                            const val = sw[imgSlot.field] || '';
-                            const busyKey = `swatch-${idx}-${imgSlot.field}`;
-                            return (
-                              <div key={imgSlot.field} className="space-y-1">
-                                <span className="font-mono-luxury text-[8.5px] uppercase text-[#787873] block">
-                                  {imgSlot.label}
-                                </span>
-                                <div className="flex gap-1">
-                                  <input
-                                    type="text"
-                                    value={val}
-                                    onChange={(e) => {
-                                      const next = [...(productForm.swatches || [])];
-                                      next[idx] = { ...next[idx], [imgSlot.field]: e.target.value };
-                                      setProductForm({ ...productForm, swatches: next });
-                                    }}
-                                    placeholder="URL or upload"
-                                    className="flex-1 min-w-0 p-1.5 border border-[#D4D3CE] bg-transparent text-[11px]"
-                                  />
-                                  <label className="px-2 py-1.5 border border-[#111111] bg-[#111111] text-white font-mono-luxury text-[8.5px] uppercase flex items-center gap-1 cursor-pointer shrink-0">
-                                    <Upload size={10} />
-                                    <span>{uploadingFields[busyKey] ? '...' : 'Up'}</span>
+                      const swatchSlots = [
+                        { field: 'primaryImage', label: '1 · Poster Image', short: '1 · Poster', mainField: 'image' },
+                        { field: 'secondaryImage', label: '2 · Hover Image', short: '2 · Hover', mainField: 'secondaryImage' },
+                        { field: 'detailImage', label: '3 · Detail Image', short: '3 · Detail', mainField: 'detailImage' },
+                      ];
+
+                      return (
+                        <div
+                          key={idx}
+                          className={`p-3 bg-white border space-y-2.5 transition-colors ${
+                            isPreviewing ? 'border-[#111111] ring-1 ring-[#111111]/15' : 'border-[#D4D3CE]'
+                          }`}
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex items-center gap-0.5 shrink-0">
+                              <button
+                                type="button"
+                                disabled={idx === 0}
+                                onClick={() => moveSwatch(-1)}
+                                className="px-1.5 py-1 border border-[#D4D3CE] text-[10px] font-mono-luxury disabled:opacity-30 hover:border-[#111111] cursor-pointer"
+                                title="Move colour up"
+                              >
+                                ↑
+                              </button>
+                              <button
+                                type="button"
+                                disabled={idx === totalSwatches - 1}
+                                onClick={() => moveSwatch(1)}
+                                className="px-1.5 py-1 border border-[#D4D3CE] text-[10px] font-mono-luxury disabled:opacity-30 hover:border-[#111111] cursor-pointer"
+                                title="Move colour down"
+                              >
+                                ↓
+                              </button>
+                            </div>
+                            <input
+                              type="color"
+                              value={sw.hex || '#111111'}
+                              onChange={(e) => {
+                                const next = [...(productForm.swatches || [])];
+                                next[idx] = { ...next[idx], hex: e.target.value };
+                                setProductForm({ ...productForm, swatches: next });
+                              }}
+                              className="w-8 h-8 p-0 border border-[#D4D3CE] cursor-pointer shrink-0"
+                              title="Pick colour"
+                            />
+                            <input
+                              type="text"
+                              value={sw.name || ''}
+                              onChange={(e) => {
+                                const next = [...(productForm.swatches || [])];
+                                next[idx] = { ...next[idx], name: e.target.value };
+                                setProductForm({ ...productForm, swatches: next });
+                              }}
+                              placeholder="Colour name (e.g. Obsidian Black)"
+                              className="flex-1 min-w-[140px] p-2 border border-[#D4D3CE] bg-transparent text-xs"
+                            />
+                            <input
+                              type="text"
+                              value={sw.hex || ''}
+                              onChange={(e) => {
+                                const next = [...(productForm.swatches || [])];
+                                next[idx] = { ...next[idx], hex: e.target.value };
+                                setProductForm({ ...productForm, swatches: next });
+                              }}
+                              placeholder="#111111"
+                              className="w-24 p-2 border border-[#D4D3CE] bg-transparent font-mono-luxury text-xs"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setPreviewSwatchIdx(isPreviewing ? null : idx)}
+                              className={`px-2.5 py-1.5 border font-mono-luxury text-[9px] uppercase tracking-[0.14em] transition-colors cursor-pointer shrink-0 ${
+                                isPreviewing
+                                  ? 'border-[#111111] bg-[#111111] text-white'
+                                  : 'border-[#D4D3CE] text-[#111111] hover:border-[#111111]'
+                              }`}
+                              title="Preview this colour in Live Preview"
+                            >
+                              {isPreviewing ? 'Previewing' : 'Preview'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = (productForm.swatches || []).filter((_, i) => i !== idx);
+                                setProductForm({ ...productForm, swatches: next });
+                                if (previewSwatchIdx === idx) setPreviewSwatchIdx(null);
+                                else if (previewSwatchIdx !== null && previewSwatchIdx > idx) {
+                                  setPreviewSwatchIdx(previewSwatchIdx - 1);
+                                }
+                              }}
+                              className="p-2 border border-red-600/30 text-red-600 hover:bg-red-600 hover:text-white transition-colors cursor-pointer shrink-0"
+                              title="Delete colour"
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            {swatchSlots.map((imgSlot, sIdx) => {
+                              const val = sw[imgSlot.field] || '';
+                              const busyKey = `swatch-${idx}-${imgSlot.field}`;
+                              const swapSlot = (dir) => {
+                                const targetSlot = swatchSlots[sIdx + dir];
+                                if (!targetSlot) return;
+                                setProductForm((prev) => {
+                                  const next = [...(prev.swatches || [])];
+                                  const cur = next[idx];
+                                  next[idx] = {
+                                    ...cur,
+                                    [imgSlot.field]: cur[targetSlot.field] || '',
+                                    [targetSlot.field]: cur[imgSlot.field] || '',
+                                  };
+                                  return { ...prev, swatches: next };
+                                });
+                              };
+
+                              const handleRetag = (actionValue) => {
+                                if (!actionValue || !val) return;
+                                const [kind, targetIdxStr, targetField] = actionValue.split(':');
+                                if (kind === 'main') {
+                                  setProductForm((prev) => ({
+                                    ...prev,
+                                    [targetIdxStr]: val,
+                                  }));
+                                  return;
+                                }
+                                const targetIdx = Number(targetIdxStr);
+                                if (Number.isNaN(targetIdx)) return;
+                                setProductForm((prev) => {
+                                  const next = [...(prev.swatches || [])];
+                                  if (!next[targetIdx]) return prev;
+                                  next[targetIdx] = {
+                                    ...next[targetIdx],
+                                    [targetField]: val,
+                                  };
+                                  if (kind === 'move') {
+                                    next[idx] = {
+                                      ...next[idx],
+                                      [imgSlot.field]: '',
+                                    };
+                                  }
+                                  return { ...prev, swatches: next };
+                                });
+                              };
+
+                              return (
+                                <div key={imgSlot.field} className="space-y-1.5 p-2 border border-[#EAE9E4] bg-[#FAFAF8]">
+                                  <div className="flex items-center justify-between gap-1">
+                                    <span className="font-mono-luxury text-[8.5px] uppercase text-[#787873]">
+                                      {imgSlot.label}
+                                    </span>
+                                    <div className="flex items-center gap-0.5">
+                                      <button
+                                        type="button"
+                                        disabled={sIdx === 0}
+                                        onClick={() => swapSlot(-1)}
+                                        className="px-1 py-0.5 border border-[#D4D3CE] bg-white text-[9px] font-mono-luxury disabled:opacity-30 hover:border-[#111111] cursor-pointer"
+                                        title="Move image earlier in order"
+                                      >
+                                        ←
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={sIdx === swatchSlots.length - 1}
+                                        onClick={() => swapSlot(1)}
+                                        className="px-1 py-0.5 border border-[#D4D3CE] bg-white text-[9px] font-mono-luxury disabled:opacity-30 hover:border-[#111111] cursor-pointer"
+                                        title="Move image later in order"
+                                      >
+                                        →
+                                      </button>
+                                    </div>
+                                  </div>
+                                  <div className="flex gap-1">
                                     <input
-                                      type="file"
-                                      accept="image/*"
-                                      className="hidden"
-                                      disabled={Boolean(uploadingFields[busyKey])}
-                                      onChange={(e) =>
-                                        handleSwatchImageUpload(e, idx, imgSlot.field)
-                                      }
+                                      type="text"
+                                      value={val}
+                                      onChange={(e) => {
+                                        const next = [...(productForm.swatches || [])];
+                                        next[idx] = { ...next[idx], [imgSlot.field]: e.target.value };
+                                        setProductForm({ ...productForm, swatches: next });
+                                      }}
+                                      placeholder="URL or upload"
+                                      className="flex-1 min-w-0 p-1.5 border border-[#D4D3CE] bg-white text-[11px]"
                                     />
-                                  </label>
+                                    <label className="px-2 py-1.5 border border-[#111111] bg-[#111111] text-white font-mono-luxury text-[8.5px] uppercase flex items-center gap-1 cursor-pointer shrink-0">
+                                      <Upload size={10} />
+                                      <span>{uploadingFields[busyKey] ? '...' : val ? 'Re-up' : 'Up'}</span>
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        className="hidden"
+                                        disabled={Boolean(uploadingFields[busyKey])}
+                                        onChange={(e) =>
+                                          handleSwatchImageUpload(e, idx, imgSlot.field)
+                                        }
+                                      />
+                                    </label>
+                                    {val && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const next = [...(productForm.swatches || [])];
+                                          next[idx] = { ...next[idx], [imgSlot.field]: '' };
+                                          setProductForm({ ...productForm, swatches: next });
+                                        }}
+                                        className="px-1.5 py-1.5 border border-[#D4D3CE] bg-white text-[#787873] hover:text-red-600 hover:border-red-600/40 cursor-pointer shrink-0"
+                                        title="Clear image"
+                                      >
+                                        <X size={10} />
+                                      </button>
+                                    )}
+                                  </div>
+                                  {val && (
+                                    <div className="flex items-center gap-2 pt-0.5">
+                                      <img
+                                        src={val}
+                                        alt={`${sw.name} ${imgSlot.label}`}
+                                        className="w-10 h-12 object-cover border border-[#D4D3CE] bg-[#F7F7F5] shrink-0"
+                                      />
+                                      <select
+                                        value=""
+                                        onChange={(e) => {
+                                          handleRetag(e.target.value);
+                                          e.target.value = '';
+                                        }}
+                                        className="flex-1 min-w-0 p-1 border border-[#D4D3CE] bg-white font-mono-luxury text-[9px] text-[#4A4A48] cursor-pointer"
+                                        title="Move or retag this image to another colour or main slot"
+                                      >
+                                        <option value="">Move / Retag to...</option>
+                                        {(productForm.swatches || []).map((otherSw, otherIdx) =>
+                                          otherIdx === idx ? null : (
+                                            <optgroup
+                                              key={`mv-${otherIdx}`}
+                                              label={`Move → ${otherSw.name || `Colour ${otherIdx + 1}`}`}
+                                            >
+                                              {swatchSlots.map((ts) => (
+                                                <option
+                                                  key={`move:${otherIdx}:${ts.field}`}
+                                                  value={`move:${otherIdx}:${ts.field}`}
+                                                >
+                                                  Move to {otherSw.name || `Colour ${otherIdx + 1}`} · {ts.short}
+                                                </option>
+                                              ))}
+                                            </optgroup>
+                                          )
+                                        )}
+                                        {(productForm.swatches || []).map((otherSw, otherIdx) =>
+                                          otherIdx === idx ? null : (
+                                            <optgroup
+                                              key={`cp-${otherIdx}`}
+                                              label={`Copy → ${otherSw.name || `Colour ${otherIdx + 1}`}`}
+                                            >
+                                              {swatchSlots.map((ts) => (
+                                                <option
+                                                  key={`copy:${otherIdx}:${ts.field}`}
+                                                  value={`copy:${otherIdx}:${ts.field}`}
+                                                >
+                                                  Copy to {otherSw.name || `Colour ${otherIdx + 1}`} · {ts.short}
+                                                </option>
+                                              ))}
+                                            </optgroup>
+                                          )
+                                        )}
+                                        <optgroup label="Set as Main Product Image">
+                                          {swatchSlots.map((ts) => (
+                                            <option
+                                              key={`main:${ts.mainField}`}
+                                              value={`main:${ts.mainField}`}
+                                            >
+                                              Main · {ts.short}
+                                            </option>
+                                          ))}
+                                        </optgroup>
+                                      </select>
+                                    </div>
+                                  )}
                                 </div>
-                                {val && (
-                                  <img
-                                    src={val}
-                                    alt={`${sw.name} ${imgSlot.label}`}
-                                    className="w-9 h-11 object-cover border border-[#D4D3CE] bg-[#F7F7F5]"
-                                  />
-                                )}
-                              </div>
-                            );
-                          })}
+                              );
+                            })}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -2114,8 +2420,8 @@ export default function AdminDashboardView({
                   onChange={(e) => handleUpdateUserTier(prof.id, e.target.value)}
                   className="px-3 py-2 border border-[#D4D3CE] bg-transparent font-mono-luxury text-[10px] uppercase"
                 >
-                  <option value="PRIVE">Odd Pass Silver (TIER-I)</option>
-                  <option value="SOVEREIGN">Odd Pass Gold (TIER-II)</option>
+                  <option value="PRIVE">The Odd Pass (Active)</option>
+                  <option value="STANDARD">Standard Member</option>
                 </select>
               </div>
             ))
@@ -2285,6 +2591,88 @@ export default function AdminDashboardView({
                 />
               </div>
             ))}
+          </div>
+
+          {/* Global Platform Sizes */}
+          <div className="p-6 bg-white border border-[#E6E5E2] space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E5E2] pb-3">
+              <div>
+                <h3 className="font-display-luxury text-lg font-bold">
+                  Platform Default Sizes
+                </h3>
+                <p className="text-xs text-[#787873]">
+                  Applies to new products &amp; landing form. Click &quot;Apply to All Products&quot; to push across existing products (you can still override sizes per product).
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={handleApplyGlobalSizesToAllProducts}
+                className="px-4 py-2 bg-[#111111] text-white font-mono-luxury text-[9.5px] uppercase tracking-wider cursor-pointer disabled:opacity-50"
+              >
+                Apply to All Products
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {(cmsForm.defaultSizes || DEFAULT_SITE_SETTINGS.defaultSizes).map((sz, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={sz}
+                    onChange={(e) => {
+                      const next = [
+                        ...(cmsForm.defaultSizes || DEFAULT_SITE_SETTINGS.defaultSizes),
+                      ];
+                      next[idx] = e.target.value;
+                      setCmsForm({ ...cmsForm, defaultSizes: next });
+                    }}
+                    className="flex-1 p-2.5 border border-[#D4D3CE] bg-transparent font-mono-luxury text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = (
+                        cmsForm.defaultSizes || DEFAULT_SITE_SETTINGS.defaultSizes
+                      ).filter((_, i) => i !== idx);
+                      setCmsForm({ ...cmsForm, defaultSizes: next });
+                    }}
+                    className="p-2.5 border border-red-600/30 text-red-600 hover:bg-red-600 hover:text-white transition-colors cursor-pointer"
+                    title="Delete size"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap gap-2 pt-1">
+              <input
+                type="text"
+                value={newGlobalSize}
+                onChange={(e) => setNewGlobalSize(e.target.value)}
+                placeholder="Add new global size (e.g. Size IV or XL)"
+                className="flex-1 min-w-[200px] p-2.5 border border-[#D4D3CE] bg-transparent text-xs"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const trimmed = newGlobalSize.trim();
+                  if (!trimmed) return;
+                  setCmsForm((prev) => ({
+                    ...prev,
+                    defaultSizes: [
+                      ...(prev.defaultSizes || DEFAULT_SITE_SETTINGS.defaultSizes),
+                      trimmed,
+                    ],
+                  }));
+                  setNewGlobalSize('');
+                }}
+                className="px-4 py-2.5 border border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-white font-mono-luxury text-[10px] uppercase cursor-pointer"
+              >
+                + Add Size
+              </button>
+            </div>
           </div>
 
           <div className="flex justify-end">

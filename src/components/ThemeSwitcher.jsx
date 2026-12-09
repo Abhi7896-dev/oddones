@@ -26,27 +26,36 @@ export const ODD_THEMES = [
   },
 ];
 
-export default function ThemeSwitcher({ activeTheme, onChangeTheme }) {
-  const [isOpen, setIsOpen] = useState(true);
+export default function ThemeSwitcher({ activeTheme, onChangeTheme, hiddenOnMobile = false }) {
+  const [isOpen, setIsOpen] = useState(false);
   const current = ODD_THEMES.find((t) => t.id === activeTheme) || ODD_THEMES[0];
 
   return (
-    <div className="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40 flex items-center gap-1.5 bg-[#0b0b0d]/90 backdrop-blur-xl text-[#f5f4ef] border border-white/15 px-2.5 py-2 shadow-[0_14px_38px_rgba(0,0,0,0.28)]">
+    <div
+      className={`fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40 items-center gap-1.5 rounded-full bg-[#0b0b0d]/90 backdrop-blur-xl text-[#f5f4ef] border border-white/15 p-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.22)] transition-all duration-300 ${
+        hiddenOnMobile ? 'hidden sm:flex' : 'flex'
+      }`}
+    >
       <button
         type="button"
         onClick={() => {
           tactileAudio.playClick();
           setIsOpen((prev) => !prev);
         }}
-        className="flex items-center gap-1.5 px-1.5 py-1 text-[9px] font-mono-luxury tracking-[0.18em] uppercase text-[#f5f4ef] hover:opacity-80 transition-opacity cursor-pointer"
+        className="flex items-center gap-1.5 px-2 py-1 rounded-full text-[9px] font-mono-luxury tracking-[0.16em] uppercase text-[#f5f4ef] hover:bg-white/10 transition-colors cursor-pointer"
         title="Switch Visual Theme"
+        aria-label="Toggle Visual Theme"
       >
-        <Palette size={12} />
+        <span
+          className="w-3 h-3 rounded-full shrink-0 border border-white/40"
+          style={{ background: current.swatch }}
+        />
+        <Palette size={11} className="opacity-80" />
         <span className="hidden sm:inline">{current.label}</span>
       </button>
 
       {isOpen && (
-        <div className="flex items-center gap-1.5 pl-1.5 border-l border-white/15">
+        <div className="flex items-center gap-1 pl-1.5 pr-1 border-l border-white/15 animate-fadeIn">
           {ODD_THEMES.map((theme) => {
             const isActive = activeTheme === theme.id;
             return (
@@ -56,20 +65,21 @@ export default function ThemeSwitcher({ activeTheme, onChangeTheme }) {
                 onClick={() => {
                   tactileAudio.playCardFlip();
                   onChangeTheme(theme.id);
+                  setIsOpen(false);
                 }}
                 title={`${theme.label} Theme`}
                 aria-label={`Switch to ${theme.label} theme`}
-                className={`group relative flex items-center gap-1.5 px-2 py-1 text-[8.5px] font-mono-luxury tracking-[0.14em] uppercase transition-all cursor-pointer ${
+                className={`group relative flex items-center gap-1.5 px-2 py-1 rounded-full text-[8.5px] font-mono-luxury tracking-[0.14em] uppercase transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-white/15 text-white'
-                    : 'text-[#a5a39c] hover:text-white hover:bg-white/5'
+                    ? 'bg-white/18 text-white'
+                    : 'text-[#a5a39c] hover:text-white hover:bg-white/10'
                 }`}
               >
                 <span
                   className="w-3 h-3 rounded-full shrink-0 border border-white/30"
                   style={{ background: theme.swatch }}
                 />
-                <span className="hidden md:inline">{theme.label}</span>
+                <span className="hidden sm:inline">{theme.label}</span>
               </button>
             );
           })}

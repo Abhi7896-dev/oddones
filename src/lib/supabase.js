@@ -11,8 +11,9 @@ export const isSupabaseConfigured = Boolean(
   !supabaseAnonKey.includes('your-supabase')
 );
 
+const globalKey = '__oddoneSupabaseClient';
 export const supabase = isSupabaseConfigured
-  ? createClient(supabaseUrl, supabaseAnonKey)
+  ? (globalThis[globalKey] ??= createClient(supabaseUrl, supabaseAnonKey))
   : null;
 
 export const DEFAULT_UPCOMING_DROPS = [
@@ -83,6 +84,11 @@ export const DEFAULT_SITE_SETTINGS = {
   promoCodes: [
     { code: 'PRIVE10', discountPercent: 10, label: '10% Member Discount', isActive: true },
     { code: 'ODDONEVIP', discountPercent: 15, label: '15% VIP Discount', isActive: true },
+  ],
+  defaultSizes: [
+    'Size I (Chest 40-42)',
+    'Size II (Chest 44-46)',
+    'Size III (Chest 48-50)',
   ],
   tiers: FALLBACK_TIERS,
 };
@@ -185,22 +191,67 @@ export async function fetchCatalogProducts(includeInactive = false) {
   return { products: (data || []).map(mapDbProductToUi), fromDb: true };
 }
 
+async function optimizeImageForUpload(file, maxDim = 1600, quality = 0.86) {
+  if (typeof document === 'undefined' || !file || !file.type?.startsWith('image/')) {
+    return { blob: file, ext: (file?.name?.split('.').pop() || 'jpg').toLowerCase(), contentType: file?.type || 'image/jpeg' };
+  }
+  if (file.type === 'image/svg+xml' || file.type === 'image/gif') {
+    return { blob: file, ext: file.type.includes('svg') ? 'svg' : 'gif', contentType: file.type };
+  }
+  try {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    const img = await new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = dataUrl;
+    });
+    const scale = Math.min(1, maxDim / Math.max(img.width || maxDim, img.height || maxDim));
+    const width = Math.max(1, Math.round((img.width || maxDim) * scale));
+    const height = Math.max(1, Math.round((img.height || maxDim) * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('No 2d context');
+    ctx.drawImage(img, 0, 0, width, height);
+    const webpBlob = await new Promise((resolve) =>
+      canvas.toBlob((b) => resolve(b), 'image/webp', quality)
+    );
+    if (webpBlob && webpBlob.size < file.size) {
+      return { blob: webpBlob, ext: 'webp', contentType: 'image/webp' };
+    }
+  } catch {
+    // Fall back to original file if canvas conversion fails
+  }
+  return {
+    blob: file,
+    ext: (file.name?.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg',
+    contentType: file.type || 'image/jpeg',
+  };
+}
+
 export async function uploadProductImage(file, folder = 'products') {
   if (!supabase) throw new Error('Supabase is not configured');
-  const ext = (file.name?.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const { blob, ext, contentType } = await optimizeImageForUpload(file);
   const cleanBase = (file.name || 'image')
     .replace(/\.[^/.]+$/, '')
     .toLowerCase()
     .replace(/[^a-z0-9-_]+/g, '-')
     .slice(0, 40);
-  const path = `${folder}/${Date.now()}-${cleanBase}.${ext || 'jpg'}`;
+  const path = `${folder}/${Date.now()}-${cleanBase}.${ext}`;
 
   const { error: uploadError } = await supabase.storage
     .from('product-images')
-    .upload(path, file, {
-      cacheControl: '3600',
+    .upload(path, blob, {
+      cacheControl: '31536000',
       upsert: true,
-      contentType: file.type || 'image/jpeg',
+      contentType,
     });
   if (uploadError) throw uploadError;
 
@@ -330,12 +381,12 @@ export async function trackEvent(eventType, targetId = null, targetLabel = null,
 
   if (!supabase) return;
   try {
-    const { data: authData } = await supabase.auth.getUser();
+    const { data: sessionData } = await supabase.auth.getSession();
     await supabase.from('analytics_events').insert({
       event_type: eventType,
       target_id: targetId,
       target_label: targetLabel,
-      user_id: authData?.user?.id || null,
+      user_id: sessionData?.session?.user?.id || null,
       meta,
     });
     if (eventType === 'product_click' && targetId) {

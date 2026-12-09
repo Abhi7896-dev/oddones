@@ -78,7 +78,7 @@ export default function HeroBanner({
               }}
               className="px-7 py-3.5 bg-[#111111] hover:bg-[#2B2B29] text-white font-sans font-medium text-xs tracking-[0.18em] uppercase transition-colors flex items-center gap-3"
             >
-              <span>Enter Archive</span>
+              <span>Explore Collection</span>
               <ArrowRight size={13} />
             </button>
 

@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { X, RotateCw, Check } from 'lucide-react';
+import { X, RotateCw, Check, Lock } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
 import { PATRON_TIERS } from '../data/garments';
 import BrandLogo from './BrandLogo';
@@ -61,13 +61,13 @@ export default function BlackCardModal({
         {/* Modal Header */}
         <div className="text-center mb-8 space-y-1.5">
           <span className="font-mono-luxury text-[10px] tracking-[0.28em] uppercase text-[#787873] block">
-            Personalized Member Pass
+            {authUser ? 'Verified Patron Pass' : 'By Invitation Only'}
           </span>
           <h3 className="font-display-luxury text-2xl sm:text-3xl font-normal uppercase tracking-wider text-[#111111]">
             The Odd One Titanium Pass
           </h3>
           <p className="font-serif-luxury text-sm italic text-[#666662] max-w-md mx-auto">
-            Early access to upcoming drops, custom sizing help, and priority doorstep delivery.
+            Reserved exclusively for selected Odd People — never sold, never requested.
           </p>
         </div>
 
@@ -116,9 +116,9 @@ export default function BlackCardModal({
                   {authUser ? `ID · ${authUser.id.slice(0, 8).toUpperCase()}` : 'THE ODD PASS'}
                 </span>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span className={`w-1.5 h-1.5 rounded-full ${authUser ? 'bg-emerald-400' : 'bg-amber-400'}`} />
                   <span className="font-mono-luxury text-[9px] uppercase tracking-widest text-[#9e9382]">
-                    STATUS: ALLOCATED ACTIVE
+                    {authUser ? 'STATUS: VERIFIED MEMBER' : 'STATUS: SELECTED ODD PEOPLE ONLY'}
                   </span>
                 </div>
               </div>
@@ -129,7 +129,9 @@ export default function BlackCardModal({
                     CARDHOLDER
                   </span>
                   <span className="font-serif-luxury text-sm sm:text-base text-[#f2ede4] tracking-widest uppercase font-medium">
-                    {patronName || authUser?.email || 'ODD ONE MEMBER'}
+                    {authUser
+                      ? authUser.user_metadata?.full_name || patronName || authUser.email
+                      : 'ODD ONE'}
                   </span>
                 </div>
                 <div className="text-right">
@@ -182,54 +184,39 @@ export default function BlackCardModal({
           </div>
         </div>
 
-        {/* Personalization & Tier Controls */}
+        {/* Eligibility Notice & Single Pass Benefits (No Public Self-Claiming) */}
         <div className="mt-6 pt-6 border-t border-[#E6E5E2] space-y-5">
-          <div>
-            <label className="block font-mono-luxury text-[10px] uppercase tracking-widest text-[#787873] mb-2">
-              Your Name on Card
-            </label>
-            <input
-              type="text"
-              value={patronName}
-              onChange={(e) => setPatronName(e.target.value)}
-              placeholder="Enter Your Name"
-              className="w-full bg-[#F7F7F5] border border-[#D4D3CE] px-4 py-2.5 text-sm font-serif-luxury text-[#111111] focus:outline-none focus:border-[#111111]"
-            />
-          </div>
-
-          <div>
-            <label className="block font-mono-luxury text-[10px] uppercase tracking-widest text-[#787873] mb-2">
-              Membership Level
-            </label>
-            <div className="grid grid-cols-3 gap-2">
-              {Object.keys(PATRON_TIERS).map((key) => {
-                const tier = PATRON_TIERS[key];
-                const isSelected = activeTier === key;
-                return (
-                  <button
-                    key={key}
-                    onClick={() => handleTierChange(key)}
-                    className={`p-3 border text-left transition-colors ${
-                      isSelected
-                        ? 'border-[#111111] bg-[#111111] text-white'
-                        : 'border-[#E6E5E2] bg-[#F7F7F5] text-[#111111] hover:border-[#111111]/40'
-                    }`}
-                  >
-                    <span className="font-display-luxury text-xs block font-medium">
-                      {tier.name}
-                    </span>
-                    <span className={`font-mono-luxury text-[9px] block mt-0.5 ${isSelected ? 'text-white/75' : 'text-[#787873]'}`}>
-                      {tier.code}
-                    </span>
-                  </button>
-                );
-              })}
+          {!authUser ? (
+            <div className="flex items-start gap-3 p-4 bg-[#F7F7F5] border border-[#D4D3CE]">
+              <Lock size={15} className="text-[#111111] shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <span className="font-mono-luxury text-[10px] uppercase tracking-[0.18em] text-[#111111] block font-medium">
+                  Invitation Only
+                </span>
+                <p className="text-xs text-[#4A4A48] leading-relaxed">
+                  The Odd Pass cannot be requested or purchased. Only selected Odd People receive an invitation to hold the card.
+                </p>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="flex items-center justify-between p-3.5 bg-[#F7F7F5] border border-[#D4D3CE]">
+              <div>
+                <span className="font-mono-luxury text-[9px] uppercase tracking-[0.18em] text-[#787873] block">
+                  Linked Member
+                </span>
+                <span className="font-serif-luxury text-sm text-[#111111] font-medium">
+                  {authUser.user_metadata?.full_name || patronName || authUser.email}
+                </span>
+              </div>
+              <span className="font-mono-luxury text-[9.5px] uppercase tracking-[0.16em] px-2.5 py-1 bg-[#111111] text-white">
+                {currentTierData.name}
+              </span>
+            </div>
+          )}
 
           <div className="bg-[#F7F7F5] border border-[#E6E5E2] p-4">
             <span className="font-mono-luxury text-[10px] uppercase tracking-widest text-[#111111] block mb-2">
-              {currentTierData.name} Privileges
+              {currentTierData.name} Benefits
             </span>
             <ul className="space-y-1.5">
               {currentTierData.privileges.map((priv, i) => (

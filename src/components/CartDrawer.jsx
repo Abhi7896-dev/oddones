@@ -10,6 +10,7 @@ import {
   Building2,
   Smartphone,
   ShieldCheck,
+  Lock,
 } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
 import { CURRENCIES } from '../data/garments';
@@ -31,6 +32,8 @@ const COUNTRY_CODES = [
 export default function CartDrawer({
   isOpen,
   onClose,
+  authUser,
+  onOpenLogin,
   cartItems = [],
   onUpdateQuantity,
   onRemoveItem,
@@ -111,6 +114,10 @@ export default function CartDrawer({
   };
 
   const handleSealAllocation = async () => {
+    if (!authUser) {
+      onOpenLogin?.();
+      return;
+    }
     tactileAudio.playCardFlip();
     const serial = `OO-2026-${Math.floor(1000 + Math.random() * 9000)}`;
     setOrderRef(serial);
@@ -469,7 +476,7 @@ export default function CartDrawer({
                     </div>
                     {discountAmount > 0 && (
                       <div className="flex justify-between text-emerald-700">
-                        <span>Privilege ({appliedPromo.code})</span>
+                        <span>Discount ({appliedPromo.code})</span>
                         <span>-{formatCurrency(discountAmount)}</span>
                       </div>
                     )}
@@ -490,16 +497,43 @@ export default function CartDrawer({
                     </div>
                   </div>
 
-                  <button
-                    onClick={() => {
-                      tactileAudio.playClick();
-                      setStep('coordinates');
-                    }}
-                    className="w-full py-4 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-xs uppercase tracking-[0.22em] transition-colors flex items-center justify-center gap-2"
-                  >
-                    <span>Enter Delivery Coordinates</span>
-                    <ArrowRight size={14} />
-                  </button>
+                  {!authUser ? (
+                    <div className="space-y-3 pt-2 border-t border-[#E6E5E2]">
+                      <div className="flex items-start gap-2.5 text-xs text-[#4A4A48] bg-white border border-[#D4D3CE] p-3">
+                        <Lock size={14} className="shrink-0 mt-0.5 text-[#111111]" />
+                        <span>
+                          Please sign in or create an account to enter delivery details and place your order.
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          tactileAudio.playClick();
+                          onOpenLogin?.();
+                        }}
+                        className="w-full py-4 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-xs uppercase tracking-[0.22em] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <Lock size={13} />
+                        <span>Login to Place Order</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => {
+                        tactileAudio.playClick();
+                        setShippingForm((prev) => ({
+                          ...prev,
+                          name: prev.name || authUser.user_metadata?.full_name || '',
+                          email: prev.email || authUser.email || '',
+                        }));
+                        setStep('coordinates');
+                      }}
+                      className="w-full py-4 bg-[#111111] hover:bg-[#2B2B29] text-white font-mono-luxury text-xs uppercase tracking-[0.22em] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <span>Enter Delivery Coordinates</span>
+                      <ArrowRight size={14} />
+                    </button>
+                  )}
                 </div>
               )}
 

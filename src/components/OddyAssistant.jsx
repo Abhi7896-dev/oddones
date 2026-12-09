@@ -30,6 +30,7 @@ export default function OddyAssistant({
   onOpenCart,
   onOpenConcierge,
   currency = 'INR',
+  isDossierOpen = false,
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -394,16 +395,34 @@ export default function OddyAssistant({
   const canSend = input.trim().length > 0 && !isThinking && !streamingId;
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-7 sm:right-7 z-40 flex flex-col items-end gap-3">
-      {/* Modern Editorial Chat Panel */}
+    <>
+      {/* Mobile Backdrop */}
       {isOpen && (
         <div
-          className={`odd-oddy-panel relative bg-[#FAF9F6] border border-[#111111]/12 rounded-2xl shadow-[0_24px_70px_rgba(17,17,17,0.18)] flex flex-col animate-modal-slide overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            isExpanded
-              ? 'w-[calc(100vw-2rem)] sm:w-[480px] h-[600px] max-h-[82dvh]'
-              : 'w-[calc(100vw-2rem)] sm:w-[390px] h-[510px] max-h-[76dvh]'
-          }`}
-        >
+          onClick={() => setIsOpen(false)}
+          className="fixed inset-0 z-40 bg-black/25 backdrop-blur-[2px] sm:hidden animate-fadeIn"
+          aria-hidden="true"
+        />
+      )}
+
+      <div
+        className={`fixed right-3 sm:right-7 z-50 sm:z-40 flex flex-col items-end gap-2.5 transition-all duration-300 ${
+          isDossierOpen ? 'bottom-[78px] sm:bottom-7' : 'bottom-4 sm:bottom-7'
+        }`}
+      >
+        {/* Modern Editorial Chat Panel (Bottom Sheet on Mobile, Floating Window on Desktop) */}
+        {isOpen && (
+          <div
+            className={`odd-oddy-panel fixed inset-x-0 bottom-0 z-50 sm:static sm:z-auto bg-[#FAF9F6] border-t sm:border border-[#111111]/12 rounded-t-2xl sm:rounded-2xl shadow-[0_-12px_44px_rgba(17,17,17,0.16)] sm:shadow-[0_24px_70px_rgba(17,17,17,0.18)] flex flex-col animate-modal-slide overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pb-[env(safe-area-inset-bottom)] sm:pb-0 ${
+              isExpanded
+                ? 'w-full sm:w-[480px] h-[72dvh] max-h-[560px] sm:h-[600px] sm:max-h-[82dvh]'
+                : 'w-full sm:w-[390px] h-[68dvh] max-h-[520px] sm:h-[510px] sm:max-h-[76dvh]'
+            }`}
+          >
+            {/* Mobile Sheet Handle */}
+            <div className="sm:hidden w-full pt-2.5 pb-1 bg-white flex justify-center shrink-0">
+              <span className="w-9 h-1 rounded-full bg-[#111111]/15" />
+            </div>
           {/* Clean Header */}
           <div className="px-5 py-3.5 border-b border-[#111111]/8 bg-white flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">
@@ -619,23 +638,23 @@ export default function OddyAssistant({
         </div>
       )}
 
-      {/* Sleek Rounded Pill Trigger */}
+      {/* Sleek Rounded Pill Trigger (compact circular icon on mobile, full pill on desktop) */}
       <button
         onClick={() => {
           tactileAudio.playClick();
           setIsOpen((prev) => !prev);
         }}
-        className={`odd-oddy-trigger group relative rounded-full bg-white/95 backdrop-blur-md border px-4 py-2.5 shadow-[0_12px_32px_rgba(17,17,17,0.14)] flex items-center gap-2.5 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer ${
+        className={`odd-oddy-trigger group relative rounded-full bg-white/95 backdrop-blur-md border w-11 h-11 justify-center p-0 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 shadow-[0_10px_28px_rgba(17,17,17,0.14)] items-center sm:gap-2.5 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer ${
           isOpen
-            ? 'border-[#111111] bg-[#FAF9F6]'
-            : 'border-[#111111]/20 hover:border-[#111111]/60'
+            ? 'hidden sm:flex border-[#111111] bg-[#FAF9F6]'
+            : 'flex border-[#111111]/20 hover:border-[#111111]/60'
         }`}
         aria-label="Toggle The Oddy"
       >
-        <div className="w-7 h-7 rounded-full bg-[#111111] flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-[#111111] flex items-center justify-center shrink-0">
           <OddOneMonogram className="w-3.5 h-3.5" tone="light" />
         </div>
-        <div className="flex flex-col items-start leading-none pr-1">
+        <div className="hidden sm:flex flex-col items-start leading-none pr-1">
           <span className="font-display-luxury text-xs font-semibold tracking-wide text-[#111111]">
             The Oddy
           </span>
@@ -645,5 +664,6 @@ export default function OddyAssistant({
         </div>
       </button>
     </div>
+    </>
   );
 }

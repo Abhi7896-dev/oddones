@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Bell, Check } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
 import EditorialHeading from './EditorialHeading';
+import { OddOneMonogram } from './BrandLogo';
+import ShowInterestModal from './ShowInterestModal';
 
 export default function ComingSoonView({
   upcomingDrops = [],
@@ -10,6 +12,7 @@ export default function ComingSoonView({
   onOpenConcierge,
 }) {
   const [notifiedIds, setNotifiedIds] = useState([]);
+  const [notifyProduct, setNotifyProduct] = useState(null);
 
   const upcomingPieces = React.useMemo(() => {
     const activeDrops = upcomingDrops.filter((d) => d.isActive !== false);
@@ -73,11 +76,21 @@ export default function ComingSoonView({
     });
   };
 
-  const handleToggleNotify = (id) => {
+  const handleOpenNotifyModal = (piece) => {
     tactileAudio.playClick();
-    setNotifiedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+    const matched = products.find((p) => p.id === piece.id);
+    if (matched) {
+      setNotifyProduct({ ...matched, category: 'upcoming' });
+      return;
+    }
+    setNotifyProduct({
+      id: piece.id,
+      name: piece.title,
+      edition: piece.code || 'UPCOMING',
+      category: 'upcoming',
+      primaryImage: piece.image,
+      line: piece.line || 'Upcoming Release',
+    });
   };
 
   return (
@@ -107,6 +120,18 @@ export default function ComingSoonView({
                     className="w-full h-full object-cover object-top grayscale-[20%] group-hover:scale-[1.03] transition-transform duration-700"
                     loading="lazy"
                   />
+                  <span
+                    aria-hidden="true"
+                    className="odd-card-watermark pointer-events-none select-none absolute top-3.5 right-3.5 z-10 p-1.5 rounded-full backdrop-blur-sm"
+                  >
+                    <OddOneMonogram className="w-4 h-4" tone="dark" />
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="odd-card-watermark pointer-events-none select-none absolute top-3.5 right-3.5 z-10 p-1.5 rounded-full backdrop-blur-sm"
+                  >
+                    <OddOneMonogram className="w-4 h-4" tone="dark" />
+                  </span>
                 </div>
 
                 <div className="p-6 space-y-3">
@@ -134,9 +159,9 @@ export default function ComingSoonView({
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleToggleNotify(piece.id);
+                    handleOpenNotifyModal(piece);
                   }}
-                  className={`w-full py-3 border font-mono-luxury text-[10px] tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2 ${isNotified
+                  className={`w-full py-3 border font-mono-luxury text-[10px] tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2 cursor-pointer ${isNotified
                     ? 'bg-[#111111] border-[#111111] text-white'
                     : 'bg-white border-[#D4D3CE] text-[#111111] hover:border-[#111111]'
                     }`}
@@ -144,12 +169,12 @@ export default function ComingSoonView({
                   {isNotified ? (
                     <>
                       <Check size={13} />
-                      <span>Notice Requested</span>
+                      <span>Notification Set</span>
                     </>
                   ) : (
                     <>
                       <Bell size={13} />
-                      <span>Notify on Release</span>
+                      <span>Notify Me</span>
                     </>
                   )}
                 </button>
@@ -183,6 +208,21 @@ export default function ComingSoonView({
           Contact Support
         </button>
       </div>
+
+      <ShowInterestModal
+        isOpen={Boolean(notifyProduct)}
+        onClose={() => setNotifyProduct(null)}
+        product={notifyProduct}
+        selectedSize="Upcoming Drop"
+        selectedSwatch={notifyProduct?.line || 'Release Alert'}
+        onSuccess={() => {
+          if (notifyProduct?.id) {
+            setNotifiedIds((prev) =>
+              prev.includes(notifyProduct.id) ? prev : [...prev, notifyProduct.id]
+            );
+          }
+        }}
+      />
     </section>
   );
 }

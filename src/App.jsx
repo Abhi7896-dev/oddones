@@ -25,6 +25,7 @@ import ThemeSwitcher from './components/ThemeSwitcher';
 import HousePortals from './components/HousePortals';
 import { PRODUCTS as FALLBACK_PRODUCTS } from './data/garments';
 import { tactileAudio } from './utils/audio';
+import { preloadCatalogImages, preloadProductImages } from './utils/imagePreloader';
 import {
   isSupabaseConfigured,
   supabase,
@@ -100,11 +101,32 @@ export default function App() {
   // Patron state
   const [patronName, setPatronName] = useState('');
   const [authUser, setAuthUser] = useState(null);
-  const [products, setProducts] = useState(() => (isSupabaseConfigured ? [] : FALLBACK_PRODUCTS));
-  const [upcomingDrops, setUpcomingDrops] = useState(() =>
-    isSupabaseConfigured ? [] : DEFAULT_UPCOMING_DROPS
-  );
-  const [siteSettings, setSiteSettings] = useState(DEFAULT_SITE_SETTINGS);
+  const [products, setProducts] = useState(() => {
+    if (!isSupabaseConfigured) return FALLBACK_PRODUCTS;
+    try {
+      const cached = JSON.parse(localStorage.getItem('oddone_cache_products_v1') || 'null');
+      return Array.isArray(cached) ? cached : [];
+    } catch {
+      return [];
+    }
+  });
+  const [upcomingDrops, setUpcomingDrops] = useState(() => {
+    if (!isSupabaseConfigured) return DEFAULT_UPCOMING_DROPS;
+    try {
+      const cached = JSON.parse(localStorage.getItem('oddone_cache_upcoming_v1') || 'null');
+      return Array.isArray(cached) ? cached : [];
+    } catch {
+      return [];
+    }
+  });
+  const [siteSettings, setSiteSettings] = useState(() => {
+    try {
+      const cached = JSON.parse(localStorage.getItem('oddone_cache_settings_v1') || 'null');
+      return cached ? { ...DEFAULT_SITE_SETTINGS, ...cached } : DEFAULT_SITE_SETTINGS;
+    } catch {
+      return DEFAULT_SITE_SETTINGS;
+    }
+  });
   const [activeTier, setActiveTier] = useState('PRIVE');
   const [isCardModalOpen, setIsCardModalOpen] = useState(false);
   const [isConciergeModalOpen, setIsConciergeModalOpen] = useState(false);
@@ -116,17 +138,34 @@ export default function App() {
   const refreshProducts = async () => {
     const { products: loaded } = await fetchCatalogProducts();
     setProducts(loaded);
+    try {
+      localStorage.setItem('oddone_cache_products_v1', JSON.stringify(loaded));
+    } catch {
+      // ignore quota errors
+    }
   };
 
   const refreshUpcoming = async () => {
     const drops = await fetchUpcomingDrops();
     setUpcomingDrops(drops);
+    try {
+      localStorage.setItem('oddone_cache_upcoming_v1', JSON.stringify(drops));
+    } catch {
+      // ignore quota errors
+    }
   };
 
   useEffect(() => {
     refreshProducts();
     refreshUpcoming();
-    fetchSiteSettings().then(setSiteSettings);
+    fetchSiteSettings().then((settings) => {
+      setSiteSettings(settings);
+      try {
+        localStorage.setItem('oddone_cache_settings_v1', JSON.stringify(settings));
+      } catch {
+        // ignore quota errors
+      }
+    });
     trackEvent('page_view', 'home', 'Landing');
 
     if (!isSupabaseConfigured || !supabase) return;
@@ -147,10 +186,33 @@ export default function App() {
         if (event === 'SIGNED_IN') {
           trackEvent('login', user.id, user.email);
         }
+      } else {
+        setPatronName('');
       }
     });
 
     return () => sub?.subscription?.unsubscribe();
+  }, []);
+
+  // Block direct image right-click save & drag across the platform
+  useEffect(() => {
+    const preventImageSave = (e) => {
+      const target = e.target;
+      if (target instanceof Element && (target.tagName === 'IMG' || target.closest('article, .odd-showcase-img, .aspect-\\[3\\/4\\], .aspect-\\[4\\/5\\]'))) {
+        e.preventDefault();
+      }
+    };
+    const preventDrag = (e) => {
+      if (e.target instanceof Element && e.target.tagName === 'IMG') {
+        e.preventDefault();
+      }
+    };
+    document.addEventListener('contextmenu', preventImageSave);
+    document.addEventListener('dragstart', preventDrag);
+    return () => {
+      document.removeEventListener('contextmenu', preventImageSave);
+      document.removeEventListener('dragstart', preventDrag);
+    };
   }, []);
 
   const isAdmin = Boolean(
@@ -158,6 +220,11 @@ export default function App() {
     (import.meta.env.VITE_ADMIN_EMAIL &&
       authUser?.email?.toLowerCase() === import.meta.env.VITE_ADMIN_EMAIL.toLowerCase())
   );
+
+  // Warm browser image cache for hero, primary plates & swatches in idle time
+  useEffect(() => {
+    preloadCatalogImages(products, siteSettings?.heroImage);
+  }, [products, siteSettings?.heroImage]);
 
   // Sync active color theme to <html data-theme="...">
   useEffect(() => {
@@ -210,17 +277,32 @@ export default function App() {
 
   // Cart operations
   const handleAddToCart = (product, size, swatch) => {
+    const sizeEntry = Array.isArray(product.sizes)
+      ? product.sizes.find((s) => s.size === size)
+      : null;
+    const maxStock = sizeEntry
+      ? Number(sizeEntry.stock ?? 0)
+      : Number(product.allocationRemaining ?? 99);
+    if (maxStock <= 0) return;
+
+    const alreadyInCart = cart.some(
+      (item) =>
+        item.product.id === product.id &&
+        item.size === size &&
+        item.swatch === swatch
+    );
+    if (alreadyInCart) return;
+
     setCart((prev) => {
-      const existingIdx = prev.findIndex(
-        (item) =>
-          item.product.id === product.id &&
-          item.size === size &&
-          item.swatch === swatch
-      );
-      if (existingIdx > -1) {
-        const copy = [...prev];
-        copy[existingIdx].quantity += 1;
-        return copy;
+      if (
+        prev.some(
+          (item) =>
+            item.product.id === product.id &&
+            item.size === size &&
+            item.swatch === swatch
+        )
+      ) {
+        return prev;
       }
       return [
         ...prev,
@@ -241,11 +323,16 @@ export default function App() {
       handleRemoveCartItem(index);
       return;
     }
-    setCart((prev) => {
-      const copy = [...prev];
-      copy[index].quantity = newQty;
-      return copy;
-    });
+    setCart((prev) =>
+      prev.map((item, idx) => {
+        if (idx !== index) return item;
+        const sizeEntry = Array.isArray(item.product?.sizes)
+          ? item.product.sizes.find((s) => s.size === item.size)
+          : null;
+        const maxStock = sizeEntry ? Number(sizeEntry.stock ?? 99) : 99;
+        return { ...item, quantity: Math.min(newQty, Math.max(1, maxStock)) };
+      })
+    );
   };
 
   const handleRemoveCartItem = (index) => {
@@ -268,6 +355,7 @@ export default function App() {
 
   // Product Selection
   const handleSelectProduct = (product) => {
+    preloadProductImages(product);
     trackEvent('product_click', product.id, product.name, { category: product.category });
     setSelectedProduct(product);
     setIsProductModalOpen(true);
@@ -284,6 +372,7 @@ export default function App() {
   }, []);
 
   const navigateTo = (nextView, categoryId) => {
+    setIsProductModalOpen(false);
     if (nextView === activeView && (!categoryId || categoryId === activeCategory)) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -300,6 +389,7 @@ export default function App() {
       setActiveView(nextView);
       setViewKey((k) => k + 1);
       window.scrollTo({ top: 0, behavior: 'instant' });
+      trackEvent('page_view', nextView, `${nextView}${categoryId ? `:${categoryId}` : ''}`);
       return;
     }
 
@@ -311,6 +401,10 @@ export default function App() {
       targetCategory: nextCat,
     });
 
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+    const swapDelay = isMobile ? 660 : 920;
+    const endDelay = isMobile ? 1320 : 1780;
+
     const t1 = setTimeout(() => {
       setTransitionState((prev) => ({ ...prev, phase: 'in' }));
     }, 35);
@@ -321,11 +415,11 @@ export default function App() {
       setViewKey((k) => k + 1);
       window.scrollTo({ top: 0, behavior: 'instant' });
       setTransitionState((prev) => ({ ...prev, phase: 'out' }));
-    }, 920);
+    }, swapDelay);
 
     const t3 = setTimeout(() => {
       setTransitionState((prev) => ({ ...prev, phase: 'idle' }));
-    }, 1780);
+    }, endDelay);
 
     transitionTimersRef.current = [t1, t2, t3];
   };
@@ -339,7 +433,11 @@ export default function App() {
   return (
     <div className="odd-app-shell relative min-h-screen bg-gradient-to-b from-[#F7F4EF] via-[#F4F1EC] to-[#EFECE7] text-[#111111] overflow-x-clip selection:bg-[#111111] selection:text-[#F6F3EE]">
       {/* Floating ODD ON≡ Multi-Theme Switcher */}
-      <ThemeSwitcher activeTheme={activeTheme} onChangeTheme={setActiveTheme} />
+      <ThemeSwitcher
+        activeTheme={activeTheme}
+        onChangeTheme={setActiveTheme}
+        hiddenOnMobile={Boolean(isProductModalOpen && selectedProduct)}
+      />
 
       {/* Custom ODD ON≡ Cursor & Scroll Progress Thread */}
       <OddOneCursor />
@@ -370,8 +468,9 @@ export default function App() {
         activeCategory={activeCategory}
       />
 
-      {/* Main Experience Router with Odd Architectural Entrance */}
-      <main key={viewKey} className="relative z-10 animate-odd-enter">
+      {/* Main Experience Router — Only one page on screen at a time */}
+      {!(isProductModalOpen && selectedProduct) && (
+        <main key={viewKey} className="relative z-10 animate-odd-enter">
         {/* VIEW 1: HOME (Pre-order Editorial Landing Dashboard) */}
         {activeView === 'home' && (
           <PreorderLanding
@@ -478,15 +577,18 @@ export default function App() {
           />
         )}
       </main>
+      )}
 
       {/* Understated Monastic Footer */}
-      <Footer
-        siteSettings={siteSettings}
-        onOpenCard={() => setIsCardModalOpen(true)}
-        onOpenConcierge={() => setIsConciergeModalOpen(true)}
-        onNavigateCategory={handleCategoryNav}
-        onNavigateView={(viewId) => navigateTo(viewId)}
-      />
+      {!(isProductModalOpen && selectedProduct) && (
+        <Footer
+          siteSettings={siteSettings}
+          onOpenCard={() => setIsCardModalOpen(true)}
+          onOpenConcierge={() => setIsConciergeModalOpen(true)}
+          onNavigateCategory={handleCategoryNav}
+          onNavigateView={(viewId) => navigateTo(viewId)}
+        />
+      )}
 
       {/* ================= MODALS & SLIDE-OVERS ================= */}
 
@@ -496,6 +598,11 @@ export default function App() {
         onClose={() => setIsProductModalOpen(false)}
         product={selectedProduct}
         products={products}
+        cart={cart}
+        onOpenCart={() => {
+          setIsProductModalOpen(false);
+          setIsCartOpen(true);
+        }}
         onAddToCart={handleAddToCart}
         onOpenConcierge={() => {
           setIsProductModalOpen(false);
@@ -507,7 +614,11 @@ export default function App() {
         onSelectProduct={handleSelectProduct}
         onNavigateCategory={(catId) => {
           setIsProductModalOpen(false);
-          navigateTo('collection', catId);
+          if (catId === 'upcoming') {
+            navigateTo('coming-soon');
+          } else {
+            navigateTo('collection', catId);
+          }
         }}
       />
 
@@ -515,6 +626,11 @@ export default function App() {
       <CartDrawer
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
+        authUser={authUser}
+        onOpenLogin={() => {
+          setIsCartOpen(false);
+          navigateTo('account');
+        }}
         cartItems={cart}
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveCartItem}
@@ -587,6 +703,7 @@ export default function App() {
         onOpenCart={() => setIsCartOpen(true)}
         onOpenConcierge={() => setIsConciergeModalOpen(true)}
         currency={currency}
+        isDossierOpen={Boolean(isProductModalOpen && selectedProduct)}
       />
     </div>
   );

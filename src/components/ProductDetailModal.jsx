@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   ArrowLeft,
@@ -16,13 +16,17 @@ import {
 } from 'lucide-react';
 import { CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
+import { preloadProductImages } from '../utils/imagePreloader';
 import ShowInterestModal from './ShowInterestModal';
+import { OddOneMonogram } from './BrandLogo';
 
 export default function ProductDetailModal({
   isOpen,
   onClose,
   product,
   products = [],
+  cart = [],
+  onOpenCart,
   onAddToCart,
   onOpenConcierge,
   currency = 'INR',
@@ -38,6 +42,9 @@ export default function ProductDetailModal({
   const [openSection, setOpenSection] = useState('craft'); // 'craft' | 'fit' | null
   const [zoomedIdx, setZoomedIdx] = useState(null);
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
+  const [activePlateIdx, setActivePlateIdx] = useState(0);
+  const plateRefs = useRef([]);
+  const mobileGalleryRef = useRef(null);
 
   const [calcHeight, setCalcHeight] = useState('180');
   const [calcWeight, setCalcWeight] = useState('78');
@@ -48,12 +55,14 @@ export default function ProductDetailModal({
 
   useEffect(() => {
     if (!product) return;
+    preloadProductImages(product);
     setSelectedSize(product.sizes?.[0]?.size || 'Standard');
     setSelectedSwatch(product.swatches?.[0]?.name || 'Standard');
     setAddedSuccess(false);
     setFitRecommendation('');
     setOpenSection('craft');
     setZoomedIdx(null);
+    setActivePlateIdx(0);
     setShowInterestOpen(false);
     setInterestSubmitted(false);
   }, [product]);
@@ -71,6 +80,25 @@ export default function ProductDetailModal({
     };
   }, [isOpen, onClose]);
 
+  useEffect(() => {
+    if (!isOpen || !product) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = Number(entry.target.getAttribute('data-plate-idx'));
+            if (!Number.isNaN(idx)) setActivePlateIdx(idx);
+          }
+        });
+      },
+      { threshold: 0.55 }
+    );
+    plateRefs.current.forEach((el) => {
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [isOpen, product, selectedSwatch]);
+
   if (!isOpen || !product) return null;
 
   const isUpcoming = product.category === 'upcoming';
@@ -87,7 +115,7 @@ export default function ProductDetailModal({
     ...(Array.isArray(product.extraImages) ? product.extraImages : []),
   ].filter(Boolean);
 
-  const plateLabels = ['Silhouette', 'Drape', 'Weave Detail'];
+  const plateLabels = ['Front View', 'Back View', 'Detail View'];
 
   const sameLineProducts = products.filter((p) => p.category === product.category);
   const currentLineIndex = sameLineProducts.findIndex((p) => p.id === product.id);
@@ -115,7 +143,25 @@ export default function ProductDetailModal({
     return `${curr.symbol}${amount.toLocaleString(curr.locale)}`;
   };
 
+  const selectedSizeObj = (product.sizes || []).find((s) => s.size === selectedSize);
+  const selectedSizeStock = selectedSizeObj
+    ? Number(selectedSizeObj.stock ?? 0)
+    : Number(product.allocationRemaining ?? 1);
+  const isSelectedSoldOut = !isUpcoming && product.category !== 'specials' && selectedSizeStock <= 0;
+  const isAlreadyInBag = cart.some(
+    (item) =>
+      item.product?.id === product.id &&
+      item.size === selectedSize &&
+      item.swatch === selectedSwatch
+  );
+
   const handleAdd = () => {
+    if (isSelectedSoldOut) return;
+    if (isAlreadyInBag) {
+      tactileAudio.playClick();
+      onOpenCart?.();
+      return;
+    }
     tactileAudio.playClick();
     onAddToCart(product, selectedSize, selectedSwatch);
     setAddedSuccess(true);
@@ -126,12 +172,16 @@ export default function ProductDetailModal({
     e.preventDefault();
     tactileAudio.playClick();
     const w = parseFloat(calcWeight) || 75;
+    const szList = (product.sizes || []).map((s) => s.size);
+    const s1 = szList[0] || 'Size I';
+    const s2 = szList[1] || s1;
+    const s3 = szList[2] || s2;
     if (w < 70) {
-      setFitRecommendation('Recommended: Size I (38-40) for a sharp architectural drape.');
+      setFitRecommendation(`Recommended: ${s1} for a clean architectural drape.`);
     } else if (w <= 85) {
-      setFitRecommendation('Recommended: Size II (42-44) for our signature silhouette.');
+      setFitRecommendation(`Recommended: ${s2} for our signature silhouette.`);
     } else {
-      setFitRecommendation('Recommended: Size III (46-48) or Custom Fit.');
+      setFitRecommendation(`Recommended: ${s3} for a relaxed fit.`);
     }
   };
 
@@ -139,12 +189,32 @@ export default function ProductDetailModal({
     .map((id) => products.find((p) => p.id === id))
     .filter((p) => p && p.category === product.category);
 
-  const sizeGuideTable = [
-    { size: 'Size I', chestIn: '38-40"', chestCm: '96-102 cm', chestMm: '965-1016 mm', chestIntl: 'S · 38-40', shoulderIn: '18.0"', shoulderCm: '45.7 cm', shoulderMm: '457 mm', shoulderIntl: '46 IT/EU', lengthIn: '31.5"', lengthCm: '80 cm', lengthMm: '800 mm', lengthIntl: 'Regular' },
-    { size: 'Size II', chestIn: '42-44"', chestCm: '106-112 cm', chestMm: '1067-1118 mm', chestIntl: 'M/L · 42-44', shoulderIn: '19.0"', shoulderCm: '48.2 cm', shoulderMm: '483 mm', shoulderIntl: '50 IT/EU', lengthIn: '32.5"', lengthCm: '82.5 cm', lengthMm: '826 mm', lengthIntl: 'Relaxed' },
-    { size: 'Size III', chestIn: '46-48"', chestCm: '116-122 cm', chestMm: '1168-1219 mm', chestIntl: 'XL · 46-48', shoulderIn: '20.0"', shoulderCm: '50.8 cm', shoulderMm: '508 mm', shoulderIntl: '54 IT/EU', lengthIn: '33.5"', lengthCm: '85 cm', lengthMm: '851 mm', lengthIntl: 'Long' },
-    { size: 'Bespoke', chestIn: 'Custom', chestCm: 'Custom', chestMm: 'Custom', chestIntl: 'Custom', shoulderIn: 'Custom', shoulderCm: 'Custom', shoulderMm: 'Custom', shoulderIntl: 'Custom', lengthIn: 'Custom', lengthCm: 'Custom', lengthMm: 'Custom', lengthIntl: 'Tailored' },
-  ];
+  const sizeGuideTable = (product.sizes || []).map((s, idx) => {
+    const label = s.size || `Size ${idx + 1}`;
+    const chestMatch = label.match(/(\d+\s*-\s*\d+)/);
+    const chestRange = chestMatch ? chestMatch[1].replace(/\s+/g, '') : null;
+    const [cMin, cMax] = chestRange ? chestRange.split('-').map(Number) : [40 + idx * 2, 42 + idx * 2];
+    const chestIn = chestRange ? `${chestRange}"` : 'Standard';
+    const chestCm = chestRange ? `${Math.round(cMin * 2.54)}-${Math.round(cMax * 2.54)} cm` : 'Standard';
+    const chestMm = chestRange ? `${Math.round(cMin * 25.4)}-${Math.round(cMax * 25.4)} mm` : 'Standard';
+    const shoulderInVal = (18 + idx).toFixed(1);
+    const lengthInVal = (31.5 + idx).toFixed(1);
+    return {
+      size: label.split(' (')[0],
+      chestIn,
+      chestCm,
+      chestMm,
+      chestIntl: label,
+      shoulderIn: `${shoulderInVal}"`,
+      shoulderCm: `${(Number(shoulderInVal) * 2.54).toFixed(1)} cm`,
+      shoulderMm: `${Math.round(Number(shoulderInVal) * 25.4)} mm`,
+      shoulderIntl: `${46 + idx * 4} IT/EU`,
+      lengthIn: `${lengthInVal}"`,
+      lengthCm: `${(Number(lengthInVal) * 2.54).toFixed(1)} cm`,
+      lengthMm: `${Math.round(Number(lengthInVal) * 25.4)} mm`,
+      lengthIntl: idx === 0 ? 'Regular' : idx === 1 ? 'Relaxed' : 'Long',
+    };
+  });
 
   const handleImageMouseMove = (idx, e) => {
     if (zoomedIdx !== idx) return;
@@ -154,10 +224,25 @@ export default function ProductDetailModal({
     setZoomOrigin({ x, y });
   };
 
+  const jumpToPlate = (idx) => {
+    tactileAudio.playClick();
+    setActivePlateIdx(idx);
+    const el = plateRefs.current[idx];
+    if (!el) return;
+    if (window.innerWidth >= 1024) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (mobileGalleryRef.current) {
+      mobileGalleryRef.current.scrollTo({
+        left: el.offsetLeft - 20,
+        behavior: 'smooth',
+      });
+    }
+  };
+
   return (
-    <div className="fixed inset-0 z-50 bg-white text-[#111111] overflow-y-auto animate-modal-slide">
-      {/* ── Minimal Sticky Top Bar ── */}
-      <header className="sticky top-0 z-20 h-16 px-5 sm:px-10 bg-white/95 backdrop-blur-md border-b border-[#E6E5E2] flex items-center justify-between gap-4">
+    <div className="relative z-20 min-h-screen w-full bg-white text-[#111111] pt-20 sm:pt-24">
+      {/* ── Minimal Sticky Sub-Bar ── */}
+      <div className="sticky top-16 sm:top-[72px] z-20 h-14 px-5 sm:px-10 bg-white/95 backdrop-blur-md border-b border-[#E6E5E2] flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={() => {
@@ -182,9 +267,9 @@ export default function ProductDetailModal({
                 }
               }}
               className="px-2.5 py-1.5 border border-[#D4D3CE] hover:border-[#111111] hover:bg-[#111111] hover:text-white text-[#111111] transition-colors shrink-0 cursor-pointer"
-              title={`View all ${product.category === 'specials' ? 'Specials' : 'Originals'}`}
+              title={`View all ${product.category === 'specials' ? 'Specials' : isUpcoming ? 'Coming Soon' : 'Originals'}`}
             >
-              {product.category === 'specials' ? 'Specials' : 'Originals'}
+              {product.category === 'specials' ? 'Specials' : isUpcoming ? 'Coming Soon' : 'Originals'}
             </button>
             <span className="text-[#D4D3CE] hidden md:inline">/</span>
             <span className="text-[#111111] truncate hidden md:inline">{product.name}</span>
@@ -219,62 +304,145 @@ export default function ProductDetailModal({
               tactileAudio.playCardFlip();
               onToggleWishlist(product.id);
             }}
-            className={`px-3 py-2 border font-mono-luxury text-[10px] tracking-[0.18em] uppercase flex items-center gap-2 transition-colors ${
-              isWishlisted
+            className={`px-3 py-2 border font-mono-luxury text-[10px] tracking-[0.18em] uppercase flex items-center gap-2 transition-colors ${isWishlisted
                 ? 'border-[#111111] bg-[#111111] text-white'
                 : 'border-[#D4D3CE] text-[#4A4A48] hover:text-[#111111] hover:border-[#111111]'
-            }`}
+              }`}
           >
             <Heart size={12} className={isWishlisted ? 'fill-white' : ''} />
             <span className="hidden sm:inline">{isWishlisted ? 'Saved' : 'Save'}</span>
           </button>
         </div>
-      </header>
+      </div>
 
-      {/* ── Main Two-Column Editorial Dossier ── */}
-      <div className="max-w-7xl mx-auto px-5 sm:px-10 py-6 lg:py-14 pb-28 lg:pb-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
-        {/* LEFT: Swipeable Snap Gallery on Mobile, Vertical Stack on Desktop (7 cols) */}
-        <div className="lg:col-span-7 flex lg:block overflow-x-auto snap-x snap-mandatory gap-4 lg:space-y-6 pb-2 lg:pb-0 -mx-5 px-5 lg:mx-0 lg:px-0">
-          {images.map((img, idx) => {
-            const isZoomed = zoomedIdx === idx;
+      {/* Far-Left Fixed Thumbnail Rail (Desktop) */}
+      {images.length > 1 && (
+        <div className="hidden lg:flex flex-col gap-2.5 fixed left-4 top-1/2 -translate-y-1/2 w-14 z-30">
+          {images.map((thumb, idx) => {
+            const isActive = activePlateIdx === idx;
             return (
-              <div key={`${selectedSwatch}-${idx}-${img}`} className="shrink-0 w-[85vw] sm:w-[70vw] lg:w-full snap-center space-y-2">
-                <div
-                  onClick={() => {
-                    tactileAudio.playClick();
-                    setZoomedIdx(isZoomed ? null : idx);
-                  }}
-                  onMouseMove={(e) => handleImageMouseMove(idx, e)}
-                  onMouseLeave={() => setZoomedIdx(null)}
-                  className={`relative aspect-[4/5] w-full overflow-hidden bg-[#F7F7F5] ${
-                    isZoomed ? 'cursor-zoom-out' : 'cursor-zoom-in'
+              <button
+                key={`thumb-${idx}-${thumb}`}
+                type="button"
+                onClick={() => jumpToPlate(idx)}
+                title={plateLabels[idx] || `View 0${idx + 1}`}
+                className={`relative w-14 h-[72px] overflow-hidden bg-[#F7F7F5] border transition-all cursor-pointer ${
+                  isActive
+                    ? 'border-[#111111] ring-1 ring-[#111111] opacity-100 scale-[1.03]'
+                    : 'border-[#D4D3CE] opacity-60 hover:opacity-100 hover:border-[#111111]'
+                }`}
+              >
+                <img
+                  src={thumb}
+                  alt={`Thumbnail ${idx + 1}`}
+                  className="w-full h-full object-contain"
+                />
+                <span
+                  className={`absolute bottom-0.5 right-0.5 px-1 font-mono-luxury text-[8px] ${
+                    isActive ? 'bg-[#111111] text-white' : 'bg-white/90 text-[#4A4A48]'
                   }`}
                 >
-                  <img
-                    src={img}
-                    alt={`${product.name} — ${plateLabels[idx] || 'Plate'}`}
-                    className="w-full h-full object-contain transition-transform duration-300 ease-out"
-                    style={{
-                      transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
-                      transform: isZoomed ? 'scale(1.85)' : 'scale(1)',
-                    }}
-                  />
-
-                  <span className="absolute top-4 right-4 px-2.5 py-1 bg-white/90 border border-[#E6E5E2] text-[#4A4A48] font-mono-luxury text-[9px] tracking-[0.18em] uppercase flex items-center gap-1.5 pointer-events-none">
-                    <ZoomIn size={11} className="text-[#111111]" />
-                    {isZoomed ? '1.85x Zoom' : 'Inspect'}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between font-mono-luxury text-[9.5px] tracking-[0.2em] uppercase text-[#787873] pt-0.5">
-                  <span>
-                    Plate 0{idx + 1} · {plateLabels[idx] || 'Detail'}
-                  </span>
-                  {idx === 0 && <span>{product.edition || 'Atelier Run'}</span>}
-                </div>
-              </div>
+                  0{idx + 1}
+                </span>
+              </button>
             );
           })}
+        </div>
+      )}
+
+      {/* ── Main Two-Column Editorial Dossier ── */}
+      <div className="max-w-7xl mx-auto px-5 sm:px-10 lg:pl-24 py-6 lg:py-14 pb-32 lg:pb-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+        {/* LEFT: Swipeable/Stacked Gallery (7 cols) */}
+        <div className="lg:col-span-7 flex flex-col">
+          <div className="flex-1 min-w-0">
+            <div
+              ref={mobileGalleryRef}
+              className="flex lg:block overflow-x-auto snap-x snap-mandatory gap-4 lg:space-y-6 pb-2 lg:pb-0 -mx-5 px-5 lg:mx-0 lg:px-0"
+            >
+              {images.map((img, idx) => {
+                const isZoomed = zoomedIdx === idx;
+                return (
+                  <div
+                    key={`plate-${idx}`}
+                    ref={(el) => {
+                      plateRefs.current[idx] = el;
+                    }}
+                    data-plate-idx={idx}
+                    className="shrink-0 w-[85vw] sm:w-[70vw] lg:w-full snap-center space-y-2"
+                  >
+                    <div
+                      onClick={() => {
+                        tactileAudio.playClick();
+                        setZoomedIdx(isZoomed ? null : idx);
+                      }}
+                      onMouseMove={(e) => handleImageMouseMove(idx, e)}
+                      onMouseLeave={() => setZoomedIdx(null)}
+                      className={`relative aspect-[4/5] w-full overflow-hidden bg-[#F7F7F5] ${isZoomed ? 'cursor-zoom-out' : 'cursor-zoom-in'
+                        }`}
+                    >
+                      <img
+                        src={img}
+                        alt={`${product.name} — ${plateLabels[idx] || 'Plate'}`}
+                        loading="eager"
+                        decoding="async"
+                        fetchPriority={idx === 0 ? 'high' : 'auto'}
+                        className="w-full h-full object-contain transition-transform duration-300 ease-out"
+                        style={{
+                          transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+                          transform: isZoomed ? 'scale(1.85)' : 'scale(1)',
+                        }}
+                      />
+
+                      <span
+                        aria-hidden="true"
+                        className="odd-card-watermark pointer-events-none select-none absolute top-4 right-4 z-10 p-1.5 rounded-full backdrop-blur-sm"
+                      >
+                        <OddOneMonogram className="w-4 h-4" tone="dark" />
+                      </span>
+
+                      <span className="absolute bottom-4 right-4 px-2.5 py-1 bg-white/90 border border-[#E6E5E2] text-[#4A4A48] font-mono-luxury text-[9px] tracking-[0.18em] uppercase flex items-center gap-1.5 pointer-events-none">
+                        <ZoomIn size={11} className="text-[#111111]" />
+                        {isZoomed ? '1.85x Zoom' : 'Inspect'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between font-mono-luxury text-[9.5px] tracking-[0.2em] uppercase text-[#787873] pt-0.5">
+                      <span>
+                        0{idx + 1} · {plateLabels[idx] || `View 0${idx + 1}`}
+                      </span>
+                      {idx === 0 && <span>{product.edition || 'Limited Run'}</span>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Mobile Thumbnail Jump Strip */}
+            {images.length > 1 && (
+              <div className="flex lg:hidden items-center justify-center gap-2 pt-3">
+                {images.map((thumb, idx) => {
+                  const isActive = activePlateIdx === idx;
+                  return (
+                    <button
+                      key={`mthumb-${idx}-${thumb}`}
+                      type="button"
+                      onClick={() => jumpToPlate(idx)}
+                      className={`w-12 h-14 overflow-hidden bg-[#F7F7F5] border transition-all cursor-pointer ${isActive
+                          ? 'border-[#111111] ring-1 ring-[#111111] opacity-100'
+                          : 'border-[#D4D3CE] opacity-60'
+                        }`}
+                    >
+                      <img
+                        src={thumb}
+                        alt={`View ${idx + 1}`}
+                        className="w-full h-full object-contain"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* RIGHT: Sticky Minimalist Dossier & Purchase Column (5 cols) */}
@@ -286,17 +454,17 @@ export default function ProductDetailModal({
                 {product.category === 'specials'
                   ? 'Odd Ones Specials'
                   : isUpcoming
-                  ? `Upcoming Release · ${product.garmentType || 'Drop'}`
-                  : `Odd Ones Originals · ${product.garmentType}`}
+                    ? `Upcoming Release · ${product.garmentType || 'Drop'}`
+                    : `Odd Ones Originals · ${product.garmentType}`}
               </span>
               <span>
                 {product.category === 'specials'
                   ? 'By Interest'
                   : isUpcoming
-                  ? 'Coming Soon'
-                  : totalStock > 0
-                  ? `${totalStock} Available`
-                  : 'On Request'}
+                    ? 'Coming Soon'
+                    : totalStock > 0
+                      ? `${totalStock} Available`
+                      : 'On Request'}
               </span>
             </div>
 
@@ -304,7 +472,7 @@ export default function ProductDetailModal({
               {product.name}
             </h1>
 
-            <p className="text-sm sm:text-base text-[#4A4A48]">
+            <p className="text-sm sm:text-base text-[#2B2B29] leading-relaxed">
               {product.subtitle}
             </p>
 
@@ -345,12 +513,12 @@ export default function ProductDetailModal({
                       tactileAudio.playClick();
                       setSelectedSwatch(swatch.name);
                       setZoomedIdx(null);
+                      setActivePlateIdx(0);
                     }}
-                    className={`flex items-center gap-2 px-3 py-2 border font-mono-luxury text-[10px] transition-colors cursor-pointer ${
-                      selectedSwatch === swatch.name
+                    className={`flex items-center gap-2 px-3 py-2 border font-mono-luxury text-[10px] transition-colors cursor-pointer ${selectedSwatch === swatch.name
                         ? 'border-[#111111] bg-[#111111] text-white'
                         : 'border-[#D4D3CE] text-[#4A4A48] hover:border-[#111111] hover:text-[#111111]'
-                    }`}
+                      }`}
                   >
                     {swatch.primaryImage ? (
                       <img
@@ -396,20 +564,18 @@ export default function ProductDetailModal({
                       tactileAudio.playClick();
                       setSelectedSize(sizeObj.size);
                     }}
-                    className={`p-3 border text-left transition-colors ${
-                      isSelected
+                    className={`p-3 border text-left transition-colors ${isSelected
                         ? 'border-[#111111] bg-[#111111] text-white'
                         : 'border-[#D4D3CE] text-[#4A4A48] hover:border-[#111111] hover:text-[#111111]'
-                    }`}
+                      }`}
                   >
                     <div className="font-mono-luxury text-[11px] font-medium uppercase truncate">
                       {sizeObj.size.replace(' (Chest ', ' · ').replace(')', '')}
                     </div>
                     {!isUpcoming && (
                       <div
-                        className={`font-mono-luxury text-[9.5px] mt-0.5 ${
-                          isSelected ? 'text-white/75' : 'text-[#787873]'
-                        }`}
+                        className={`font-mono-luxury text-[9.5px] mt-0.5 ${isSelected ? 'text-white/75' : 'text-[#787873]'
+                          }`}
                       >
                         {Number(sizeObj.stock || 0) > 0
                           ? `${sizeObj.stock} ${Number(sizeObj.stock) === 1 ? 'piece' : 'pieces'} left`
@@ -427,13 +593,24 @@ export default function ProductDetailModal({
             {product.category !== 'specials' && !isUpcoming && (
               <button
                 onClick={handleAdd}
-                className={`w-full py-4 font-mono-luxury text-[11px] font-medium tracking-[0.22em] uppercase transition-colors flex items-center justify-center gap-3 ${
-                  addedSuccess
-                    ? 'bg-emerald-700 text-white'
-                    : 'bg-[#111111] hover:bg-[#2B2B29] text-white'
-                }`}
+                disabled={isSelectedSoldOut}
+                className={`w-full py-4 font-mono-luxury text-[11px] font-medium tracking-[0.22em] uppercase transition-colors flex items-center justify-center gap-3 ${isSelectedSoldOut
+                    ? 'bg-[#D4D3CE] text-[#666662] cursor-not-allowed'
+                    : isAlreadyInBag
+                      ? 'bg-white border border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-white cursor-pointer'
+                      : addedSuccess
+                        ? 'bg-emerald-700 text-white cursor-pointer'
+                        : 'bg-[#111111] hover:bg-[#2B2B29] text-white cursor-pointer'
+                  }`}
               >
-                {addedSuccess ? (
+                {isSelectedSoldOut ? (
+                  <span>Sold Out · {selectedSize}</span>
+                ) : isAlreadyInBag ? (
+                  <>
+                    <Check size={15} />
+                    <span>Already in Bag · View Bag</span>
+                  </>
+                ) : addedSuccess ? (
                   <>
                     <Check size={15} />
                     <span>Added to Bag</span>
@@ -453,11 +630,10 @@ export default function ProductDetailModal({
                   tactileAudio.playCardFlip();
                   setShowInterestOpen(true);
                 }}
-                className={`w-full py-4 font-mono-luxury text-[11px] font-medium tracking-[0.22em] uppercase transition-colors flex items-center justify-center gap-2 cursor-pointer ${
-                  interestSubmitted
+                className={`w-full py-4 font-mono-luxury text-[11px] font-medium tracking-[0.22em] uppercase transition-colors flex items-center justify-center gap-2 cursor-pointer ${interestSubmitted
                     ? 'bg-emerald-700 text-white'
                     : 'bg-[#111111] hover:bg-[#2B2B29] text-white'
-                }`}
+                  }`}
               >
                 {interestSubmitted ? (
                   <>
@@ -479,11 +655,10 @@ export default function ProductDetailModal({
                   tactileAudio.playCardFlip();
                   setShowInterestOpen(true);
                 }}
-                className={`w-full py-3.5 border font-mono-luxury text-[10.5px] tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2 cursor-pointer ${
-                  interestSubmitted
+                className={`w-full py-3.5 border font-mono-luxury text-[10.5px] tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2 cursor-pointer ${interestSubmitted
                     ? 'border-emerald-700 bg-emerald-700/10 text-emerald-800 font-medium'
                     : 'border-[#111111] bg-[#111111] text-white hover:opacity-90'
-                }`}
+                  }`}
               >
                 {interestSubmitted ? (
                   <>
@@ -510,47 +685,62 @@ export default function ProductDetailModal({
               </button>
 
               {openSection === 'craft' && (
-                <div className="pb-5 space-y-4 animate-fadeIn">
-                  <p className="text-sm text-[#3D3D3A] leading-relaxed">
-                    {product.description}
-                  </p>
+                <div className="pb-6 space-y-5 animate-fadeIn">
+                  {product.description && (
+                    <p className="text-[13.5px] text-[#3D3D3A] leading-7">
+                      {product.description}
+                    </p>
+                  )}
 
-                  <div className="border border-[#E6E5E2] divide-y divide-[#E6E5E2] text-xs">
-                    <div className="p-3 flex justify-between gap-4">
-                      <span className="font-mono-luxury text-[9.5px] uppercase tracking-wider text-[#787873]">
-                        Composition
-                      </span>
-                      <span className="font-serif-luxury text-[#111111] text-right">
-                        {product.fabric}
-                      </span>
+                  {(product.fabric || product.cut || product.weight) && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {product.fabric && (
+                        <div className="sm:col-span-2 p-3.5 bg-[#F7F7F5]/70 border border-[#E6E5E2] space-y-1">
+                          <span className="font-mono-luxury text-[10px] font-medium uppercase tracking-[0.2em] text-[#4A4A48] block">
+                            Composition
+                          </span>
+                          <p className="text-[13.5px] text-[#111111] leading-snug">
+                            {product.fabric}
+                          </p>
+                        </div>
+                      )}
+                      {product.cut && (
+                        <div className="p-3.5 bg-[#F7F7F5]/70 border border-[#E6E5E2] space-y-1">
+                          <span className="font-mono-luxury text-[10px] font-medium uppercase tracking-[0.2em] text-[#4A4A48] block">
+                            Fit / Cut
+                          </span>
+                          <p className="text-[13.5px] text-[#111111] leading-snug">
+                            {product.cut}
+                          </p>
+                        </div>
+                      )}
+                      {product.weight && (
+                        <div className="p-3.5 bg-[#F7F7F5]/70 border border-[#E6E5E2] space-y-1">
+                          <span className="font-mono-luxury text-[10px] font-medium uppercase tracking-[0.2em] text-[#4A4A48] block">
+                            Weight
+                          </span>
+                          <p className="text-[13.5px] text-[#111111] leading-snug">
+                            {product.weight}
+                          </p>
+                        </div>
+                      )}
                     </div>
-                    <div className="p-3 flex justify-between gap-4">
-                      <span className="font-mono-luxury text-[9.5px] uppercase tracking-wider text-[#787873]">
-                        Silhouette
-                      </span>
-                      <span className="font-serif-luxury text-[#111111] text-right">
-                        {product.cut}
-                      </span>
-                    </div>
-                    <div className="p-3 flex justify-between gap-4">
-                      <span className="font-mono-luxury text-[9.5px] uppercase tracking-wider text-[#787873]">
-                        Weight
-                      </span>
-                      <span className="font-serif-luxury text-[#111111] text-right">
-                        {product.weight}
-                      </span>
-                    </div>
-                  </div>
+                  )}
 
                   {product.sartorialDetails && product.sartorialDetails.length > 0 && (
-                    <div className="space-y-2 pt-1">
-                      <div className="font-mono-luxury text-[9.5px] uppercase tracking-[0.18em] text-[#787873]">
+                    <div className="border-t border-[#E6E5E2] pt-4 space-y-3">
+                      <div className="font-mono-luxury text-[10px] font-medium uppercase tracking-[0.2em] text-[#2B2B29]">
                         Fabric &amp; Usage Details
                       </div>
-                      <ul className="space-y-1.5 text-sm text-[#3D3D3A]">
+                      <ul className="space-y-2.5">
                         {product.sartorialDetails.map((detail, idx) => (
-                          <li key={idx} className="flex items-start gap-2">
-                            <span className="text-[#111111]">·</span>
+                          <li
+                            key={idx}
+                            className="flex items-start gap-3 text-[13px] leading-relaxed text-[#3D3D3A]"
+                          >
+                            <span className="font-mono-luxury text-[9.5px] text-[#8A8A85] pt-0.5 shrink-0">
+                              0{idx + 1}
+                            </span>
                             <span>{detail}</span>
                           </li>
                         ))}
@@ -625,11 +815,10 @@ export default function ProductDetailModal({
                           <button
                             key={u.id}
                             onClick={() => setSizeUnit(u.id)}
-                            className={`px-2 py-0.5 border ${
-                              sizeUnit === u.id
+                            className={`px-2 py-0.5 border ${sizeUnit === u.id
                                 ? 'border-[#111111] bg-[#111111] text-white'
                                 : 'border-[#D4D3CE] text-[#666662]'
-                            }`}
+                              }`}
                           >
                             {u.label}
                           </button>
@@ -654,28 +843,28 @@ export default function ProductDetailModal({
                               {sizeUnit === 'in'
                                 ? row.chestIn
                                 : sizeUnit === 'cm'
-                                ? row.chestCm
-                                : sizeUnit === 'mm'
-                                ? row.chestMm
-                                : row.chestIntl}
+                                  ? row.chestCm
+                                  : sizeUnit === 'mm'
+                                    ? row.chestMm
+                                    : row.chestIntl}
                             </td>
                             <td className="py-2">
                               {sizeUnit === 'in'
                                 ? row.shoulderIn
                                 : sizeUnit === 'cm'
-                                ? row.shoulderCm
-                                : sizeUnit === 'mm'
-                                ? row.shoulderMm
-                                : row.shoulderIntl}
+                                  ? row.shoulderCm
+                                  : sizeUnit === 'mm'
+                                    ? row.shoulderMm
+                                    : row.shoulderIntl}
                             </td>
                             <td className="py-2">
                               {sizeUnit === 'in'
                                 ? row.lengthIn
                                 : sizeUnit === 'cm'
-                                ? row.lengthCm
-                                : sizeUnit === 'mm'
-                                ? row.lengthMm
-                                : row.lengthIntl}
+                                  ? row.lengthCm
+                                  : sizeUnit === 'mm'
+                                    ? row.lengthMm
+                                    : row.lengthIntl}
                             </td>
                           </tr>
                         ))}
@@ -724,8 +913,8 @@ export default function ProductDetailModal({
         </div>
       </div>
 
-      {/* Sticky Mobile Bottom Action Bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E6E5E2] px-5 py-3 flex items-center justify-between gap-4 shadow-[0_-8px_24px_rgba(17,17,17,0.06)]">
+      {/* Sticky Mobile Bottom Action Bar (with iOS safe-area bottom inset) */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E6E5E2] px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex items-center justify-between gap-4 shadow-[0_-8px_24px_rgba(17,17,17,0.06)]">
         <div>
           <span className="font-mono-luxury text-[9px] uppercase tracking-wider text-[#787873] block">
             {selectedSize.split(' (')[0]}
@@ -743,11 +932,10 @@ export default function ProductDetailModal({
               tactileAudio.playClick();
               setShowInterestOpen(true);
             }}
-            className={`flex-1 max-w-[220px] py-3 font-mono-luxury text-[10.5px] font-medium tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2 ${
-              interestSubmitted
+            className={`flex-1 max-w-[220px] py-3 font-mono-luxury text-[10.5px] font-medium tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2 ${interestSubmitted
                 ? 'bg-emerald-700 text-white'
                 : 'bg-[#111111] text-white'
-            }`}
+              }`}
           >
             {interestSubmitted ? (
               <>
@@ -761,13 +949,24 @@ export default function ProductDetailModal({
         ) : (
           <button
             onClick={handleAdd}
-            className={`flex-1 max-w-[220px] py-3 font-mono-luxury text-[10.5px] font-medium tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2 ${
-              addedSuccess
-                ? 'bg-emerald-700 text-white'
-                : 'bg-[#111111] text-white'
-            }`}
+            disabled={isSelectedSoldOut}
+            className={`flex-1 max-w-[220px] py-3 font-mono-luxury text-[10.5px] font-medium tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2 ${isSelectedSoldOut
+                ? 'bg-[#D4D3CE] text-[#666662] cursor-not-allowed'
+                : isAlreadyInBag
+                  ? 'bg-white border border-[#111111] text-[#111111]'
+                  : addedSuccess
+                    ? 'bg-emerald-700 text-white'
+                    : 'bg-[#111111] text-white'
+              }`}
           >
-            {addedSuccess ? (
+            {isSelectedSoldOut ? (
+              <span>Sold Out</span>
+            ) : isAlreadyInBag ? (
+              <>
+                <Check size={14} />
+                <span>In Bag · View</span>
+              </>
+            ) : addedSuccess ? (
               <>
                 <Check size={14} />
                 <span>Added</span>

@@ -219,22 +219,22 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge, onOpe
 
   const eligibilityCategories = [
     {
-      code: '01 · KĀRĪGAR MEMBER',
-      title: 'Collection Threshold',
-      criteria: 'Ordering 2 or more Specials Drops or ₹3,50,000+ total spend.',
-      grant: 'Unlocks The Odd Pass (24h Early Access + 10% Privilege)',
+      code: '01 · COLLECTION',
+      title: 'Signature Pieces',
+      criteria: 'Collecting 2 or more Specials Drops or ₹3,50,000+ across the archive.',
+      grant: 'Extends an Odd Pass invitation (24h Early Access + 10% Member Discount)',
     },
     {
-      code: '02 · SŪTRA COMMISSIONER',
-      title: 'Custom Order',
-      criteria: 'Ordering a numbered limited-run piece.',
-      grant: 'Unlocks Founding Odd Pass & 48h Early Access',
+      code: '02 · EDITION',
+      title: 'Limited Release',
+      criteria: 'Acquiring a numbered limited-run piece.',
+      grant: 'Extends an Odd Pass invitation & 48h Early Access',
     },
     {
-      code: '03 · SABHĀ NOMINATION',
-      title: 'Inner-Circle Referral',
-      criteria: 'Personal invitation by an existing Odd One Cardholder in Mumbai, Delhi, or Jaipur.',
-      grant: 'Unlocks Founding Odd Pass & Pre-Release Loom Swatches',
+      code: '03 · SELECTED',
+      title: 'Inner Circle',
+      criteria: 'Only selected Odd People are personally invited to hold the card.',
+      grant: 'Unlocks The Odd Pass & Early Pre-Release Access',
     },
   ];
 
@@ -256,7 +256,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge, onOpe
     {
       num: '03',
       icon: Sparkles,
-      badge: 'MUDRĀ KEY',
+      badge: 'PASS KEY',
       title: 'Early Access & Fit Help',
       detail: 'Priority access to upcoming limited releases and complimentary sizing adjustments.',
     },
@@ -558,7 +558,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge, onOpe
                       ODD ON≡ · MEMBER PASS
                     </span>
                     <span className="font-mono-luxury text-[8.5px] uppercase tracking-[0.24em] text-[#ddd6cb]/80 block mt-1">
-                      24H EARLY ACCESS · KĀRĪGAR PRIVILEGE
+                      24H EARLY ACCESS · MEMBER PASS
                     </span>
                   </div>
 
@@ -586,7 +586,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge, onOpe
                 >
                   <div className="w-full h-8 bg-[#060607] border-y border-white/10 -mx-6 px-6 flex items-center">
                     <span className="font-mono-luxury text-[8px] text-[#9e978d] tracking-[0.3em] uppercase">
-                      ODD ON≡ · MUDRĀ TITANIUM PASS
+                      ODD ON≡ · TITANIUM PASS
                     </span>
                   </div>
 
@@ -596,7 +596,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge, onOpe
                   </div>
 
                   <p className="font-mono-luxury text-[8.5px] text-[#b5aea3] tracking-wider">
-                    PRIVILEGE CIPHER: PRIVE10 / ODDONEVIP
+                    MEMBER CODE: PRIVE10 / ODDONEVIP
                   </p>
                 </div>
               </div>
@@ -697,7 +697,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge, onOpe
                 }}
                 className="px-6 py-3.5 bg-[#111111] hover:bg-[#2B2B29] text-white font-sans font-medium text-xs uppercase tracking-[0.18em] transition-colors inline-flex items-center gap-2.5"
               >
-                <span>Personalize Your Card</span>
+                <span>View The Odd Pass</span>
                 <ArrowRight size={13} />
               </button>
             )}
