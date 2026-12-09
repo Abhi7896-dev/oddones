@@ -73,7 +73,7 @@ export default function App() {
     }
     return [
       {
-        product: PRODUCTS[0], // The Monolith Cowl Hood
+        product: FALLBACK_PRODUCTS[0], // The Monolith Cowl Hood
         size: 'Size II (Chest 44-46)',
         swatch: 'Smoked Basalt',
         quantity: 1,
