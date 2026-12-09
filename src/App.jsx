@@ -215,10 +215,10 @@ export default function App() {
     };
   }, []);
 
+  const adminEmail = import.meta.env.ADMIN_EMAIL || import.meta.env.VITE_ADMIN_EMAIL;
   const isAdmin = Boolean(
     authUser?.app_metadata?.role === 'admin' ||
-    (import.meta.env.VITE_ADMIN_EMAIL &&
-      authUser?.email?.toLowerCase() === import.meta.env.VITE_ADMIN_EMAIL.toLowerCase())
+    (adminEmail && authUser?.email?.toLowerCase() === adminEmail.toLowerCase())
   );
 
   // Warm browser image cache for hero, primary plates & swatches in idle time

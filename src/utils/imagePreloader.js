@@ -6,12 +6,8 @@ export function getOptimizedImageUrl(url, width = 900) {
   if (typeof window === 'undefined') return url;
 
   const host = window.location.hostname;
-  const isLocal =
-    host === 'localhost' ||
-    host === '127.0.0.1' ||
-    host.startsWith('192.168.') ||
-    host.startsWith('10.');
-  if (isLocal) return url;
+  const isNetlify = host.endsWith('.netlify.app') || import.meta.env.VITE_USE_NETLIFY_IMAGES === 'true';
+  if (!isNetlify) return url;
 
   if (
     url.includes('jkcomnxtybvowrhreysy.supabase.co/storage/') ||
