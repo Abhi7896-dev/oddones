@@ -23,7 +23,29 @@ export default function OddOneCursor() {
     let mouseY = window.innerHeight / 2;
     let trailX = mouseX;
     let trailY = mouseY;
-    let animId;
+    let animId = null;
+    let currentMode = 'default';
+
+    const tick = () => {
+      const dx = mouseX - trailX;
+      const dy = mouseY - trailY;
+      trailX += dx * 0.22;
+      trailY += dy * 0.22;
+      if (trailRef.current) {
+        trailRef.current.style.transform = `translate3d(${trailX}px, ${trailY}px, 0)`;
+      }
+      if (Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25) {
+        animId = requestAnimationFrame(tick);
+      } else {
+        animId = null;
+      }
+    };
+
+    const startLoop = () => {
+      if (animId === null) {
+        animId = requestAnimationFrame(tick);
+      }
+    };
 
     const onMouseMove = (e) => {
       mouseX = e.clientX;
@@ -33,36 +55,35 @@ export default function OddOneCursor() {
       if (crosshairRef.current) {
         crosshairRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
       }
+      startLoop();
 
       const target = e.target;
       if (target instanceof Element) {
-        if (target.closest('article, [data-cursor="inspect"]')) {
-          setCursorMode('inspect');
-        } else if (target.closest('a, button, input, select, textarea, [role="button"]')) {
-          setCursorMode('pointer');
-        } else {
-          setCursorMode('default');
+        const nextMode = target.closest('article, [data-cursor="inspect"]')
+          ? 'inspect'
+          : target.closest('a, button, input, select, textarea, [role="button"]')
+          ? 'pointer'
+          : 'default';
+        if (nextMode !== currentMode) {
+          currentMode = nextMode;
+          setCursorMode(nextMode);
         }
       }
     };
 
     const onMouseLeave = () => setIsVisible(false);
 
+    let scrollRaf = null;
     const onScroll = () => {
-      if (!progressRef.current) return;
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
-      progressRef.current.style.width = `${pct}%`;
-    };
-
-    const tick = () => {
-      trailX += (mouseX - trailX) * 0.18;
-      trailY += (mouseY - trailY) * 0.18;
-      if (trailRef.current) {
-        trailRef.current.style.transform = `translate3d(${trailX}px, ${trailY}px, 0)`;
-      }
-      animId = requestAnimationFrame(tick);
+      if (scrollRaf !== null) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = null;
+        if (!progressRef.current) return;
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+        progressRef.current.style.width = `${pct}%`;
+      });
     };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
@@ -70,7 +91,6 @@ export default function OddOneCursor() {
     document.addEventListener('mouseenter', onMouseMove, { passive: true });
     document.addEventListener('mouseleave', onMouseLeave);
     window.addEventListener('scroll', onScroll, { passive: true });
-    animId = requestAnimationFrame(tick);
 
     return () => {
       window.removeEventListener('mousemove', onMouseMove);
@@ -78,7 +98,8 @@ export default function OddOneCursor() {
       document.removeEventListener('mouseenter', onMouseMove);
       document.removeEventListener('mouseleave', onMouseLeave);
       window.removeEventListener('scroll', onScroll);
-      cancelAnimationFrame(animId);
+      if (animId !== null) cancelAnimationFrame(animId);
+      if (scrollRaf !== null) cancelAnimationFrame(scrollRaf);
     };
   }, []);
 
@@ -102,12 +123,11 @@ export default function OddOneCursor() {
         />
       </div>
 
-      {/* Custom ODD ON≡ Registration Cursor — crisp on light, dark, and photo surfaces */}
+      {/* Custom ODD ON≡ Registration Cursor */}
       <div
-        className={`hidden lg:block fixed inset-0 pointer-events-none z-[9999] transition-opacity duration-150 ${
+        className={`hidden lg:block fixed inset-0 pointer-events-none z-[9999] mix-blend-difference transition-opacity duration-200 ${
           isVisible ? 'opacity-100' : 'opacity-0'
         }`}
-        style={{ filter: 'drop-shadow(0 0 1.5px rgba(255,255,255,0.92))' }}
         aria-hidden="true"
       >
         {/* 1. Instant Tailor's Crosshair (+) */}
@@ -117,28 +137,28 @@ export default function OddOneCursor() {
         >
           {/* Horizontal hairlines with center gap */}
           <span
-            className={`absolute top-0 -translate-y-1/2 h-[1.5px] bg-[#111111] transition-all duration-200 ${
-              cursorMode === 'inspect' ? 'w-0 opacity-0' : 'w-[6px] -left-[9px] opacity-100'
+            className={`absolute top-0 -translate-y-1/2 h-px bg-white transition-all duration-200 ${
+              cursorMode === 'inspect' ? 'w-0 opacity-0' : 'w-[5px] -left-[8px] opacity-95'
             }`}
           />
           <span
-            className={`absolute top-0 -translate-y-1/2 h-[1.5px] bg-[#111111] transition-all duration-200 ${
-              cursorMode === 'inspect' ? 'w-0 opacity-0' : 'w-[6px] left-[3px] opacity-100'
+            className={`absolute top-0 -translate-y-1/2 h-px bg-white transition-all duration-200 ${
+              cursorMode === 'inspect' ? 'w-0 opacity-0' : 'w-[5px] left-[3px] opacity-95'
             }`}
           />
           {/* Vertical hairlines with center gap */}
           <span
-            className={`absolute left-0 -translate-x-1/2 w-[1.5px] bg-[#111111] transition-all duration-200 ${
-              cursorMode === 'inspect' ? 'h-0 opacity-0' : 'h-[6px] -top-[9px] opacity-100'
+            className={`absolute left-0 -translate-x-1/2 w-px bg-white transition-all duration-200 ${
+              cursorMode === 'inspect' ? 'h-0 opacity-0' : 'h-[5px] -top-[8px] opacity-95'
             }`}
           />
           <span
-            className={`absolute left-0 -translate-x-1/2 w-[1.5px] bg-[#111111] transition-all duration-200 ${
-              cursorMode === 'inspect' ? 'h-0 opacity-0' : 'h-[6px] top-[3px] opacity-100'
+            className={`absolute left-0 -translate-x-1/2 w-px bg-white transition-all duration-200 ${
+              cursorMode === 'inspect' ? 'h-0 opacity-0' : 'h-[5px] top-[3px] opacity-95'
             }`}
           />
           {/* Center pinpoint */}
-          <span className="absolute top-0 left-0 -ml-[1.5px] -mt-[1.5px] w-[3px] h-[3px] bg-[#111111]" />
+          <span className="absolute top-0 left-0 -ml-[1px] -mt-[1px] w-[2px] h-[2px] bg-white" />
         </div>
 
         {/* 2. Trailing ODD ON≡ Mark & Viewfinder Brackets */}
@@ -149,28 +169,28 @@ export default function OddOneCursor() {
           {cursorMode === 'inspect' ? (
             /* Four Architectural Viewfinder Crop Brackets framing ≡ */
             <div className="relative -ml-[19px] -mt-[19px] w-[38px] h-[38px] flex items-center justify-center animate-fadeIn">
-              <span className="absolute top-0 left-0 w-2 h-2 border-t-[1.5px] border-l-[1.5px] border-[#111111]" />
-              <span className="absolute top-0 right-0 w-2 h-2 border-t-[1.5px] border-r-[1.5px] border-[#111111]" />
-              <span className="absolute bottom-0 left-0 w-2 h-2 border-b-[1.5px] border-l-[1.5px] border-[#111111]" />
-              <span className="absolute bottom-0 right-0 w-2 h-2 border-b-[1.5px] border-r-[1.5px] border-[#111111]" />
+              <span className="absolute top-0 left-0 w-2 h-2 border-t-[1.5px] border-l-[1.5px] border-white" />
+              <span className="absolute top-0 right-0 w-2 h-2 border-t-[1.5px] border-r-[1.5px] border-white" />
+              <span className="absolute bottom-0 left-0 w-2 h-2 border-b-[1.5px] border-l-[1.5px] border-white" />
+              <span className="absolute bottom-0 right-0 w-2 h-2 border-b-[1.5px] border-r-[1.5px] border-white" />
 
               {/* Signature ≡ bars inside crop frame */}
               <div className="flex flex-col gap-[2.5px]">
-                <span className="w-3 h-[1.5px] bg-[#111111]" />
-                <span className="w-2.5 h-[1.5px] bg-[#111111]" />
-                <span className="w-3 h-[1.5px] bg-[#111111]" />
+                <span className="w-3 h-[1.25px] bg-white" />
+                <span className="w-2.5 h-[1.25px] bg-white" />
+                <span className="w-3 h-[1.25px] bg-white" />
               </div>
             </div>
           ) : (
             /* Subtle trailing ≡ mark offset beside the crosshair */
             <div
               className={`ml-[10px] mt-[10px] flex flex-col gap-[2.5px] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                cursorMode === 'pointer' ? 'rotate-90 scale-110' : 'rotate-0 scale-100 opacity-85'
+                cursorMode === 'pointer' ? 'rotate-90 scale-110' : 'rotate-0 scale-100 opacity-75'
               }`}
             >
-              <span className="w-2.5 h-[1.5px] bg-[#111111]" />
-              <span className="w-2 h-[1.5px] bg-[#111111]" />
-              <span className="w-2.5 h-[1.5px] bg-[#111111]" />
+              <span className="w-2.5 h-[1.25px] bg-white" />
+              <span className="w-2 h-[1.25px] bg-white" />
+              <span className="w-2.5 h-[1.25px] bg-white" />
             </div>
           )}
         </div>

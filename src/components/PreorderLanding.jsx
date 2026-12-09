@@ -75,9 +75,12 @@ export default function PreorderLanding({
   const [message, setMessage] = useState('');
   const [submittedPass, setSubmittedPass] = useState(null);
   const [activeStudy, setActiveStudy] = useState(null);
-  const [heroOffset, setHeroOffset] = useState({ x: 0, y: 0 });
-  const [passTilt, setPassTilt] = useState({ x: 0, y: 0, gx: 50, gy: 50, active: false });
 
+  const heroTitleRef = useRef(null);
+  const heroModelRef = useRef(null);
+  const passOrbitRef = useRef(null);
+  const passCardRef = useRef(null);
+  const passSheenRef = useRef(null);
   const categoriesRef = useRef(null);
   const preorderRef = useRef(null);
 
@@ -123,11 +126,21 @@ export default function PreorderLanding({
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width - 0.5) * 18;
     const y = ((e.clientY - rect.top) / rect.height - 0.5) * 12;
-    setHeroOffset({ x, y });
+    if (heroTitleRef.current) {
+      heroTitleRef.current.style.transform = `translate3d(${x * -0.55}px, calc(-50% + ${y * -0.4}px), 0)`;
+    }
+    if (heroModelRef.current) {
+      heroModelRef.current.style.transform = `translate3d(${x * 0.7}px, ${y * 0.45}px, 0)`;
+    }
   };
 
   const handleHeroMouseLeave = () => {
-    setHeroOffset({ x: 0, y: 0 });
+    if (heroTitleRef.current) {
+      heroTitleRef.current.style.transform = 'translate3d(0px, -50%, 0)';
+    }
+    if (heroModelRef.current) {
+      heroModelRef.current.style.transform = 'translate3d(0px, 0px, 0)';
+    }
   };
 
   const handlePassMouseMove = (e) => {
@@ -135,17 +148,35 @@ export default function PreorderLanding({
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
-    setPassTilt({
-      x: (py - 0.5) * -18,
-      y: (px - 0.5) * 22,
-      gx: px * 100,
-      gy: py * 100,
-      active: true,
-    });
+    const tx = (py - 0.5) * -18;
+    const ty = (px - 0.5) * 22;
+    const gx = px * 100;
+    const gy = py * 100;
+    if (passOrbitRef.current) {
+      passOrbitRef.current.style.transform = `translate3d(${ty * -0.45}px, ${tx * 0.45}px, 0)`;
+    }
+    if (passCardRef.current) {
+      passCardRef.current.classList.remove('odd-card-idle-float');
+      passCardRef.current.style.transform = `perspective(1200px) rotateX(${tx}deg) rotateY(${ty}deg) scale3d(1.02, 1.02, 1.02)`;
+    }
+    if (passSheenRef.current) {
+      passSheenRef.current.style.opacity = '0.9';
+      passSheenRef.current.style.background = `radial-gradient(circle at ${gx}% ${gy}%, rgba(242, 214, 117, 0.28), rgba(212, 175, 55, 0.06) 38%, transparent 68%)`;
+    }
   };
 
   const handlePassMouseLeave = () => {
-    setPassTilt({ x: 0, y: 0, gx: 50, gy: 50, active: false });
+    if (passOrbitRef.current) {
+      passOrbitRef.current.style.transform = 'translate3d(0px, 0px, 0)';
+    }
+    if (passCardRef.current) {
+      passCardRef.current.style.transform = '';
+      passCardRef.current.classList.add('odd-card-idle-float');
+    }
+    if (passSheenRef.current) {
+      passSheenRef.current.style.opacity = '0.45';
+      passSheenRef.current.style.background = 'radial-gradient(circle at 50% 50%, rgba(242, 214, 117, 0.28), rgba(212, 175, 55, 0.06) 38%, transparent 68%)';
+    }
   };
 
   const scrollToSection = (ref) => {
@@ -228,10 +259,9 @@ export default function PreorderLanding({
         </div>
 
         <h1
+          ref={heroTitleRef}
           className="odd-hero-title transition-transform duration-300 ease-out"
-          style={{
-            transform: `translate3d(${heroOffset.x * -0.55}px, calc(-50% + ${heroOffset.y * -0.4}px), 0)`,
-          }}
+          style={{ transform: 'translate3d(0px, -50%, 0)' }}
         >
           <span>ODD ON</span>
           <span className="odd-hero-e" aria-label="E">
@@ -249,15 +279,13 @@ export default function PreorderLanding({
         </h1>
 
         <img
+          ref={heroModelRef}
           className="odd-hero-model transition-transform duration-300 ease-out"
           src={siteSettings.heroImage || '/assets/hoodie-back-editorial.jpg'}
           alt="ODD ONE signature hoodie worn by model"
           loading="eager"
           decoding="sync"
           fetchPriority="high"
-          style={{
-            transform: `translate3d(${heroOffset.x * 0.7}px, ${heroOffset.y * 0.45}px, 0)`,
-          }}
         />
 
         <div className="odd-hero-actions">
@@ -477,7 +505,7 @@ export default function PreorderLanding({
                   <span className="odd-showcase-tag odd-micro">MOST LOVED ★</span>
                   <span
                     aria-hidden="true"
-                    className="odd-card-watermark pointer-events-none select-none absolute top-3 right-3 z-10 p-1.5 rounded-full backdrop-blur-sm"
+                    className="odd-card-watermark pointer-events-none select-none absolute top-3 right-3 z-10 p-1.5 rounded-full"
                   >
                     <OddOneMonogram className="w-4 h-4" tone="dark" />
                   </span>
@@ -598,11 +626,9 @@ export default function PreorderLanding({
           >
             {/* Concentric Animated 3D Radial Orbit Rings */}
             <div
+              ref={passOrbitRef}
               aria-hidden="true"
               className="odd-radial-orbit-wrap pointer-events-none"
-              style={{
-                transform: `translate3d(${passTilt.y * -0.45}px, ${passTilt.x * 0.45}px, 0)`,
-              }}
             >
               <span className="odd-radial-ring odd-radial-ring-1" />
               <span className="odd-radial-ring odd-radial-ring-2" />
@@ -611,26 +637,22 @@ export default function PreorderLanding({
             </div>
 
             <div
+              ref={passCardRef}
               onClick={() => {
                 tactileAudio.playCardFlip();
                 onOpenCard?.();
               }}
               data-cursor="inspect"
-              style={{
-                transform: passTilt.active
-                  ? `perspective(1200px) rotateX(${passTilt.x}deg) rotateY(${passTilt.y}deg) scale3d(1.02, 1.02, 1.02)`
-                  : undefined,
-              }}
-              className={`odd-card-visual cursor-pointer group relative w-full ${!passTilt.active ? 'odd-card-idle-float' : ''
-                }`}
+              className="odd-card-visual cursor-pointer group relative w-full odd-card-idle-float"
             >
               {/* Dynamic Radial Specular Sheen */}
               <div
+                ref={passSheenRef}
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 transition-opacity duration-300"
                 style={{
-                  opacity: passTilt.active ? 0.9 : 0.45,
-                  background: `radial-gradient(circle at ${passTilt.gx}% ${passTilt.gy}%, rgba(242, 214, 117, 0.28), rgba(212, 175, 55, 0.06) 38%, transparent 68%)`,
+                  opacity: 0.45,
+                  background: 'radial-gradient(circle at 50% 50%, rgba(242, 214, 117, 0.28), rgba(212, 175, 55, 0.06) 38%, transparent 68%)',
                 }}
               />
 

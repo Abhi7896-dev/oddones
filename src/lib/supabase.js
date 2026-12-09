@@ -364,37 +364,39 @@ export async function saveSiteSettings(settings) {
 }
 
 export async function trackEvent(eventType, targetId = null, targetLabel = null, meta = {}) {
-  try {
-    const localKey = 'oddone_local_analytics';
-    const existing = JSON.parse(localStorage.getItem(localKey) || '[]');
-    existing.unshift({
-      event_type: eventType,
-      target_id: targetId,
-      target_label: targetLabel,
-      meta,
-      created_at: new Date().toISOString(),
-    });
-    localStorage.setItem(localKey, JSON.stringify(existing.slice(0, 120)));
-  } catch {
-    // ignore
-  }
-
-  if (!supabase) return;
-  try {
-    const { data: sessionData } = await supabase.auth.getSession();
-    await supabase.from('analytics_events').insert({
-      event_type: eventType,
-      target_id: targetId,
-      target_label: targetLabel,
-      user_id: sessionData?.session?.user?.id || null,
-      meta,
-    });
-    if (eventType === 'product_click' && targetId) {
-      await supabase.rpc('increment_product_click', { p_id: targetId });
+  setTimeout(async () => {
+    try {
+      const localKey = 'oddone_local_analytics';
+      const existing = JSON.parse(localStorage.getItem(localKey) || '[]');
+      existing.unshift({
+        event_type: eventType,
+        target_id: targetId,
+        target_label: targetLabel,
+        meta,
+        created_at: new Date().toISOString(),
+      });
+      localStorage.setItem(localKey, JSON.stringify(existing.slice(0, 120)));
+    } catch {
+      // ignore
     }
-  } catch {
-    // non-blocking
-  }
+
+    if (!supabase) return;
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      await supabase.from('analytics_events').insert({
+        event_type: eventType,
+        target_id: targetId,
+        target_label: targetLabel,
+        user_id: sessionData?.session?.user?.id || null,
+        meta,
+      });
+      if (eventType === 'product_click' && targetId) {
+        await supabase.rpc('increment_product_click', { p_id: targetId });
+      }
+    } catch {
+      // non-blocking
+    }
+  }, 0);
 }
 
 export async function touchUserProfile(user, extra = {}) {

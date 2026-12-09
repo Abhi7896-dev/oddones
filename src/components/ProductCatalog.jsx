@@ -315,7 +315,7 @@ export default function ProductCatalog({
                   tactileAudio.playClick();
                   onSelectProduct(product);
                 }}
-                className="group cursor-pointer flex flex-col space-y-2.5 sm:space-y-3.5 animate-fadeIn active:scale-[0.985] transition-transform duration-200"
+                className="odd-product-card group cursor-pointer flex flex-col space-y-2.5 sm:space-y-3.5 animate-fadeIn active:scale-[0.985] transition-transform duration-200"
               >
                 {/* Clean Image Frame */}
                 <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F7F7F5]">
@@ -331,8 +331,8 @@ export default function ProductCatalog({
                     <img
                       src={displaySecondary}
                       alt=""
-                      className="absolute inset-0 w-full h-full object-contain opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                      loading="eager"
+                      className="hidden lg:block absolute inset-0 w-full h-full object-contain opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                      loading="lazy"
                       decoding="async"
                     />
                   )}
@@ -341,13 +341,13 @@ export default function ProductCatalog({
                   {(product.isLocked || (product.showTag !== false && product.badge)) && (
                     <div className="absolute top-3.5 left-3.5 z-10 flex items-center gap-1.5">
                       {product.isLocked && (
-                        <span className="px-2.5 py-1 bg-[#111111]/85 backdrop-blur-md text-[#F4F3EE] border border-white/15 font-mono-luxury text-[8.5px] tracking-[0.18em] uppercase inline-flex items-center gap-1">
+                        <span className="px-2.5 py-1 bg-[#111111]/90 text-[#F4F3EE] border border-white/15 font-mono-luxury text-[8.5px] tracking-[0.18em] uppercase inline-flex items-center gap-1">
                           <Lock size={10} />
                           <span>Locked</span>
                         </span>
                       )}
                       {product.showTag !== false && product.badge && (
-                        <span className="px-2.5 py-1 bg-[#111111]/75 backdrop-blur-md text-[#F4F3EE] border border-white/15 font-mono-luxury text-[8.5px] tracking-[0.18em] uppercase">
+                        <span className="px-2.5 py-1 bg-[#111111]/85 text-[#F4F3EE] border border-white/15 font-mono-luxury text-[8.5px] tracking-[0.18em] uppercase">
                           {product.badge}
                         </span>
                       )}
@@ -357,7 +357,7 @@ export default function ProductCatalog({
                   {/* Top-Right Brand Logo Watermark */}
                   <span
                     aria-hidden="true"
-                    className="odd-card-watermark pointer-events-none select-none absolute top-3.5 right-3.5 z-10 p-1.5 rounded-full backdrop-blur-sm"
+                    className="odd-card-watermark pointer-events-none select-none absolute top-3.5 right-3.5 z-10 p-1.5 rounded-full"
                   >
                     <OddOneMonogram className="w-4 h-4" tone="dark" />
                   </span>

@@ -240,9 +240,9 @@ export default function ProductDetailModal({
   };
 
   return (
-    <div className="relative z-20 min-h-screen w-full bg-white text-[#111111] pt-20 sm:pt-24">
-      {/* ── Minimal Sticky Sub-Bar ── */}
-      <div className="sticky top-16 sm:top-[72px] z-20 h-14 px-5 sm:px-10 bg-white/95 backdrop-blur-md border-b border-[#E6E5E2] flex items-center justify-between gap-4">
+    <div className="relative z-20 min-h-screen w-full bg-white text-[#111111] pt-[calc(56px+env(safe-area-inset-top))] sm:pt-[calc(64px+env(safe-area-inset-top))]">
+      {/* ── Minimal Sticky Sub-Bar (Fused directly to Main Navbar with 0px gap) ── */}
+      <div className="sticky top-[calc(55px+env(safe-area-inset-top))] sm:top-[calc(63px+env(safe-area-inset-top))] z-20 h-13 sm:h-14 px-5 sm:px-10 bg-white/95 backdrop-blur-md border-b border-[#E6E5E2] flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={() => {
@@ -395,7 +395,7 @@ export default function ProductDetailModal({
 
                       <span
                         aria-hidden="true"
-                        className="odd-card-watermark pointer-events-none select-none absolute top-4 right-4 z-10 p-1.5 rounded-full backdrop-blur-sm"
+                        className="odd-card-watermark pointer-events-none select-none absolute top-4 right-4 z-10 p-1.5 rounded-full"
                       >
                         <OddOneMonogram className="w-4 h-4" tone="dark" />
                       </span>

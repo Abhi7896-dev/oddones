@@ -20,6 +20,7 @@ import {
   Shield,
   MousePointerClick,
   Upload,
+  Sparkles,
 } from 'lucide-react';
 import {
   isSupabaseConfigured,
@@ -273,6 +274,86 @@ export default function AdminDashboardView({
       setErrorMsg(err?.message || 'Colour image upload failed.');
     } finally {
       setUploadingFields((prev) => ({ ...prev, [key]: false }));
+    }
+  };
+
+  const handleOptimizeAllImages = async () => {
+    if (!isSupabaseConfigured) return;
+    tactileAudio.playClick();
+    setSaving(true);
+    setErrorMsg('');
+    setStatusMsg('Scanning product images for optimization...');
+    const urlCache = new Map();
+    let convertedCount = 0;
+
+    const optimizeUrl = async (url) => {
+      if (!url || typeof url !== 'string' || !url.startsWith('http')) return url;
+      if (url.toLowerCase().includes('.webp')) return url;
+      if (urlCache.has(url)) return urlCache.get(url);
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return url;
+        const blob = await res.blob();
+        if (blob.size < 350 * 1024) {
+          urlCache.set(url, url);
+          return url;
+        }
+        const fileName = url.split('/').pop()?.split('?')[0] || 'image.jpg';
+        const file = new File([blob], fileName, { type: blob.type || 'image/jpeg' });
+        const nextUrl = await uploadProductImage(file, 'optimized');
+        urlCache.set(url, nextUrl);
+        convertedCount += 1;
+        return nextUrl;
+      } catch {
+        return url;
+      }
+    };
+
+    try {
+      for (let i = 0; i < products.length; i += 1) {
+        const p = products[i];
+        setStatusMsg(`Optimizing ${i + 1}/${products.length}: ${p.name}...`);
+        const nextPrimary = await optimizeUrl(p.primaryImage);
+        const nextSecondary = await optimizeUrl(p.secondaryImage);
+        const nextDetail = await optimizeUrl(p.detailImage);
+        const nextExtra = await Promise.all((p.extraImages || []).map(optimizeUrl));
+        const nextSwatches = await Promise.all(
+          (p.swatches || []).map(async (sw) => ({
+            ...sw,
+            primaryImage: await optimizeUrl(sw.primaryImage),
+            secondaryImage: await optimizeUrl(sw.secondaryImage),
+            detailImage: await optimizeUrl(sw.detailImage),
+          }))
+        );
+
+        const changed =
+          nextPrimary !== p.primaryImage ||
+          nextSecondary !== p.secondaryImage ||
+          nextDetail !== p.detailImage ||
+          JSON.stringify(nextExtra) !== JSON.stringify(p.extraImages || []) ||
+          JSON.stringify(nextSwatches) !== JSON.stringify(p.swatches || []);
+
+        if (changed) {
+          await upsertProduct({
+            ...p,
+            primaryImage: nextPrimary,
+            secondaryImage: nextSecondary,
+            detailImage: nextDetail,
+            extraImages: nextExtra,
+            swatches: nextSwatches,
+          });
+        }
+      }
+      await onRefreshProducts?.();
+      setStatusMsg(
+        convertedCount > 0
+          ? `Optimized ${convertedCount} heavy images to fast WebP!`
+          : 'All product images are already fast & optimized.'
+      );
+    } catch (err) {
+      setErrorMsg(err?.message || 'Image optimization failed.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -556,6 +637,18 @@ export default function AdminDashboardView({
             <span className="px-3 py-1.5 border border-amber-500/40 bg-amber-500/10 text-amber-700 font-mono-luxury text-[10px] uppercase tracking-wider">
               Local Mode (Add .env for Live Supabase)
             </span>
+          )}
+          {isSupabaseConfigured && (
+            <button
+              type="button"
+              disabled={saving}
+              onClick={handleOptimizeAllImages}
+              className="px-4 py-2.5 border border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-white font-mono-luxury text-[10px] uppercase tracking-[0.18em] flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+              title="Convert heavy 10MB+ product images in storage to fast ~120KB WebP"
+            >
+              <Sparkles size={13} />
+              <span>Optimize Images</span>
+            </button>
           )}
           {isSupabaseConfigured && (
             <button

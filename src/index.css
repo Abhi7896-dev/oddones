@@ -2008,6 +2008,12 @@ html[data-theme="gold"] .odd-card-watermark svg {
   filter: brightness(0) saturate(100%) invert(78%) sepia(42%) saturate(650%) hue-rotate(6deg) brightness(96%) contrast(92%);
 }
 
+/* Offscreen card virtualization for buttery-smooth mobile & desktop scrolling */
+.odd-product-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 280px 420px;
+}
+
 /* Prevent direct image saving, dragging, and mobile long-press save callouts */
 img {
   -webkit-user-select: none;

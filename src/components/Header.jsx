@@ -52,13 +52,13 @@ export default function Header({
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 pt-[env(safe-area-inset-top)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+      className={`fixed top-0 left-0 right-0 z-40 pt-[env(safe-area-inset-top)] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         isScrolled
-          ? 'bg-[#F6F3EE]/95 backdrop-blur-xl border-b border-[#E3DDD5] py-3 sm:py-3.5'
-          : 'bg-[#F6F3EE]/88 backdrop-blur-md border-b border-transparent py-3.5 sm:py-4'
+          ? 'bg-[#F6F3EE]/95 backdrop-blur-xl border-b border-[#E3DDD5]'
+          : 'bg-[#F6F3EE]/88 backdrop-blur-md border-b border-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-10 flex items-center justify-between gap-3 sm:gap-4">
+      <div className="max-w-7xl mx-auto h-14 sm:h-16 px-4 sm:px-10 flex items-center justify-between gap-3 sm:gap-4">
         {/* Mobile Menu Toggle */}
         <button
           onClick={() => {

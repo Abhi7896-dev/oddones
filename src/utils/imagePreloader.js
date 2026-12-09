@@ -41,18 +41,8 @@ export function preloadCatalogImages(products = [], heroUrl = '') {
   if (heroUrl) preloadImage(heroUrl, true);
   if (!Array.isArray(products) || products.length === 0) return;
 
-  // Priority 1: primary images immediately
-  products.forEach((p, idx) => {
-    preloadImage(p?.primaryImage || p?.image, idx < 6);
-  });
-
-  // Priority 2: secondary, detail, extra & swatch images in idle time
-  const schedule =
-    typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function'
-      ? (fn) => window.requestIdleCallback(fn, { timeout: 1200 })
-      : (fn) => setTimeout(fn, 180);
-
-  schedule(() => {
-    products.forEach((p) => preloadProductImages(p));
+  // Only warm the first 6 visible primary images so we never saturate mobile bandwidth
+  products.slice(0, 6).forEach((p, idx) => {
+    preloadImage(p?.primaryImage || p?.image, idx < 2);
   });
 }
