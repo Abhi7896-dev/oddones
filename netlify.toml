@@ -2,6 +2,12 @@
   command = "npm run build"
   publish = "dist"
 
+[images]
+  remote_images = [
+    "https://jkcomnxtybvowrhreysy\\.supabase\\.co/.*",
+    "https://images\\.unsplash\\.com/.*"
+  ]
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

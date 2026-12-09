@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Heart, Lock } from 'lucide-react';
 import { SUBCATEGORIES, CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
-import { preloadProductImages } from '../utils/imagePreloader';
+import { preloadProductImages, getOptimizedImageUrl } from '../utils/imagePreloader';
 import EditorialHeading from './EditorialHeading';
 import { OddOneMonogram } from './BrandLogo';
 
@@ -320,7 +320,7 @@ export default function ProductCatalog({
                 {/* Clean Image Frame */}
                 <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F7F7F5]">
                   <img
-                    src={displayPrimary}
+                    src={getOptimizedImageUrl(displayPrimary, 640)}
                     alt={product.name}
                     className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     loading={idx < 4 ? 'eager' : 'lazy'}
@@ -329,7 +329,7 @@ export default function ProductCatalog({
                   />
                   {displaySecondary && displaySecondary !== displayPrimary && (
                     <img
-                      src={displaySecondary}
+                      src={getOptimizedImageUrl(displaySecondary, 640)}
                       alt=""
                       className="hidden lg:block absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                       loading="lazy"

@@ -4,6 +4,7 @@ import { CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
 import { submitInterestSubmission, DEFAULT_SITE_SETTINGS } from '../lib/supabase';
 import { OddOneMonogram } from './BrandLogo';
+import { getOptimizedImageUrl } from '../utils/imagePreloader';
 
 const CRAFT_STUDIES = [
   {
@@ -281,7 +282,7 @@ export default function PreorderLanding({
         <img
           ref={heroModelRef}
           className="odd-hero-model transition-transform duration-300 ease-out"
-          src={siteSettings.heroImage || '/assets/hoodie-back-editorial.jpg'}
+          src={getOptimizedImageUrl(siteSettings.heroImage || '/assets/hoodie-back-editorial.jpg', 1200)}
           alt="ODD ONE signature hoodie worn by model"
           loading="eager"
           decoding="sync"
@@ -348,7 +349,7 @@ export default function PreorderLanding({
           >
             <div className="odd-category-media">
               <img
-                src={siteSettings.originalsImage || '/assets/hoodie-back-editorial.jpg'}
+                src={getOptimizedImageUrl(siteSettings.originalsImage || '/assets/hoodie-back-editorial.jpg', 900)}
                 alt="ODD ONE Originals signature hoodie"
               />
             </div>
@@ -416,7 +417,7 @@ export default function PreorderLanding({
           >
             <div className="odd-category-media">
               <img
-                src={siteSettings.specialsImage || '/assets/vice-city-front.jpg'}
+                src={getOptimizedImageUrl(siteSettings.specialsImage || '/assets/vice-city-front.jpg', 900)}
                 alt="ODD ONE Specials — The Vice City Edition hoodie"
               />
             </div>

@@ -3,6 +3,7 @@ import { Bell, Check } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
 import EditorialHeading from './EditorialHeading';
 import { OddOneMonogram } from './BrandLogo';
+import { getOptimizedImageUrl } from '../utils/imagePreloader';
 import ShowInterestModal from './ShowInterestModal';
 
 export default function ComingSoonView({
@@ -115,20 +116,15 @@ export default function ComingSoonView({
               <div>
                 <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#F7F7F5]">
                   <img
-                    src={piece.image}
+                    src={getOptimizedImageUrl(piece.image, 640)}
                     alt={piece.title}
                     className="w-full h-full object-cover object-top grayscale-[20%] group-hover:scale-[1.03] transition-transform duration-700"
                     loading="lazy"
+                    decoding="async"
                   />
                   <span
                     aria-hidden="true"
-                    className="odd-card-watermark pointer-events-none select-none absolute top-3.5 right-3.5 z-10 p-1.5 rounded-full backdrop-blur-sm"
-                  >
-                    <OddOneMonogram className="w-4 h-4" tone="dark" />
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="odd-card-watermark pointer-events-none select-none absolute top-3.5 right-3.5 z-10 p-1.5 rounded-full backdrop-blur-sm"
+                    className="odd-card-watermark pointer-events-none select-none absolute top-3.5 right-3.5 z-10 p-1.5 rounded-full"
                   >
                     <OddOneMonogram className="w-4 h-4" tone="dark" />
                   </span>

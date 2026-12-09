@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { CURRENCIES } from '../data/garments';
 import { tactileAudio } from '../utils/audio';
-import { preloadProductImages } from '../utils/imagePreloader';
+import { preloadProductImages, getOptimizedImageUrl } from '../utils/imagePreloader';
 import ShowInterestModal from './ShowInterestModal';
 import { OddOneMonogram } from './BrandLogo';
 
@@ -259,7 +259,7 @@ export default function ProductDetailModal({
                   }`}
               >
                 <img
-                  src={thumb}
+                  src={getOptimizedImageUrl(thumb, 180)}
                   alt={`Thumbnail ${idx + 1}`}
                   className="w-full h-full object-cover"
                 />
@@ -306,7 +306,7 @@ export default function ProductDetailModal({
                         }`}
                     >
                       <img
-                        src={img}
+                        src={getOptimizedImageUrl(img, isZoomed ? 1600 : 1080)}
                         alt={`${product.name} — ${plateLabels[idx] || 'Plate'}`}
                         loading="eager"
                         decoding="async"
@@ -358,7 +358,7 @@ export default function ProductDetailModal({
                         }`}
                     >
                       <img
-                        src={thumb}
+                        src={getOptimizedImageUrl(thumb, 180)}
                         alt={`View ${idx + 1}`}
                         className="w-full h-full object-cover"
                       />

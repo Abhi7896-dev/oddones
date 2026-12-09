@@ -1,14 +1,37 @@
 // Lightweight in-memory cache of preloaded image URLs so each URL is warmed once.
 const preloadedUrls = new Set();
 
-export function preloadImage(url, highPriority = false) {
-  if (!url || typeof url !== 'string' || preloadedUrls.has(url)) return;
-  preloadedUrls.add(url);
+export function getOptimizedImageUrl(url, width = 900) {
+  if (!url || typeof url !== 'string' || !url.startsWith('http')) return url;
+  if (typeof window === 'undefined') return url;
+
+  const host = window.location.hostname;
+  const isLocal =
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host.startsWith('192.168.') ||
+    host.startsWith('10.');
+  if (isLocal) return url;
+
+  if (
+    url.includes('jkcomnxtybvowrhreysy.supabase.co/storage/') ||
+    url.includes('images.unsplash.com/')
+  ) {
+    return `/.netlify/images?url=${encodeURIComponent(url)}&w=${width}&q=80&fm=webp`;
+  }
+  return url;
+}
+
+export function preloadImage(url, highPriority = false, width = 900) {
+  if (!url || typeof url !== 'string') return;
+  const targetUrl = getOptimizedImageUrl(url, width);
+  if (preloadedUrls.has(targetUrl)) return;
+  preloadedUrls.add(targetUrl);
   try {
     const img = new Image();
     img.decoding = 'async';
     if (highPriority) img.fetchPriority = 'high';
-    img.src = url;
+    img.src = targetUrl;
   } catch {
     // ignore
   }
