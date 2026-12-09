@@ -430,14 +430,12 @@ export async function submitInterestSubmission(payload) {
     message: payload.message || payload.note || null,
     source: payload.source || 'landing',
   };
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('interest_submissions')
-    .insert(row)
-    .select()
-    .single();
+    .insert(row);
   if (error) throw error;
   await triggerNotification('interest', row);
-  return { savedToDb: true, data };
+  return { savedToDb: true, data: row };
 }
 
 export async function createCodOrder(orderPayload) {
@@ -544,14 +542,12 @@ export async function submitSupportMessage(msgPayload) {
     phone: msgPayload.phone || null,
     message: msgPayload.message,
   };
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('support_messages')
-    .insert(row)
-    .select()
-    .single();
+    .insert(row);
   if (error) throw error;
   await triggerNotification('support', row);
-  return { savedToDb: true, data };
+  return { savedToDb: true, data: row };
 }
 
 export async function fetchFullAdminData() {
