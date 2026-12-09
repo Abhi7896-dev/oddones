@@ -402,7 +402,7 @@
 
 .odd-landing .odd-category-card.is-color .odd-category-media img {
   filter: contrast(1.04);
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
 }
 

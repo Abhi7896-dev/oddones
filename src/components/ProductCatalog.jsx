@@ -214,9 +214,9 @@ export default function ProductCatalog({
           <div className="flex flex-wrap items-center justify-between gap-2.5 w-full">
             <div className="flex items-center gap-1 border border-[#D4D3CE] bg-white p-1">
               {[
-                { id: 'featured', label: 'Curated' },
-                { id: 'price-asc', label: 'Rarity ↑' },
-                { id: 'price-desc', label: 'Rarity ↓' },
+                { id: 'featured', label: 'Featured' },
+                { id: 'price-asc', label: 'Low → High' },
+                { id: 'price-desc', label: 'High → Low' },
               ].map((opt) => {
                 const active = sortBy === opt.id;
                 return (
@@ -322,7 +322,7 @@ export default function ProductCatalog({
                   <img
                     src={displayPrimary}
                     alt={product.name}
-                    className="w-full h-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     loading={idx < 4 ? 'eager' : 'lazy'}
                     decoding="async"
                     fetchPriority={idx < 2 ? 'high' : 'auto'}
@@ -331,7 +331,7 @@ export default function ProductCatalog({
                     <img
                       src={displaySecondary}
                       alt=""
-                      className="hidden lg:block absolute inset-0 w-full h-full object-contain opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                      className="hidden lg:block absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                       loading="lazy"
                       decoding="async"
                     />

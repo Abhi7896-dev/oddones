@@ -1107,7 +1107,7 @@ export default function AdminDashboardView({
                               <img
                                 src={imgVal}
                                 alt={slot.label}
-                                className="w-full h-full object-contain"
+                                className="w-full h-full object-cover"
                               />
                             ) : (
                               <span className="font-mono-luxury text-[8.5px] uppercase text-[#8A8A85]">
@@ -1963,7 +1963,7 @@ export default function AdminDashboardView({
                         <img
                           src={pvPrimary}
                           alt={productForm.name || 'Preview'}
-                          className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center font-mono-luxury text-[10px] uppercase text-[#8A8A85]">
@@ -1974,7 +1974,7 @@ export default function AdminDashboardView({
                         <img
                           src={pvSecondary}
                           alt=""
-                          className="absolute inset-0 w-full h-full object-contain opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                          className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                         />
                       )}
                       {(productForm.isLocked ||

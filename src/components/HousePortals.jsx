@@ -48,7 +48,7 @@ export default function HousePortals({ onEnterLine }) {
               <img
                 src={pillar.image}
                 alt={pillar.title}
-                className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-[1.03]"
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                 loading="lazy"
               />
             </div>

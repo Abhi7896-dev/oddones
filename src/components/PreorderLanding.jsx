@@ -474,68 +474,6 @@ export default function PreorderLanding({
         </div>
       </section>
 
-      {/* Curated Highlights — Most Popular. Most Loved. */}
-      <section className="odd-showcase">
-        <div className="odd-showcase-head">
-          <div>
-            <div className="odd-micro">CURATED HIGHLIGHTS / COMMUNITY FAVORITES</div>
-            <h3>MOST POPULAR. MOST LOVED.</h3>
-          </div>
-        </div>
-
-        <div className="odd-showcase-grid">
-          {previewPieces.map((piece) => (
-            <article
-              key={piece.id}
-              data-cursor="inspect"
-              onClick={() => {
-                tactileAudio.playClick();
-                onSelectProduct?.(piece);
-              }}
-              className="odd-showcase-card cursor-pointer group"
-            >
-              <div>
-                <div className="odd-showcase-img">
-                  <img
-                    src={piece.primaryImage || piece.image}
-                    alt={piece.name}
-                    loading="eager"
-                    decoding="async"
-                  />
-                  <span className="odd-showcase-tag odd-micro">MOST LOVED ★</span>
-                  <span
-                    aria-hidden="true"
-                    className="odd-card-watermark pointer-events-none select-none absolute top-3 right-3 z-10 p-1.5 rounded-full"
-                  >
-                    <OddOneMonogram className="w-4 h-4" tone="dark" />
-                  </span>
-                </div>
-                <div className="p-5 space-y-2">
-                  <div className="flex items-center justify-between odd-micro text-[#77766f]">
-                    <span>{piece.edition}</span>
-                    <span>{formatPrice(piece)}</span>
-                  </div>
-                  <h4 className="text-base font-bold tracking-tight text-[#080808]">
-                    {piece.name}
-                  </h4>
-                  <p className="text-xs text-[#5e5d56] leading-relaxed line-clamp-2">
-                    {piece.subtitle}
-                  </p>
-                </div>
-              </div>
-
-              <div className="px-5 pb-5 pt-3 border-t border-[#e4e2dc] flex items-center justify-between gap-3">
-                <span className="odd-micro text-[#5e5d56] truncate">{piece.mill}</span>
-                <span className="odd-micro text-[#080808] inline-flex items-center gap-1 shrink-0 group-hover:translate-x-0.5 transition-transform">
-                  <span>BUY NOW</span>
-                  <ArrowUpRight size={11} />
-                </span>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
       {/* Material & Craft Study (3-Frame Editorial Strip) */}
       <section className="odd-craft-strip">
         <div className="odd-craft-head">

@@ -241,79 +241,6 @@ export default function ProductDetailModal({
 
   return (
     <div className="relative z-20 min-h-screen w-full bg-white text-[#111111] pt-[calc(56px+env(safe-area-inset-top))] sm:pt-[calc(64px+env(safe-area-inset-top))]">
-      {/* ── Minimal Sticky Sub-Bar (Fused directly to Main Navbar with 0px gap) ── */}
-      <div className="sticky top-[calc(55px+env(safe-area-inset-top))] sm:top-[calc(63px+env(safe-area-inset-top))] z-20 h-13 sm:h-14 px-5 sm:px-10 bg-white/95 backdrop-blur-md border-b border-[#E6E5E2] flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <button
-            onClick={() => {
-              tactileAudio.playClick();
-              onClose();
-            }}
-            className="px-3 py-1.5 border border-[#D4D3CE] hover:border-[#111111] text-[#111111] font-sans font-medium text-[11px] tracking-[0.14em] uppercase flex items-center gap-1.5 transition-colors shrink-0"
-          >
-            <ArrowLeft size={13} />
-            <span>Back</span>
-          </button>
-
-          <div className="flex items-center gap-2 font-mono-luxury text-[10.5px] tracking-[0.18em] uppercase min-w-0">
-            <button
-              type="button"
-              onClick={() => {
-                tactileAudio.playClick();
-                if (onNavigateCategory) {
-                  onNavigateCategory(product.category);
-                } else {
-                  onClose();
-                }
-              }}
-              className="px-2.5 py-1.5 border border-[#D4D3CE] hover:border-[#111111] hover:bg-[#111111] hover:text-white text-[#111111] transition-colors shrink-0 cursor-pointer"
-              title={`View all ${product.category === 'specials' ? 'Specials' : isUpcoming ? 'Coming Soon' : 'Originals'}`}
-            >
-              {product.category === 'specials' ? 'Specials' : isUpcoming ? 'Coming Soon' : 'Originals'}
-            </button>
-            <span className="text-[#D4D3CE] hidden md:inline">/</span>
-            <span className="text-[#111111] truncate hidden md:inline">{product.name}</span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          {sameLineProducts.length > 1 && (
-            <div className="hidden sm:flex items-center border border-[#E6E5E2]">
-              <button
-                onClick={() => handleStepCommission(-1)}
-                className="p-2 text-[#666662] hover:text-[#111111] transition-colors"
-                title="Previous Piece"
-              >
-                <ChevronLeft size={14} />
-              </button>
-              <span className="px-2 font-mono-luxury text-[9.5px] tracking-widest text-[#787873]">
-                {String(currentLineIndex + 1).padStart(2, '0')} / {String(sameLineProducts.length).padStart(2, '0')}
-              </span>
-              <button
-                onClick={() => handleStepCommission(1)}
-                className="p-2 text-[#666662] hover:text-[#111111] transition-colors"
-                title="Next Piece"
-              >
-                <ChevronRight size={14} />
-              </button>
-            </div>
-          )}
-
-          <button
-            onClick={() => {
-              tactileAudio.playCardFlip();
-              onToggleWishlist(product.id);
-            }}
-            className={`px-3 py-2 border font-mono-luxury text-[10px] tracking-[0.18em] uppercase flex items-center gap-2 transition-colors ${isWishlisted
-                ? 'border-[#111111] bg-[#111111] text-white'
-                : 'border-[#D4D3CE] text-[#4A4A48] hover:text-[#111111] hover:border-[#111111]'
-              }`}
-          >
-            <Heart size={12} className={isWishlisted ? 'fill-white' : ''} />
-            <span className="hidden sm:inline">{isWishlisted ? 'Saved' : 'Save'}</span>
-          </button>
-        </div>
-      </div>
 
       {/* Far-Left Fixed Thumbnail Rail (Desktop) */}
       {images.length > 1 && (
@@ -326,21 +253,19 @@ export default function ProductDetailModal({
                 type="button"
                 onClick={() => jumpToPlate(idx)}
                 title={plateLabels[idx] || `View 0${idx + 1}`}
-                className={`relative w-14 h-[72px] overflow-hidden bg-[#F7F7F5] border transition-all cursor-pointer ${
-                  isActive
-                    ? 'border-[#111111] ring-1 ring-[#111111] opacity-100 scale-[1.03]'
-                    : 'border-[#D4D3CE] opacity-60 hover:opacity-100 hover:border-[#111111]'
-                }`}
+                className={`relative w-14 h-[72px] overflow-hidden bg-[#F7F7F5] border transition-all cursor-pointer ${isActive
+                  ? 'border-[#111111] ring-1 ring-[#111111] opacity-100 scale-[1.03]'
+                  : 'border-[#D4D3CE] opacity-60 hover:opacity-100 hover:border-[#111111]'
+                  }`}
               >
                 <img
                   src={thumb}
                   alt={`Thumbnail ${idx + 1}`}
-                  className="w-full h-full object-contain"
+                  className="w-full h-full object-cover"
                 />
                 <span
-                  className={`absolute bottom-0.5 right-0.5 px-1 font-mono-luxury text-[8px] ${
-                    isActive ? 'bg-[#111111] text-white' : 'bg-white/90 text-[#4A4A48]'
-                  }`}
+                  className={`absolute bottom-0.5 right-0.5 px-1 font-mono-luxury text-[8px] ${isActive ? 'bg-[#111111] text-white' : 'bg-white/90 text-[#4A4A48]'
+                    }`}
                 >
                   0{idx + 1}
                 </span>
@@ -386,7 +311,7 @@ export default function ProductDetailModal({
                         loading="eager"
                         decoding="async"
                         fetchPriority={idx === 0 ? 'high' : 'auto'}
-                        className="w-full h-full object-contain transition-transform duration-300 ease-out"
+                        className="w-full h-full object-cover transition-transform duration-300 ease-out"
                         style={{
                           transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
                           transform: isZoomed ? 'scale(1.85)' : 'scale(1)',
@@ -428,14 +353,14 @@ export default function ProductDetailModal({
                       type="button"
                       onClick={() => jumpToPlate(idx)}
                       className={`w-12 h-14 overflow-hidden bg-[#F7F7F5] border transition-all cursor-pointer ${isActive
-                          ? 'border-[#111111] ring-1 ring-[#111111] opacity-100'
-                          : 'border-[#D4D3CE] opacity-60'
+                        ? 'border-[#111111] ring-1 ring-[#111111] opacity-100'
+                        : 'border-[#D4D3CE] opacity-60'
                         }`}
                     >
                       <img
                         src={thumb}
                         alt={`View ${idx + 1}`}
-                        className="w-full h-full object-contain"
+                        className="w-full h-full object-cover"
                       />
                     </button>
                   );
@@ -516,8 +441,8 @@ export default function ProductDetailModal({
                       setActivePlateIdx(0);
                     }}
                     className={`flex items-center gap-2 px-3 py-2 border font-mono-luxury text-[10px] transition-colors cursor-pointer ${selectedSwatch === swatch.name
-                        ? 'border-[#111111] bg-[#111111] text-white'
-                        : 'border-[#D4D3CE] text-[#4A4A48] hover:border-[#111111] hover:text-[#111111]'
+                      ? 'border-[#111111] bg-[#111111] text-white'
+                      : 'border-[#D4D3CE] text-[#4A4A48] hover:border-[#111111] hover:text-[#111111]'
                       }`}
                   >
                     {swatch.primaryImage ? (
@@ -565,8 +490,8 @@ export default function ProductDetailModal({
                       setSelectedSize(sizeObj.size);
                     }}
                     className={`p-3 border text-left transition-colors ${isSelected
-                        ? 'border-[#111111] bg-[#111111] text-white'
-                        : 'border-[#D4D3CE] text-[#4A4A48] hover:border-[#111111] hover:text-[#111111]'
+                      ? 'border-[#111111] bg-[#111111] text-white'
+                      : 'border-[#D4D3CE] text-[#4A4A48] hover:border-[#111111] hover:text-[#111111]'
                       }`}
                   >
                     <div className="font-mono-luxury text-[11px] font-medium uppercase truncate">
@@ -595,12 +520,12 @@ export default function ProductDetailModal({
                 onClick={handleAdd}
                 disabled={isSelectedSoldOut}
                 className={`w-full py-4 font-mono-luxury text-[11px] font-medium tracking-[0.22em] uppercase transition-colors flex items-center justify-center gap-3 ${isSelectedSoldOut
-                    ? 'bg-[#D4D3CE] text-[#666662] cursor-not-allowed'
-                    : isAlreadyInBag
-                      ? 'bg-white border border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-white cursor-pointer'
-                      : addedSuccess
-                        ? 'bg-emerald-700 text-white cursor-pointer'
-                        : 'bg-[#111111] hover:bg-[#2B2B29] text-white cursor-pointer'
+                  ? 'bg-[#D4D3CE] text-[#666662] cursor-not-allowed'
+                  : isAlreadyInBag
+                    ? 'bg-white border border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-white cursor-pointer'
+                    : addedSuccess
+                      ? 'bg-emerald-700 text-white cursor-pointer'
+                      : 'bg-[#111111] hover:bg-[#2B2B29] text-white cursor-pointer'
                   }`}
               >
                 {isSelectedSoldOut ? (
@@ -631,8 +556,8 @@ export default function ProductDetailModal({
                   setShowInterestOpen(true);
                 }}
                 className={`w-full py-4 font-mono-luxury text-[11px] font-medium tracking-[0.22em] uppercase transition-colors flex items-center justify-center gap-2 cursor-pointer ${interestSubmitted
-                    ? 'bg-emerald-700 text-white'
-                    : 'bg-[#111111] hover:bg-[#2B2B29] text-white'
+                  ? 'bg-emerald-700 text-white'
+                  : 'bg-[#111111] hover:bg-[#2B2B29] text-white'
                   }`}
               >
                 {interestSubmitted ? (
@@ -656,8 +581,8 @@ export default function ProductDetailModal({
                   setShowInterestOpen(true);
                 }}
                 className={`w-full py-3.5 border font-mono-luxury text-[10.5px] tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2 cursor-pointer ${interestSubmitted
-                    ? 'border-emerald-700 bg-emerald-700/10 text-emerald-800 font-medium'
-                    : 'border-[#111111] bg-[#111111] text-white hover:opacity-90'
+                  ? 'border-emerald-700 bg-emerald-700/10 text-emerald-800 font-medium'
+                  : 'border-[#111111] bg-[#111111] text-white hover:opacity-90'
                   }`}
               >
                 {interestSubmitted ? (
@@ -816,8 +741,8 @@ export default function ProductDetailModal({
                             key={u.id}
                             onClick={() => setSizeUnit(u.id)}
                             className={`px-2 py-0.5 border ${sizeUnit === u.id
-                                ? 'border-[#111111] bg-[#111111] text-white'
-                                : 'border-[#D4D3CE] text-[#666662]'
+                              ? 'border-[#111111] bg-[#111111] text-white'
+                              : 'border-[#D4D3CE] text-[#666662]'
                               }`}
                           >
                             {u.label}
@@ -933,8 +858,8 @@ export default function ProductDetailModal({
               setShowInterestOpen(true);
             }}
             className={`flex-1 max-w-[220px] py-3 font-mono-luxury text-[10.5px] font-medium tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2 ${interestSubmitted
-                ? 'bg-emerald-700 text-white'
-                : 'bg-[#111111] text-white'
+              ? 'bg-emerald-700 text-white'
+              : 'bg-[#111111] text-white'
               }`}
           >
             {interestSubmitted ? (
@@ -951,12 +876,12 @@ export default function ProductDetailModal({
             onClick={handleAdd}
             disabled={isSelectedSoldOut}
             className={`flex-1 max-w-[220px] py-3 font-mono-luxury text-[10.5px] font-medium tracking-[0.2em] uppercase transition-colors flex items-center justify-center gap-2 ${isSelectedSoldOut
-                ? 'bg-[#D4D3CE] text-[#666662] cursor-not-allowed'
-                : isAlreadyInBag
-                  ? 'bg-white border border-[#111111] text-[#111111]'
-                  : addedSuccess
-                    ? 'bg-emerald-700 text-white'
-                    : 'bg-[#111111] text-white'
+              ? 'bg-[#D4D3CE] text-[#666662] cursor-not-allowed'
+              : isAlreadyInBag
+                ? 'bg-white border border-[#111111] text-[#111111]'
+                : addedSuccess
+                  ? 'bg-emerald-700 text-white'
+                  : 'bg-[#111111] text-white'
               }`}
           >
             {isSelectedSoldOut ? (
