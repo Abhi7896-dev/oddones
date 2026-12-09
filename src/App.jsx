@@ -42,7 +42,7 @@ export default function App() {
   // Navigation: 'home' | 'collection' | 'coming-soon' | 'maison' | 'tracking' | 'account'
   const [activeView, setActiveView] = useState('home');
   const [activeCategory, setActiveCategory] = useState('all');
-  const [currency, setCurrency] = useState('INR'); // 'INR' | 'USD' | 'EUR' | 'GBP'
+  const currency = 'INR';
   const [activeTheme, setActiveTheme] = useState(() => {
     try {
       const saved = localStorage.getItem('oddone_theme');
@@ -463,8 +463,6 @@ export default function App() {
           tactileAudio.playClick();
           setIsSearchOpen(true);
         }}
-        currency={currency}
-        setCurrency={setCurrency}
         activeCategory={activeCategory}
       />
 

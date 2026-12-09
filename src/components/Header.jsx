@@ -5,13 +5,11 @@ import {
   Search,
   Menu,
   X,
-  ChevronDown,
   User,
   Plane,
 } from 'lucide-react';
 import { tactileAudio } from '../utils/audio';
 import BrandLogo from './BrandLogo';
-import { CURRENCIES } from '../data/garments';
 
 export default function Header({
   activeView = 'home',
@@ -20,13 +18,10 @@ export default function Header({
   cartCount = 0,
   onOpenCart,
   onOpenSearch,
-  currency = 'INR',
-  setCurrency,
   activeCategory = 'all',
 }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isCurrencyDropdownOpen, setIsCurrencyDropdownOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -117,41 +112,6 @@ export default function Header({
 
         {/* Right Utility Cluster */}
         <div className="flex items-center gap-1 sm:gap-2">
-          {/* Currency Switcher */}
-          <div className="relative hidden sm:block">
-            <button
-              onClick={() => {
-                tactileAudio.playClick();
-                setIsCurrencyDropdownOpen(!isCurrencyDropdownOpen);
-              }}
-              className="px-2.5 py-1.5 text-[10.5px] font-mono-luxury tracking-wider text-[#666662] hover:text-[#111111] flex items-center gap-1 transition-colors rounded-md hover:bg-[#F7F7F5]"
-            >
-              <span>{currency}</span>
-              <ChevronDown size={11} />
-            </button>
-
-            {isCurrencyDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-28 rounded-lg bg-white border border-[#E6E5E2] shadow-[0_12px_32px_rgba(0,0,0,0.08)] py-1.5 z-50 animate-fadeIn">
-                {Object.keys(CURRENCIES).map((cKey) => (
-                  <button
-                    key={cKey}
-                    onClick={() => {
-                      tactileAudio.playClick();
-                      setCurrency(cKey);
-                      setIsCurrencyDropdownOpen(false);
-                    }}
-                    className={`w-full px-3.5 py-1.5 text-[11px] font-mono-luxury flex items-center justify-between hover:bg-[#F7F7F5] transition-colors ${
-                      currency === cKey ? 'text-[#111111] font-bold' : 'text-[#787873]'
-                    }`}
-                  >
-                    <span>{cKey}</span>
-                    <span>{CURRENCIES[cKey].symbol}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
           {/* Search */}
           <button
             onClick={() => {
@@ -258,26 +218,7 @@ export default function Header({
             </button>
           </div>
 
-          <div className="pt-3 border-t border-[#E6E5E2] flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5">
-              {Object.keys(CURRENCIES).map((cKey) => (
-                <button
-                  key={cKey}
-                  onClick={() => {
-                    tactileAudio.playClick();
-                    setCurrency(cKey);
-                  }}
-                  className={`px-2.5 py-1 text-[10px] font-mono-luxury border transition-colors ${
-                    currency === cKey
-                      ? 'border-[#111111] bg-[#111111] text-white font-semibold'
-                      : 'border-[#D4D3CE] text-[#666662]'
-                  }`}
-                >
-                  {cKey}
-                </button>
-              ))}
-            </div>
-
+          <div className="pt-3 border-t border-[#E6E5E2] flex items-center justify-between gap-3">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => {

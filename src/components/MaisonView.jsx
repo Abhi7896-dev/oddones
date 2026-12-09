@@ -221,7 +221,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge, onOpe
     {
       code: '01 · COLLECTION',
       title: 'Signature Pieces',
-      criteria: 'Collecting 2 or more Specials Drops or ₹3,50,000+ across the archive.',
+      criteria: 'Collecting 2 or more Specials Drops across the archive.',
       grant: 'Extends an Odd Pass invitation (24h Early Access + 10% Member Discount)',
     },
     {
@@ -352,7 +352,7 @@ export default function MaisonView({ onExploreCollection, onOpenConcierge, onOpe
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center pt-6 border-t border-[#E6E5E2]">
         <div className="lg:col-span-6 relative aspect-[4/5] bg-[#F7F7F5] overflow-hidden">
           <img
-            src="https://images.unsplash.com/photo-1570570134010-818fa41ebfeb?auto=format&fit=crop&w=1200&q=95"
+            src="/first-post.png"
             alt="ODD ON≡ House"
             className="w-full h-full object-cover object-top"
           />
